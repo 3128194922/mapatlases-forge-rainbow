@@ -1,6 +1,5 @@
 package pepjebs.mapatlases.lifecycle;
 
-import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -16,12 +15,10 @@ import org.joml.Vector2i;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.config.MapAtlasesConfig;
 import pepjebs.mapatlases.integration.SupplementariesCompat;
-import pepjebs.mapatlases.integration.moonlight.EntityRadar;
 import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.map_collection.MapKey;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
-import pepjebs.mapatlases.networking.S2CWorldHashPacket;
 import pepjebs.mapatlases.utils.*;
 
 import java.util.*;
@@ -372,9 +369,6 @@ public class MapAtlasesServerEvents {
 
 
     public static void onPlayerJoin(ServerPlayer player) {
-        if (MapAtlasesMod.MOONLIGHT) {
-            MapAtlasesNetworking.CHANNEL.sendToClientPlayer(player, new S2CWorldHashPacket(player));
-        }
         ItemStack atlas = MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player);
         if (atlas.isEmpty()) return;
 
@@ -387,18 +381,6 @@ public class MapAtlasesServerEvents {
         MapKey activeKey = MapKey.at(maps.getScale(), player, slice);
         sendSlicesAboveAndBelow(player, atlas, maps, activeKey);
 
-        //TODO: figure out why its not synced automatically
-        if (PlatHelper.getPlatform().isFabric()) {
-            for (var info : maps.getAll()) {
-                // update all maps and sends them to player, if needed
-               // MapAtlasesAccessUtils.updateMapDataAndSync(info, player, atlas, InteractionResult.PASS);
-            }
-        }
-    }
-
-
-    public static void onDimensionUnload() {
-        if (MapAtlasesMod.MOONLIGHT) EntityRadar.unloadLevel();
     }
 
 }

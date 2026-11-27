@@ -40,16 +40,8 @@
 </ul>
 <p><img src="https://i.imgur.com/yWkAulk.png" alt="integration_toast" width="900" height="113" /></p>
 <p>&nbsp;</p>
-<p><span style="font-size: 18px;">Atlas will have additional functionality with the following mods:<br /><br /></span><span style="text-decoration: underline; font-size: 18px;"><strong>Moonlight Lib:</strong></span></p>
+<p><span style="font-size: 18px;">Atlas will have additional functionality with the following mods:<br /><br /></span><span style="text-decoration: underline; font-size: 18px;"><strong>Supplementaries</strong></span></p>
 <ul>
-<li><span style="font-size: 18px;"><strong>Waypoints</strong> can be added by clicking on the waypoint "red pin" button or by pressing "b".</span></li>
-<li><span style="font-size: 18px;"> Waypoints are <strong>client only</strong>, other palyers wont see them.</span></li>
-<li><span style="font-size: 18px;"> Hold shift to place a named waypoint or change the color.</span></li>
-<li><span style="font-size: 18px;">Placed waypoints cannot be edited but can be removed by shift clicking.</span></li>
-<li><span style="font-size: 18px;">You can <strong>target</strong> a waypoint by pressing click + "ctrl".</span></li>
-<li><span style="font-size: 18px;">Targeted waypoints will always be displayed on the edge of your minimap.</span></li>
-<li><span style="font-size: 18px;">Xaero Minimap waypoints can be automatically converted by turning it on in the configs.</span></li>
-<li><span style="font-size: 18px;"><strong>Entity Radar</strong> can be enabled, allowing to view nearby mobs as small markers on your minimap.<br /><br /></span><span style="text-decoration: underline; font-size: 18px;"><strong>Supplementaries</strong></span></li>
 <li><span style="font-size: 18px;"><strong>Custom Map Markers</strong> can be added to the atlas like normal markers. See Supplementaries Wiki for supported blocks.</span></li>
 <li><span style="font-size: 18px;"><strong>Slice Maps</strong> can be added to the atlas.&nbsp;</span></li>
 <li><span style="font-size: 18px;">This will allow you to map out the <strong>Nether.</strong></span></li>
@@ -112,10 +104,12 @@
 <h2 style="text-align: center;"><span style="font-size: 36px;">⚙️&nbsp;Config&nbsp;⚙️</span></h2>
 <p><span style="font-size: 18px;">The mod is highly configurable (Use a config menu mod like Configured, YACL or edit them manually).</span></p>
 <p style="text-align: center;"><span style="font-size: 36px;">⛓&nbsp;Relations&nbsp;⛓</span></p>
+<p><span style="font-size: 18px;"><strong>This fork targets Forge 1.20.1 only and no longer requires Moonlight Lib / Selene.</strong>
+Moonlight-only features (custom pins, entity radar, light map, Xaero waypoint import) were removed;
+vanilla map decorations (banners, item frames, player markers) and the atlas/minimap/world map still work as before.</span></p>
 <p><span style="font-size: 18px;">Optional Dependencies:</span></p>
 <ul>
 <li><span style="font-size: 18px;"><a href="https://www.curseforge.com/minecraft/mc-mods/curios">Curios</a> (Hand Slot)</span></li>
-<li><span style="font-size: 18px;"><a href="https://www.curseforge.com/minecraft/mc-mods/selene">Moonlight Lib</a> (Pins, Entity Radar, Light Map, Xaero Waypoint Support)</span></li>
 <li><span style="font-size: 18px;"><a href="https://www.curseforge.com/minecraft/mc-mods/supplementaries">Supplementaries</a> (Slice Maps, Explorable Caves &amp; Nether)</span></li>
 <li><span style="font-size: 18px;"><strong>Immediately Fast</strong> (Faster Map rendering)</span></li>
 <li><span style="font-size: 18px;"><strong>Twilight Forest</strong> (Magic and Maze map support)<br /><br /></span><span style="font-size: 18px;">Known Incompatibilities</span></li>

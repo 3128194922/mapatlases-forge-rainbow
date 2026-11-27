@@ -44,11 +44,6 @@ public class MapAtlasesClientImpl {
         MapAtlasesClientEvents.onClientTick(client, level);
     }
 
-    @SubscribeEvent
-    public static void onLoggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        MapAtlasesClientEvents.onLoggedOut();
-    }
-
     public static void decreaseHoodZoom() {
         HUD.decreaseZoom();
     }

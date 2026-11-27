@@ -1,7 +1,6 @@
 package pepjebs.mapatlases.client.screen;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -27,6 +26,7 @@ import pepjebs.mapatlases.client.ui.MapAtlasesHUD;
 import pepjebs.mapatlases.config.MapAtlasesClientConfig;
 import pepjebs.mapatlases.networking.C2STeleportPacket;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
+import pepjebs.mapatlases.platform.Platform;
 import pepjebs.mapatlases.utils.MapDataHolder;
 import pepjebs.mapatlases.utils.Slice;
 
@@ -114,14 +114,6 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
         mapScreen.updateVisibleDecoration((int) currentXCenter, (int) currentZCenter,
                 (zoomLevel / 2) * mapBlocksSize, followingPlayer);
 
-        if (isHovered && mapScreen.isPlacingPin()) {
-            PoseStack poseStack = graphics.pose();
-            poseStack.pushPose();
-            poseStack.translate(pMouseX - 2.5f, pMouseY - 2.5f, 10);
-            graphics.blit(ATLAS_BACKGROUND_TEXTURE,  0, 0,
-                    74, 172, 8, 8);
-            poseStack.popPose();
-        }
         if (isHovered && mapScreen.isShearing()) {
             PoseStack poseStack = graphics.pose();
             poseStack.pushPose();
@@ -140,7 +132,7 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
                                 .withStyle(ChatFormatting.GREEN),
                         pMouseX, pMouseY);
             }
-            if (PlatHelper.isDev()) {
+            if (Platform.isDev()) {
                 ColumnPos pos = getHoveredPos(pMouseX, pMouseY);
                 var d = mapScreen.findMapContaining(pos.x(), pos.z());
                 if (d != null) {
@@ -259,11 +251,7 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int pButton) {
         if (isHovered) {
-            if (mapScreen.isPlacingPin()) {
-                ColumnPos pos = getHoveredPos(mouseX, mouseY);
-                mapScreen.placePinAt(pos);
-                mapScreen.getMinecraft().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ITEM_FRAME_ADD_ITEM, 1.7F, 2f));
-            } else if (mapScreen.isShearing()) {
+            if (mapScreen.isShearing()) {
                 ColumnPos pos = getHoveredPos(mouseX, mouseY);
                 mapScreen.shearMapAt(pos);
                 mapScreen.getMinecraft().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.SHEEP_SHEAR, 1.7F, 2f));
@@ -271,7 +259,7 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
                 ColumnPos pos = getHoveredPos(mouseX, mouseY);
                 Slice slice = mapScreen.getSelectedSlice();
                 MapAtlasesNetworking.CHANNEL.sendToServer(new C2STeleportPacket(pos.x(), pos.z(), slice.height(), slice.dimension()));
-                if (!PlatHelper.isDev()) mapScreen.onClose();
+                if (!Platform.isDev()) mapScreen.onClose();
                 return true;
             }
             return !mapScreen.isEditingText();

@@ -12,8 +12,6 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import pepjebs.mapatlases.client.CompoundTooltip;
 import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.config.MapAtlasesClientConfig;
-import pepjebs.mapatlases.config.MapAtlasesClientConfig;
-import pepjebs.mapatlases.integration.moonlight.CustomDecorationButton;
 import pepjebs.mapatlases.networking.C2SRemoveMarkerPacket;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.utils.DecorationHolder;
@@ -35,28 +33,21 @@ public abstract class DecorationBookmarkButton extends BookmarkButton {
 
     protected int index = 0;
     protected boolean shfting = false;
-    protected boolean control = false;
 
     protected DecorationBookmarkButton(int pX, int pY, AtlasOverviewScreen parentScreen, MapDataHolder data, String id) {
         super(pX - BUTTON_W, pY, BUTTON_W, BUTTON_H, 0, 167 + 36, parentScreen);
         this.mapData = data;
         this.decorationId = id;
         this.shfting = Screen.hasShiftDown();
-        this.control = Screen.hasShiftDown();
     }
 
     public static DecorationBookmarkButton of(int px, int py, DecorationHolder holder, AtlasOverviewScreen screen) {
-        if (holder.deco() instanceof MapDecoration md)
-            return new Vanilla(px, py, screen, holder.data(), md, holder.id());
-        else {
-            return CustomDecorationButton.create(px, py, screen, holder.data(), holder.deco(), holder.id());
-        }
+        return new Vanilla(px, py, screen, holder.data(), (MapDecoration) holder.deco(), holder.id());
     }
 
     @Override
     public boolean keyReleased(int pKeyCode, int pScanCode, int pModifiers) {
         this.shfting = Screen.hasShiftDown();
-        this.control = Screen.hasControlDown();
         this.setTooltip(this.createTooltip());
         return false;
     }
@@ -64,7 +55,6 @@ public abstract class DecorationBookmarkButton extends BookmarkButton {
     @Override
     public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
         this.shfting = Screen.hasShiftDown();
-        this.control = Screen.hasControlDown();
         this.setTooltip(this.createTooltip());
         return false;
     }
@@ -113,11 +103,8 @@ public abstract class DecorationBookmarkButton extends BookmarkButton {
         matrices.pushPose();
         matrices.translate(0, 0, 0.01 * this.index);
         super.renderWidget(graphics, pMouseX, pMouseY, pPartialTick);
-        if (!parentScreen.isPlacingPin() && !parentScreen.isEditingText()) {
-            if (this.control && canFocusMarker()) {
-                graphics.blit(ATLAS_BACKGROUND_TEXTURE, getX(), getY(),
-                        24, 173, 5, 5);
-            } else if (this.shfting && canDeleteMarker()) {
+        if (!parentScreen.isEditingText()) {
+            if (this.shfting && canDeleteMarker()) {
                 graphics.blit(ATLAS_BACKGROUND_TEXTURE, getX(), getY(),
                         24, 167, 5, 5);
             }
@@ -134,9 +121,6 @@ public abstract class DecorationBookmarkButton extends BookmarkButton {
 
     @Override
     public Tooltip createTooltip() {
-        if (control && canFocusMarker()) {
-            return Tooltip.create(Component.translatable("tooltip.map_atlases.focus_marker"));
-        }
         if (shfting && canDeleteMarker()) {
             return Tooltip.create(Component.translatable("tooltip.map_atlases.delete_marker"));
         }
@@ -149,10 +133,6 @@ public abstract class DecorationBookmarkButton extends BookmarkButton {
                 .withStyle(ChatFormatting.GRAY);
         Tooltip t2 = Tooltip.create(coordsComponent);
         return CompoundTooltip.create(t, t2);
-    }
-
-    protected boolean canFocusMarker() {
-        return false;
     }
 
     protected boolean canDeleteMarker() {
@@ -221,7 +201,7 @@ public abstract class DecorationBookmarkButton extends BookmarkButton {
             if (d != null) {
                 //we cant use string id because server has them different...
                 MapAtlasesNetworking.CHANNEL.sendToServer(new C2SRemoveMarkerPacket(mapData.stringId,
-                        d.hashCode(), false));
+                        d.hashCode()));
 
                 //removes immediately from client so we update gui
                 decorations.remove(decorationId);

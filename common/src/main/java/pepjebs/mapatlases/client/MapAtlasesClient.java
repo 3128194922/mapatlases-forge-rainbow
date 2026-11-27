@@ -6,7 +6,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.architectury.injectables.annotations.ExpectPlatform;
-import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -35,6 +34,7 @@ import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.map_collection.MapKey;
 import pepjebs.mapatlases.mixin.MapItemSavedDataAccessor;
 import pepjebs.mapatlases.networking.S2CMapPacketWrapper;
+import pepjebs.mapatlases.platform.ClientHelper;
 import pepjebs.mapatlases.utils.MapAtlasesAccessUtils;
 import pepjebs.mapatlases.utils.MapDataHolder;
 import pepjebs.mapatlases.utils.Slice;
@@ -80,13 +80,6 @@ public class MapAtlasesClient {
             "key.map_atlases.open_minimap",
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_M,
-            "category.map_atlases.minimap"
-    );
-
-    public static final KeyMapping PLACE_PIN_KEYBIND = new KeyMapping(
-            "key.map_atlases.place_pin",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_B,
             "category.map_atlases.minimap"
     );
 
@@ -186,7 +179,6 @@ public class MapAtlasesClient {
         event.register(OPEN_ATLAS_KEYBIND);
         event.register(DECREASE_MINIMAP_ZOOM);
         event.register(INCREASE_MINIMAP_ZOOM);
-        event.register(PLACE_PIN_KEYBIND);
         if (MapAtlasesMod.TWILIGHTFOREST || MapAtlasesMod.SUPPLEMENTARIES) {
             event.register(INCREASE_SLICE);
             event.register(DECREASE_SLICE);
@@ -225,7 +217,7 @@ public class MapAtlasesClient {
     }
 
 
-    public static void openScreen(@Nullable BlockPos lecternPos, boolean pinOnly) {
+    public static void openScreen(@Nullable BlockPos lecternPos) {
         @Nullable LecternBlockEntity lectern = null;
         ItemStack atlas = ItemStack.EMPTY;
         Player player = Minecraft.getInstance().player;
@@ -238,17 +230,17 @@ public class MapAtlasesClient {
             }
         }
         if (atlas.getItem() instanceof MapAtlasItem) {
-            openScreen(atlas, lectern, pinOnly);
+            openScreen(atlas, lectern);
         }
     }
 
-    public static void openScreen(ItemStack atlas, @Nullable LecternBlockEntity lectern, boolean pinOnly) {
+    public static void openScreen(ItemStack atlas, @Nullable LecternBlockEntity lectern) {
         ClientLevel level = Minecraft.getInstance().level;
         IMapCollection maps = MapAtlasItem.getMaps(atlas, level);
         //we arent ticking these so we have to fix duplicates
         maps.addNotSynced(level);
         if (!maps.isEmpty()) {
-            Minecraft.getInstance().setScreen(new AtlasOverviewScreen(atlas, lectern, pinOnly));
+            Minecraft.getInstance().setScreen(new AtlasOverviewScreen(atlas, lectern));
         }
     }
 

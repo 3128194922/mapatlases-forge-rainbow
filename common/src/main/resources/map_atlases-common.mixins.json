@@ -16,13 +16,10 @@
   ],
   "client": [
     "CartographyTableScreenMixin",
-    "ClientBoundMapPacketMixin",
     "CompatTFMapRendererMixin",
     "ItemInHandRendererMixin",
     "LecternRendererMixin",
-    "MapRendererMixin",
-    "QuickPlayLogHackMixin",
-    "WorldSelectionListMixin"
+    "MapRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

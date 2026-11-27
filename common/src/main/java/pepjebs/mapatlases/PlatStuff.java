@@ -2,8 +2,6 @@ package pepjebs.mapatlases;
 
 import com.mojang.datafixers.util.Pair;
 import dev.architectury.injectables.annotations.ExpectPlatform;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.NonNullList;
@@ -26,7 +24,6 @@ public class PlatStuff {
         throw new AssertionError();
     }
 
-    @Environment(EnvType.CLIENT)
     @ExpectPlatform
     public static void drawString(GuiGraphics g, Font font, String text, float x, float y, int i, boolean b) {
 

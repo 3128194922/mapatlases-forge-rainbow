@@ -4,26 +4,19 @@ architectury {
 
 loom {
     accessWidenerPath = file("src/main/resources/map_atlases.accesswidener")
+    mixin {
+        useLegacyMixinAp = false
+    }
 }
 
 dependencies {
-    // We depend on fabric loader here to use the fabric @Environment annotations and get the mixin dependencies
-    // Do NOT use other classes from fabric loader
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    compileOnly "org.spongepowered:mixin:0.8.5"
 
     implementation(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixin_extras_version}"))
     implementation("io.github.llamalad7:mixinextras-forge:${mixin_extras_version}")
 
-   // modImplementation ("net.mehvahdjukaar:moonlight:${moonlight_version}")
-    modImplementation("curse.maven:selene-499980:7541536")
-    //modImplementation("curse.maven:selene-499980:7541535")
-
-
     modCompileOnly("curse.maven:jei-238222:4405345")
     modCompileOnly("curse.maven:roughly-enough-items-310111:4401136")
-    modCompileOnly "dev.onyxstudios.cardinal-components-api:cardinal-components-base:${project.cca_version}"
-    modCompileOnly "dev.onyxstudios.cardinal-components-api:cardinal-components-entity:${project.cca_version}"
-    modCompileOnly "dev.emi:trinkets:${project.trinkets_version}"
     modCompileOnly("curse.maven:curios-309927:4581099")
 
 

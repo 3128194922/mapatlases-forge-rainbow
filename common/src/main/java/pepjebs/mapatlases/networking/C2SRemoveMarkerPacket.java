@@ -1,40 +1,33 @@
 package pepjebs.mapatlases.networking;
 
-import net.mehvahdjukaar.moonlight.api.platform.network.ChannelHandler;
-import net.mehvahdjukaar.moonlight.api.platform.network.Message;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import pepjebs.mapatlases.MapAtlasesMod;
-import pepjebs.mapatlases.integration.moonlight.MoonlightCompat;
 
 public class C2SRemoveMarkerPacket implements Message {
 
     private final int decoHash;
     private final String mapId;
-    private final boolean isCustom;
 
     public C2SRemoveMarkerPacket(FriendlyByteBuf buf) {
         this.mapId = buf.readUtf();
         this.decoHash = buf.readVarInt();
-        this.isCustom = buf.readBoolean();
     }
 
-    public C2SRemoveMarkerPacket(String map, int decoId, boolean custom) {
+    public C2SRemoveMarkerPacket(String map, int decoId) {
         // Sending hash, hacky.
         // Have to because client doesn't know deco id
         this.decoHash = decoId;
         this.mapId = map;
-        this.isCustom = custom;
     }
 
     @Override
     public void writeToBuffer(FriendlyByteBuf buf) {
         buf.writeUtf(mapId);
         buf.writeVarInt(decoHash);
-        buf.writeBoolean(isCustom);
 
     }
 
@@ -46,12 +39,8 @@ public class C2SRemoveMarkerPacket implements Message {
         MapItemSavedData data = level.getMapData(mapId);
 
         if (data != null) {
-            if (!isCustom) {
-                if(!removeBannerMarker(data, level, decoHash)){
-                    MapAtlasesMod.LOGGER.warn("Tried to delete banner marker but none was found");
-                }
-            } else if (MapAtlasesMod.MOONLIGHT) {
-                MoonlightCompat.removeCustomDecoration(data, decoHash);
+            if (!removeBannerMarker(data, level, decoHash)) {
+                MapAtlasesMod.LOGGER.warn("Tried to delete banner marker but none was found");
             }
         }
 

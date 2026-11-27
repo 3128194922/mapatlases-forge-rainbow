@@ -8,6 +8,10 @@ architectury {
 loom {
     accessWidenerPath = project(":common").loom.accessWidenerPath
 
+    mixin {
+        useLegacyMixinAp = false
+    }
+
     forge {
         convertAccessWideners = true
         extraAccessWideners.add loom.accessWidenerPath.get().asFile.name
@@ -46,10 +50,7 @@ processResources {
 
             neo_version          : neo_version,
             neo_version_range    : neo_version_range,
-            loader_version_range : loader_version_range,
-
-            required_moonlight_version: required_moonlight_version,
-            cca_version: cca_version
+            loader_version_range : loader_version_range
     ]
     // setting them as input
     inputs.properties replaceProperties
@@ -122,9 +123,7 @@ repositories {
 }
 
 dependencies {
-    forge "net.neoforged:forge:${minecraft_version}-${neo_version}"
-    //forge "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    //forge "net.neoforged:forge:${minecraft_version}-${neo_version}"
+    forge "net.minecraftforge:forge:${forge_version}"
 
     implementation(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixin_extras_version}"))
     implementation(include("io.github.llamalad7:mixinextras-forge:${mixin_extras_version}"))
@@ -133,12 +132,6 @@ dependencies {
     shadowCommon(project(path: ":common", configuration: "transformProductionForge")) { transitive = false }
 
     implementation 'org.jetbrains:annotations:22.0.0'
-
-    //modImplementation("net.mehvahdjukaar:moonlight-forge:${rootProject.moonlight_version}")
-   // modImplementation("curse.maven:selene-499980:5556628")
-    modImplementation("curse.maven:selene-499980:7541536")
-
-    //modImplementation("net.mehvahdjukaar:supplementaries:${rootProject.supplementaries_version}")
 
     modCompileOnly("curse.maven:supplementaries-412082:5066761")
     modCompileOnly("curse.maven:config-menus-forge-544048:4672356")

@@ -1,6 +1,5 @@
 package pepjebs.mapatlases.integration;
 
-import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.mehvahdjukaar.supplementaries.common.items.AntiqueInkItem;
 import net.mehvahdjukaar.supplementaries.common.items.SliceMapItem;
 import net.mehvahdjukaar.supplementaries.common.misc.MapLightHandler;
@@ -11,11 +10,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.jetbrains.annotations.NotNull;
+import pepjebs.mapatlases.platform.Platform;
 
 public class SupplementariesCompat {
 
     public static void init() {
-        if (PlatHelper.getPhysicalSide().isClient()) {
+        if (Platform.isClient()) {
             SupplementariesClientCompat.init();
         }
         // turn on map light

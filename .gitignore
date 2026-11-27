@@ -1,4 +1,5 @@
 build/
+local-maven/
 *.ipr
 run/
 *.iws

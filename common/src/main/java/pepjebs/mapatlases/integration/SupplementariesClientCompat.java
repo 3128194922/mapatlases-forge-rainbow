@@ -3,8 +3,6 @@ package pepjebs.mapatlases.integration;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.mehvahdjukaar.moonlight.api.platform.ClientHelper;
-import net.mehvahdjukaar.moonlight.api.resources.textures.TextureImage;
 import net.mehvahdjukaar.supplementaries.common.misc.MapLightHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.MapRenderer;
@@ -16,9 +14,11 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.config.MapAtlasesClientConfig;
+import pepjebs.mapatlases.platform.ClientHelper;
 import pepjebs.mapatlases.utils.MapAtlasesAccessUtils;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Map;
 
 // client class
@@ -37,10 +37,19 @@ public class SupplementariesClientCompat {
         @Override
         protected void apply(Map<ResourceLocation, JsonElement> pObject, ResourceManager pResourceManager, ProfilerFiller pProfiler) {
             try {
-                dayTexture = TextureImage.open(pResourceManager, MapAtlasesMod.res("item/lightmap_day")).getImage();
-                nightTexture = TextureImage.open(pResourceManager, MapAtlasesMod.res("item/lightmap_night")).getImage();
+                dayTexture = readImage(pResourceManager, MapAtlasesMod.res("textures/item/lightmap_day.png"));
+                nightTexture = readImage(pResourceManager, MapAtlasesMod.res("textures/item/lightmap_night.png"));
             } catch (IOException e) {
                 throw new RuntimeException(e);
+            }
+        }
+
+        private static NativeImage readImage(ResourceManager resourceManager, ResourceLocation location)
+                throws IOException {
+            var resource = resourceManager.getResource(location).orElseThrow(
+                    () -> new IOException("Missing texture " + location));
+            try (InputStream input = resource.open()) {
+                return NativeImage.read(input);
             }
         }
     }

@@ -1,14 +1,14 @@
 package pepjebs.mapatlases;
 
 
-import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
-import net.mehvahdjukaar.moonlight.api.platform.RegHelper;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
@@ -18,9 +18,10 @@ import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.config.MapAtlasesClientConfig;
 import pepjebs.mapatlases.config.MapAtlasesConfig;
 import pepjebs.mapatlases.integration.SupplementariesCompat;
-import pepjebs.mapatlases.integration.moonlight.MoonlightCompat;
 import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
+import pepjebs.mapatlases.platform.Platform;
+import pepjebs.mapatlases.platform.RegHelper;
 import pepjebs.mapatlases.recipe.AntiqueAtlasRecipe;
 import pepjebs.mapatlases.recipe.MapAtlasCreateRecipe;
 import pepjebs.mapatlases.recipe.MapAtlasesAddRecipe;
@@ -48,18 +49,19 @@ public class MapAtlasesMod {
 
     public static final TagKey<Item> STICKY_ITEMS = TagKey.create(Registries.ITEM, res("sticky_crafting_items"));
 
-    public static final boolean CURIOS = PlatHelper.isModLoaded("curios");
-    public static final boolean TRINKETS = PlatHelper.isModLoaded("trinkets");
-    public static final boolean SUPPLEMENTARIES = PlatHelper.isModLoaded("supplementaries");
-    public static final boolean MOONLIGHT = PlatHelper.isModLoaded("moonlight");
-    public static final boolean TWILIGHTFOREST = PlatHelper.isModLoaded("twilightforest");
-    public static final boolean IMMEDIATELY_FAST = PlatHelper.isModLoaded("immediatelyfast");
+    public static final ResourceKey<CreativeModeTab> TOOLS_AND_UTILITIES_TAB =
+            ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation("tools_and_utilities"));
+
+    public static final boolean CURIOS = Platform.isModLoaded("curios");
+    public static final boolean SUPPLEMENTARIES = Platform.isModLoaded("supplementaries");
+    public static final boolean TWILIGHTFOREST = Platform.isModLoaded("twilightforest");
+    public static final boolean IMMEDIATELY_FAST = Platform.isModLoaded("immediatelyfast");
 
     public static void init() {
         MapAtlasesNetworking.init();
 
         MapAtlasesConfig.init();
-        if (PlatHelper.getPhysicalSide().isClient()) {
+        if (Platform.isClient()) {
             MapAtlasesClientConfig.init();
             MapAtlasesClient.init();
         }
@@ -76,7 +78,6 @@ public class MapAtlasesMod {
         //antique in cart table
 
 
-        if (MOONLIGHT) MoonlightCompat.init();
         if (SUPPLEMENTARIES) SupplementariesCompat.init();
     }
 
@@ -98,7 +99,8 @@ public class MapAtlasesMod {
 
 
     public static void addItemsToTabs(RegHelper.ItemToTabEvent event) {
-        event.addAfter(CreativeModeTabs.TOOLS_AND_UTILITIES, i -> i.is(Items.MAP), MAP_ATLAS.get());
+        event.addAfter(TOOLS_AND_UTILITIES_TAB, i -> i.is(Items.MAP),
+                new ItemStack(MAP_ATLAS.get()));
     }
 
     public static ResourceLocation res(String name) {

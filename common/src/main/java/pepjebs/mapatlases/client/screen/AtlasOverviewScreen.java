@@ -28,7 +28,6 @@ import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.config.MapAtlasesClientConfig;
 import pepjebs.mapatlases.config.MapAtlasesConfig;
-import pepjebs.mapatlases.integration.moonlight.MoonlightCompat;
 import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.map_collection.MapKey;
@@ -67,7 +66,6 @@ public class AtlasOverviewScreen extends Screen {
     private static final int MARKER_SEPARATION = 17;
 
     private MapWidget mapWidget;
-    private PinNameBox editBox;
     private SliceBookmarkButton sliceButton;
     private SliceArrowButton sliceUp;
     private SliceArrowButton sliceDown;
@@ -77,22 +75,19 @@ public class AtlasOverviewScreen extends Screen {
     private final List<DecorationBookmarkButton> decorationBookmarks = new ArrayList<>();
     private final List<DimensionBookmarkButton> dimensionBookmarks = new ArrayList<>();
     public final float globalScale;
-    private final boolean isPinOnly;
     private Slice selectedSlice;
     private boolean initialized = false;
     private CursorAction cursorAction;
-    private Pair<MapDataHolder, ColumnPos> partialPin = null;
-    private PinButton pinButton;
 
     @NotNull
     private IMapCollection currentMaps;
 
     // for fancy menu or something
     public AtlasOverviewScreen() {
-        this(MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(Minecraft.getInstance().player), null, false);
+        this(MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(Minecraft.getInstance().player), null);
     }
 
-    public AtlasOverviewScreen(ItemStack atlas, @Nullable LecternBlockEntity lectern, boolean placingPin) {
+    public AtlasOverviewScreen(ItemStack atlas, @Nullable LecternBlockEntity lectern) {
         super(Component.translatable(MapAtlasesMod.MAP_ATLAS.get().getDescriptionId()));
         this.atlas = atlas;
         this.level = Objects.requireNonNull(Minecraft.getInstance().level);
@@ -107,15 +102,10 @@ public class AtlasOverviewScreen extends Screen {
         //improve for wrong dimension atlas
         this.selectedSlice = closest.slice;
 
-        this.isPinOnly = placingPin;
-        this.cursorAction = placingPin ? CursorAction.PLACING_PIN : CursorAction.NONE;
-        if (!isPinOnly) {
-            // Play open sound
-            this.player.playSound(MapAtlasesMod.ATLAS_OPEN_SOUND_EVENT.get(),
-                    (float) (double) MapAtlasesClientConfig.soundScalar.get(), 1.0F);
-        } else {
-            partialPin = Pair.of(closest, new ColumnPos(player.blockPosition().getX(), player.blockPosition().getZ()));
-        }
+        this.cursorAction = CursorAction.NONE;
+        // Play open sound
+        this.player.playSound(MapAtlasesMod.ATLAS_OPEN_SOUND_EVENT.get(),
+                (float) (double) MapAtlasesClientConfig.soundScalar.get(), 1.0F);
     }
 
     @NotNull
@@ -141,13 +131,6 @@ public class AtlasOverviewScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-
-        this.editBox = new PinNameBox(this.font,
-                (width - 100) / 2,
-                (height - 20) / 2,
-                100, 20,
-                Component.translatable("message.map_atlases.marker_name"), this::addNewPin);
-        //we manage this separately on its own
 
         this.sliceButton = new SliceBookmarkButton(
                 (width + BOOK_WIDTH) / 2 - 13,
@@ -198,16 +181,9 @@ public class AtlasOverviewScreen extends Screen {
 
         this.setFocused(mapWidget);
 
-        int by = 0;
-        if (!MapAtlasesConfig.pinMarkerId.get().isEmpty() && MapAtlasesMod.MOONLIGHT && MapAtlasesClientConfig.moonlightCompat.get()) {
-            this.pinButton = new PinButton((width + BOOK_WIDTH) / 2 + 20,
-                    (height - BOOK_HEIGHT) / 2 + 16, this);
-            this.addRenderableWidget(pinButton);
-            by += 20;
-        }
         if (MapAtlasesConfig.shearButton.get()) {
             ShearButton shearButton = new ShearButton((width + BOOK_WIDTH) / 2 + 20,
-                    (height - BOOK_HEIGHT) / 2 + 16 + by, this);
+                    (height - BOOK_HEIGHT) / 2 + 16, this);
             this.addRenderableWidget(shearButton);
         }
 
@@ -229,8 +205,6 @@ public class AtlasOverviewScreen extends Screen {
                 }).bounds(this.width / 2 - 100, pY, 200, 20).build());
             }
         }
-
-        if (isPinOnly) focusEditBox(true);
 
         this.initialized = true;
     }
@@ -260,10 +234,6 @@ public class AtlasOverviewScreen extends Screen {
         if (mapWidget != null) {
             mapWidget.tick();
         }
-        if (this.editBox != null && editBox.active) {
-            this.editBox.tick();
-        }
-
         //TODO: update widgets
         //recalculate parameters
         if (!isValid()) {
@@ -279,25 +249,10 @@ public class AtlasOverviewScreen extends Screen {
 
     @Override
     public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-        if (pKeyCode == 256 && editBox.active) {
-            editBox.active = false;
-            editBox.visible = false;
-            partialPin = null;
-            if (isPinOnly) {
-                this.onClose();
-            }
+        if (super.keyPressed(pKeyCode, pScanCode, pModifiers)) {
             return true;
         }
-        if (!MapAtlasesClient.PLACE_PIN_KEYBIND.isUnbound() && MapAtlasesClient.PLACE_PIN_KEYBIND.matches(pKeyCode, pScanCode)) {
-            if (!isPinOnly && pinButton != null) {
-                this.toggleCursorAction(CursorAction.PLACING_PIN);
-            }
-            return true;
-        }
-        if (super.keyPressed(pKeyCode, pScanCode, pModifiers) || editBox.keyPressed(pKeyCode, pScanCode, pModifiers)) {
-            return true;
-        }
-        if (!editBox.active && MapAtlasesClient.OPEN_ATLAS_KEYBIND.matches(pKeyCode, pScanCode)) {
+        if (MapAtlasesClient.OPEN_ATLAS_KEYBIND.matches(pKeyCode, pScanCode)) {
             this.onClose();
             return true;
         }
@@ -319,19 +274,17 @@ public class AtlasOverviewScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         PoseStack poseStack = graphics.pose();
 
-        if (!isPinOnly) {
+        poseStack.pushPose();
 
-            poseStack.pushPose();
-
-            poseStack.translate(width / 2f, height / 2f, 0);
-            poseStack.scale(globalScale, globalScale, 1);
+        poseStack.translate(width / 2f, height / 2f, 0);
+        poseStack.scale(globalScale, globalScale, 1);
 
 
-            poseStack.pushPose();
+        poseStack.pushPose();
 
-            RenderSystem.enableDepthTest();
-            //background
-            graphics.blit(
+        RenderSystem.enableDepthTest();
+        //background
+        graphics.blit(
                     texture,
                     -H_BOOK_WIDTH,
                     -H_BOOK_HEIGHT,
@@ -342,8 +295,8 @@ public class AtlasOverviewScreen extends Screen {
                     TEXTURE_W,
                     256
             );
-            // Draw foreground
-            graphics.blit(
+        // Draw foreground
+        graphics.blit(
                     ATLAS_OVERLAY_TEXTURE,
                     -H_BOOK_WIDTH,
                     -H_BOOK_HEIGHT,
@@ -355,9 +308,9 @@ public class AtlasOverviewScreen extends Screen {
                     256
             );
 
-            poseStack.translate(0, 0, 1);
-            //background overlay
-            graphics.blit(
+        poseStack.translate(0, 0, 1);
+        //background overlay
+        graphics.blit(
                     texture,
                     H_BOOK_WIDTH - 10,
                     -H_BOOK_HEIGHT,
@@ -368,7 +321,7 @@ public class AtlasOverviewScreen extends Screen {
                     TEXTURE_W,
                     256
             );
-            graphics.blit(
+        graphics.blit(
                     texture,
                     -H_BOOK_WIDTH + 5,
                     -H_BOOK_HEIGHT,
@@ -379,28 +332,25 @@ public class AtlasOverviewScreen extends Screen {
                     TEXTURE_W,
                     256
             );
-            poseStack.popPose();
+        poseStack.popPose();
 
-            //render widgets
-            poseStack.pushPose();
-            RenderSystem.enableDepthTest();
-
-            poseStack.translate(-width / 2f, -height / 2f, 0.2);
-            var v = transformMousePos(mouseX, mouseY);
-            super.render(graphics, (int) v.x, (int) v.y, delta);
-            poseStack.popPose();
-
-            poseStack.popPose();
-        }
+        //render widgets
         poseStack.pushPose();
         RenderSystem.enableDepthTest();
-        poseStack.translate(0, 0, editBox.active ? 22 : -20);
+
+        poseStack.translate(-width / 2f, -height / 2f, 0.2);
+        var v = transformMousePos(mouseX, mouseY);
+        super.render(graphics, (int) v.x, (int) v.y, delta);
+        poseStack.popPose();
+
+        poseStack.popPose();
+        poseStack.pushPose();
+        RenderSystem.enableDepthTest();
+        poseStack.translate(0, 0, -20);
         renderBackground(graphics);
         poseStack.popPose();
 
-        if (editBox.active) editBox.render(graphics, mouseX, mouseY, delta);
-
-        else if (MapAtlasesClientConfig.worldMapCrossair.get()) {
+        if (MapAtlasesClientConfig.worldMapCrossair.get()) {
             poseStack.pushPose();
             poseStack.translate(0, 0, 5);
             RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR,
@@ -418,34 +368,25 @@ public class AtlasOverviewScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        if (!editBox.active) {
-            return super.mouseScrolled(mouseX, mouseY, amount);
-        }
-        return editBox.mouseScrolled(mouseX, mouseY, amount);
+        return super.mouseScrolled(mouseX, mouseY, amount);
     }
 
     @Override
     public void mouseMoved(double pMouseX, double pMouseY) {
-        if (!editBox.active) {
-            var v = transformMousePos(pMouseX, pMouseY);
-            super.mouseMoved(v.x, v.y);
-        }
+        var v = transformMousePos(pMouseX, pMouseY);
+        super.mouseMoved(v.x, v.y);
     }
 
     @Override
     public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
-        if (!editBox.active) {
-            var v = transformMousePos(pMouseX, pMouseY);
-            return super.mouseClicked(v.x, v.y, pButton);
-        } else return editBox.mouseClicked(pMouseX, pMouseY, pButton);
+        var v = transformMousePos(pMouseX, pMouseY);
+        return super.mouseClicked(v.x, v.y, pButton);
     }
 
     @Override
     public boolean mouseDragged(double pMouseX, double pMouseY, int pButton, double pDragX, double pDragY) {
-        if (!editBox.active) {
-            var v = transformMousePos(pMouseX, pMouseY);
-            return super.mouseDragged(v.x, v.y, pButton, pDragX, pDragY);
-        } else return editBox.mouseDragged(pMouseX, pMouseY, pButton, pDragX, pDragY);
+        var v = transformMousePos(pMouseX, pMouseY);
+        return super.mouseDragged(v.x, v.y, pButton, pDragX, pDragY);
     }
 
     public Vector4d transformMousePos(double mouseX, double mouseZ) {
@@ -557,7 +498,6 @@ public class AtlasOverviewScreen extends Screen {
         }
         List<DecorationHolder> mapIcons = new ArrayList<>();
 
-        boolean ml = MapAtlasesMod.MOONLIGHT;
         for (MapDataHolder holder : currentMaps.selectSection(selectedSlice)) {
             MapItemSavedData data = holder.data;
             for (var d : data.decorations.entrySet()) {
@@ -565,9 +505,6 @@ public class AtlasOverviewScreen extends Screen {
                 if (deco.renderOnFrame()) {
                     mapIcons.add(new DecorationHolder(deco, d.getKey(), holder));
                 }
-            }
-            if (ml) {
-                mapIcons.addAll(MoonlightCompat.getCustomDecorations(holder));
             }
         }
 
@@ -725,11 +662,7 @@ public class AtlasOverviewScreen extends Screen {
     }
 
     public boolean isEditingText() {
-        return editBox.active;
-    }
-
-    public boolean isPlacingPin() {
-        return this.cursorAction == CursorAction.PLACING_PIN;
+        return false;
     }
 
     public void clearCursorAction() {
@@ -759,46 +692,9 @@ public class AtlasOverviewScreen extends Screen {
         this.clearCursorAction();
     }
 
-    public void placePinAt(ColumnPos pos) {
-        MapDataHolder selected = findMapContaining(pos.x(), pos.z());
-        if (selected != null) {
-            editBox.setValue("");
-            this.partialPin = Pair.of(selected, pos);
-            if (hasShiftDown() || hasAltDown()) {
-                focusEditBox(true);
-            } else {
-                addNewPin();
-            }
-        }
-        this.clearCursorAction();
-    }
-
-    private void focusEditBox(boolean on) {
-        editBox.active = on;
-        editBox.visible = on;
-        editBox.setCanLoseFocus(!on);
-        editBox.setFocused(on);
-        this.setFocused(on ? editBox : mapWidget);
-        if (!on && isPinOnly) this.onClose();
-    }
-
-    // Actually places pin and update screen accordingly
-    private void addNewPin() {
-        if (partialPin != null) {
-            String text = editBox.getValue();
-            PinButton.placePin(partialPin.getFirst(), partialPin.getSecond(), text, editBox.getIndex());
-            editBox.increasePinIndex();
-            focusEditBox(false);
-            partialPin = null;
-
-            this.recalculateDecorationWidgets();
-        }
-    }
-
-
     public boolean canTeleport() {
         return hasShiftDown() && minecraft.gameMode.getPlayerMode().isCreative() &&
-                cursorAction == CursorAction.NONE && !editBox.active;
+                cursorAction == CursorAction.NONE;
     }
 
 

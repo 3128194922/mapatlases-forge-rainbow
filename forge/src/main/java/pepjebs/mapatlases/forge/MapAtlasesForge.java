@@ -1,7 +1,6 @@
 package pepjebs.mapatlases.forge;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.mehvahdjukaar.moonlight.api.platform.PlatHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.client.event.InputEvent;
@@ -21,6 +20,8 @@ import pepjebs.mapatlases.client.forge.MapAtlasesClientImpl;
 import pepjebs.mapatlases.lifecycle.MapAtlasesClientEvents;
 import pepjebs.mapatlases.lifecycle.MapAtlasesServerEvents;
 import pepjebs.mapatlases.map_collection.forge.CapStuff;
+import pepjebs.mapatlases.platform.forge.ClientHelperImpl;
+import pepjebs.mapatlases.platform.Platform;
 
 @Mod(MapAtlasesMod.MOD_ID)
 public class MapAtlasesForge {
@@ -34,15 +35,10 @@ public class MapAtlasesForge {
 
         MinecraftForge.EVENT_BUS.register(this);
 
-        if (PlatHelper.getPhysicalSide().isClient()) {
+        if (Platform.isClient()) {
+            ClientHelperImpl.init(bus);
             MapAtlasesClientImpl.init();
         }
-    }
-
-    @SubscribeEvent(priority = EventPriority.HIGH)
-    public void onDimensionUnload(LevelEvent.Unload event) {
-        if (event.getLevel() instanceof ServerLevel)
-            MapAtlasesServerEvents.onDimensionUnload();
     }
 
     @SubscribeEvent

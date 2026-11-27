@@ -2,7 +2,6 @@ package pepjebs.mapatlases.client.screen;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.mehvahdjukaar.moonlight.api.resources.assets.LangBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -61,7 +60,7 @@ public class CartographyTableAtlasButton extends AbstractWidget {
                     int y0 = 0;
                     if (!dim.equals(Level.OVERWORLD)) {
                         pGuiGraphics.drawString(Minecraft.getInstance().font,
-                                Component.literal(LangBuilder.getReadableName(dim.location().getPath())),
+                                Component.literal(AtlasOverviewScreen.getReadableName(dim.location().getPath())),
                                 this.getX() - 52, this.getY() - 50, -1);
                         y0 += 8;
                     }

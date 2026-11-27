@@ -1,8 +1,5 @@
 package pepjebs.mapatlases.config;
 
-import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigBuilder;
-import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigSpec;
-import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigType;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.utils.ActivationLocation;
 
@@ -48,15 +45,6 @@ public class MapAtlasesConfig {
                 .comment("Allows players in creative to teleport using the atlas. Hold shift and press anywhere")
                 .define("creative_teleport", true);
 
-        pinMarkerId = builder.comment("Marker id associated with the red pin button on the atlas screen. Set to empty string to disable")
-                .define("pin_marked_id", "map_atlases:pin");
-
-        lightMap = builder.comment("Shows light color on maps. Needs Moonlight lib")
-                .define("light_map", false);
-
-        entityRadar = builder.comment("Show nearby mobs on minimap. Needs matching client config also set")
-                .define("mob_radar", false);
-
         shearButton = builder.comment("Adds a shear button to the atlas screen which allows you to cut maps")
                 .define("shear_button", true);
 
@@ -76,8 +64,6 @@ public class MapAtlasesConfig {
 
         builder.pop();
 
-builder.setSynced();
-
         SPEC = builder.buildAndRegister();
     }
 
@@ -92,9 +78,6 @@ builder.setSynced();
     public static final Supplier<Boolean> enableEmptyMapEntryAndFill;
     public static final Supplier<Boolean> creativeTeleport;
     public static final Supplier<Boolean> roundRobinUpdate;
-    public static final Supplier<Boolean> lightMap;
-    public static final Supplier<Boolean> entityRadar;
-    public static final Supplier<String> pinMarkerId;
     public static final Supplier<Boolean> shearButton;
     public static final Supplier<Integer> mapUpdatePerTick;
     public static final Supplier<ActivationLocation> activationLocation;

@@ -12,7 +12,6 @@ import org.jetbrains.annotations.NotNull;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.config.MapAtlasesConfig;
 import pepjebs.mapatlases.integration.CuriosCompat;
-import pepjebs.mapatlases.integration.TrinketsCompat;
 import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.networking.S2CMapPacketWrapper;
@@ -84,10 +83,6 @@ public class MapAtlasesAccessUtils {
             ItemStack itemStack = CuriosCompat.getAtlasInCurio(player);
             if (!itemStack.isEmpty()) return itemStack;
         }
-        if (MapAtlasesMod.TRINKETS) {
-            ItemStack itemStack = TrinketsCompat.getAtlasInTrinket(player);
-            if (!itemStack.isEmpty()) return itemStack;
-        }
         return ItemStack.EMPTY;
     }
 
@@ -118,16 +113,14 @@ public class MapAtlasesAccessUtils {
 
     // will fail if tickCarriedBy isnt sent
     private static void syncMapDataToClient(MapDataHolder holder, ServerPlayer player) {
-        //ok so hear me out. we use this to send new map holder to the client when needed. thing is this packet isnt enough on its own
-        // i need it for another mod so i'm using some code in moonlight which upgrades it to send center and dimension too (as well as custom colors)
-        //TODO: maybe use isComplex  update packet and inventory tick
+        // We use a wrapper packet because the vanilla update packet does not carry the map
+        // center/dimension, which the atlas needs for maps that are not the vanilla held map.
         Packet<?> p = holder.data.getUpdatePacket(holder.id, player);
         if (p != null) {
-            if (MapAtlasesMod.MOONLIGHT) {
-                player.connection.send(p);
-            } else if (p instanceof ClientboundMapItemDataPacket pp) {
-                //send crappy wrapper if we dont.
+            if (p instanceof ClientboundMapItemDataPacket pp) {
                 MapAtlasesNetworking.CHANNEL.sendToClientPlayer(player, new S2CMapPacketWrapper(holder.data, pp));
+            } else {
+                player.connection.send(p);
             }
         }
     }

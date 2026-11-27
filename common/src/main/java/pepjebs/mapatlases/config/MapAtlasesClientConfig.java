@@ -1,8 +1,5 @@
 package pepjebs.mapatlases.config;
 
-import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigBuilder;
-import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigSpec;
-import net.mehvahdjukaar.moonlight.api.platform.configs.ConfigType;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.client.Anchoring;
 import pepjebs.mapatlases.client.InHandMode;
@@ -159,23 +156,9 @@ public class MapAtlasesClientConfig {
 
         builder.pop();
 
-        builder.push("moonlight_integration");
-        moonlightCompat = builder
-                .comment("Enables moonlight compat, which allows to place map markers on map via a special pin button")
-                .define("enabled", true);
-        moonlightPinTracking = builder.comment("Allows tracking pins by pressing control, making them follow you on minimap")
-                .define("pin_tracking", true);
-        entityRadar = builder.comment("Show nearby mobs on minimap. Also requires matching server config")
-                .define("mob_radar", false);
-        radarRadius = builder.define("radar_radius", 64, 0 , 256);
-        radarRotation = builder.comment("Entities on radar will have their icon rotate")
-                .define("radar_pins_rotate", false);
-        radarColor = builder.comment("Uses yellow markers for all mobs")
-                .define("radar_single_color", false);
+        builder.push("supplementaries_integration");
         nightLightMap = builder.comment("Recolors map texture at night to make them use night lightmap. Requires light_map config in common configs")
                 .define("night_lightmap", true);
-        convertXaero = builder.comment("Turn on to convert Xaeros minimap waypoints. Conversion will happen on world boot. Remember to turn back off")
-                .define("convert_xaeros_waypoints", false);
 
         builder.pop();
 
@@ -223,14 +206,7 @@ public class MapAtlasesClientConfig {
     public static final Supplier<Double> miniMapScale;
     public static final Supplier<Double> worldMapScale;
     public static final Supplier<Double> lecternWorldMapScale;
-    public static final Supplier<Boolean> moonlightCompat;
-    public static final Supplier<Boolean> moonlightPinTracking;
-    public static final Supplier<Boolean> entityRadar;
-    public static final Supplier<Integer> radarRadius;
-    public static final Supplier<Boolean> radarColor;
     public static final Supplier<Boolean> nightLightMap;
-    public static final Supplier<Boolean> radarRotation;
-    public static final Supplier<Boolean> convertXaero;
     public static final Supplier<Boolean> showsMapBackground;
     public static final Supplier<Boolean> hideWhenInventoryOpen;
 
