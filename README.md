@@ -16,7 +16,7 @@
 </ul>
 <p><img src="https://i.imgur.com/z8PMFE7.png" alt="exploring_toast" width="900" height="113" /></p>
 <ul>
-<li><span style="font-size: 18px;">Atlases will render a <strong>Minimap</strong> on the top left of your screen. Only works when&nbsp;the Atlas is active (on your hot-bar or off-hand by default).</span></li>
+<li><span style="font-size: 18px;">Atlases will render a <strong>Minimap</strong> on the top right of your screen by default. Only works when&nbsp;the Atlas is active (on your hot-bar or off-hand by default). The corner is configurable (<code>anchoring</code>), with additional <code>horizontal_offset</code> / <code>vertical_offset</code> fine tuning.</span></li>
 <li><span style="font-size: 18px;">Empty Maps are consumed when you enter an un-mapped region, generating new maps and expalding the atlas. (Not needed in creative)</span></li>
 <li><span style="font-size: 18px;">You can <strong>lock</strong> the atlas by shift clicking it, preventing new maps from being created.</span></li>
 <li><span style="font-size: 18px;">Atlases do work<strong> inter-dimensionally</strong>. They create new Maps in new Dimensions as you'd expect.</span></li>

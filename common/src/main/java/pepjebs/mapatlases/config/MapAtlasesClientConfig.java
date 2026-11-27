@@ -37,8 +37,8 @@ public class MapAtlasesClientConfig {
                 .define("zoom_multiplier", 1, 0.001, 100);
 
         miniMapAnchoring = builder
-                .comment("Controls anchor position of mini-map")
-                .define("anchoring", Anchoring.UPPER_LEFT);
+                .comment("Controls anchor corner of the mini-map: UPPER_LEFT, UPPER_RIGHT, LOWER_LEFT, LOWER_RIGHT")
+                .define("anchoring", Anchoring.UPPER_RIGHT);
 
         miniMapHorizontalOffset = builder
                 .comment("An integer which will offset the mini-map horizontally")
