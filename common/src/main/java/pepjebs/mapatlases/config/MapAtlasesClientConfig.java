@@ -60,8 +60,8 @@ public class MapAtlasesClientConfig {
                 .define("chunk_coordinate_text", false);
 
         drawMinimapBiome = builder
-                .comment("When enabled, the player's current Biome will be displayed")
-                .define("biome_text", true);
+                .comment("When enabled, the player's current Biome will be displayed under the mini-map")
+                .define("biome_text", false);
 
         minimapCoordsAndBiomeScale = builder
                 .comment("Sets the scale of the text rendered for Coords and Biome mini-map data")
