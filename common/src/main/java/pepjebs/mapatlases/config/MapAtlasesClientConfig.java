@@ -77,8 +77,8 @@ public class MapAtlasesClientConfig {
         miniMapFollowPlayer = builder.comment("Allows minimap to follow player movement instead of only displaying current map")
                 .define("follow_player", true);
 
-        miniMapRotate = builder.comment("When enabled the map will align itself with the player")
-                .define("rotate_with_player", true);
+        miniMapRotate = builder.comment("When enabled the map rotates with the player; when disabled the map stays north-up (fixed 上北下南)")
+                .define("rotate_with_player", false);
         drawMinimapCardinals = builder.comment("Draw cardinal directions on minimap")
                 .define("cardinal_directions", true);
         miniMapCardinalsScale = builder.comment("Scale of cardinal directions on minimap")
