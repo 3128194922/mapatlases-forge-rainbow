@@ -1,1 +1,3 @@
-arrows
+- 小地图背景改用 map_background.png，保留透明像素，移除额外黑边框。
+- 实体标记按 boss/hostile/neutral/passive 使用 map_marker 像素素材。
+- 左键路径点改用 8 色 pin 素材，支持色板与 1-8 快捷键选色。

@@ -8,11 +8,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ColumnPos;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -24,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4d;
 import org.joml.Vector4d;
+import org.lwjgl.glfw.GLFW;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.config.MapAtlasesClientConfig;
@@ -64,6 +67,7 @@ public class AtlasOverviewScreen extends Screen {
     private final LecternBlockEntity lectern;
 
     private static final int MARKER_SEPARATION = 17;
+    private static final int PALETTE_X = 8;
 
     private MapWidget mapWidget;
     private SliceBookmarkButton sliceButton;
@@ -287,6 +291,9 @@ public class AtlasOverviewScreen extends Screen {
 
     @Override
     public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
+        if (selectPinColor(pKeyCode)) {
+            return true;
+        }
         if (super.keyPressed(pKeyCode, pScanCode, pModifiers)) {
             return true;
         }
@@ -397,6 +404,10 @@ public class AtlasOverviewScreen extends Screen {
 
             poseStack.popPose();
         }
+        PinPalette.draw(graphics, PALETTE_X, height - 16);
+        graphics.drawString(font,
+                Component.translatable("message.map_atlases.pin_color", WaypointPins.selected().displayName()),
+                PALETTE_X + PinPalette.width() + 4, height - 15, 0xFFE0E0E0);
     }
 
     // ================== Mouse Functions ==================
@@ -414,8 +425,23 @@ public class AtlasOverviewScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
+        if (pButton == 0 && PinPalette.mouseClicked(pMouseX, pMouseY, PALETTE_X, height - 16)) {
+            Minecraft.getInstance().getSoundManager().play(
+                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.4F));
+            return true;
+        }
         var v = transformMousePos(pMouseX, pMouseY);
         return super.mouseClicked(v.x, v.y, pButton);
+    }
+
+    private static boolean selectPinColor(int keyCode) {
+        if (keyCode >= GLFW.GLFW_KEY_1 && keyCode <= GLFW.GLFW_KEY_8) {
+            WaypointPins.select(keyCode - GLFW.GLFW_KEY_1);
+            Minecraft.getInstance().getSoundManager().play(
+                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.4F));
+            return true;
+        }
+        return false;
     }
 
     @Override

@@ -43,7 +43,6 @@ import static pepjebs.mapatlases.client.MapAtlasesClient.MAP_ICON_TEXTURE;
 
 public class MapAtlasesHUD extends AbstractAtlasWidget {
 
-    private static final int BACKGROUND_SIZE = 128;
     protected final int BG_SIZE = 64;
 
     private final Minecraft mc;
@@ -204,6 +203,10 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
                 LightTexture.pack(0, level.getBrightness(LightLayer.SKY, player.getOnPos().above()));
         int borderSize = (BG_SIZE - mapWidgetSize) / 2;
 
+        // Draw the whole HUD background before the map. The texture contains transparent
+        // pixels around its decorative border and must be blended, not covered by a solid fill.
+        drawHudBackground(graphics, x, y);
+
         drawAtlas(graphics, x + borderSize, y + borderSize,
                 mapWidgetSize, mapWidgetSize, player,
                 zoomLevel * (float) (double) MapAtlasesClientConfig.miniMapZoomMultiplier.get(),
@@ -213,9 +216,6 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
         // Draws background, player icon, cardinal dir, pos and direction
 
         if (MapAtlasesMod.IMMEDIATELY_FAST) ImmediatelyFastCompat.startBatching();
-
-        drawHudFrame(graphics, x, y, borderSize);
-
 
         MapAtlasesClient.setDecorationsScale(1);
         MapAtlasesClient.setDecorationsTextScale(1);
@@ -230,7 +230,7 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
             poseStack.pushPose();
             poseStack.translate(0, 0, 3);
             EntityDotsRenderer.render(graphics, currentXCenter, currentZCenter, worldPerPixel,
-                    x + BG_SIZE / 2f, y + BG_SIZE / 2f, mapWidgetSize / 2f, mapWidgetSize / 2f);
+                    x + BG_SIZE / 2f, y + BG_SIZE / 2f, mapWidgetSize / 2f, mapWidgetSize / 2f, 4);
             poseStack.popPose();
         }
 
@@ -322,43 +322,9 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
         if (MapAtlasesMod.IMMEDIATELY_FAST) ImmediatelyFastCompat.endBatching();
     }
 
-    /**
-     * Draws the beige art frame as four textured strips on top of the map (no scissor, so it
-     * is always visible). The center of the texture is never drawn over the map.
-     */
-    private static void drawHudFrame(GuiGraphics graphics, int x, int y, int ring) {
-        if (ring <= 0) return;
-        int src = Math.max(1, ring * BACKGROUND_SIZE / 64);
+    private static void drawHudBackground(GuiGraphics graphics, int x, int y) {
         RenderSystem.disableDepthTest();
-
-        // Solid fallback frame (always visible).
-        int beige = 0xFFD6BE96;
-        int dark = 0xFF99876C;
-        graphics.fill(x, y, x + 64, y + 1, dark);
-        graphics.fill(x, y + 63, x + 64, y + 64, dark);
-        graphics.fill(x, y, x + 1, y + 64, dark);
-        graphics.fill(x + 63, y, x + 64, y + 64, dark);
-        graphics.fill(x + 1, y + 1, x + 63, y + ring, beige);
-        graphics.fill(x + 1, y + 64 - ring, x + 63, y + 63, beige);
-        graphics.fill(x + 1, y + ring, x + ring, y + 64 - ring, beige);
-        graphics.fill(x + 64 - ring, y + ring, x + 63, y + 64 - ring, beige);
-
-        // Textured art frame on top of the fallback.
-        graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x, y, 64, ring, 0, 0, 128, src, 128, 128);
-        graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x, y + 64 - ring, 64, ring,
-                0, 128 - src, 128, src, 128, 128);
-        graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x, y, ring, 64, 0, 0, src, 128, 128, 128);
-        graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x + 64 - ring, y, ring, 64,
-                128 - src, 0, src, 128, 128, 128);
-
-        // Dark outline + drop shadow outside the art frame, matching the book/in-hand map look.
-        int outline = 0xFF3A2A1A;
-        int edge = 2;
-        graphics.fill(x - edge, y - edge, x + 64 + edge, y, outline);
-        graphics.fill(x - edge, y + 64, x + 64 + edge, y + 64 + edge, outline);
-        graphics.fill(x - edge, y, x, y + 64, outline);
-        graphics.fill(x + 64, y, x + 64 + edge, y + 64, outline);
-        graphics.fill(x - edge + 1, y + 64 + edge, x + 64 + edge + 1, y + 64 + edge + 1, 0x66000000);
+        graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x, y, 64, 64, 0, 0, 128, 128, 128, 128);
     }
 
     private void drawLetter(GuiGraphics graphics, Font font, float a, float b, String letter) {

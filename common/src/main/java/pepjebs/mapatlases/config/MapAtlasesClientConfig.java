@@ -150,10 +150,10 @@ public class MapAtlasesClientConfig {
 
         builder.push("big_map");
         bigMapWaypoints = builder
-                .comment("Allow left-click to add and right-click to remove waypoints (vanilla X markers) in the fullscreen big map")
+                .comment("Allow left-click to add a coloured pin and right-click to remove it in the big map/book view")
                 .define("waypoints", true);
         entityDots = builder
-                .comment("Show nearby living entities as a single dot on the big map (no distinction by type)")
+                .comment("Show nearby living entities with boss/hostile/neutral/passive map_marker icons")
                 .define("entity_dots", true);
         entityDotsRadius = builder
                 .comment("Radius in blocks used to collect entities for the dots")

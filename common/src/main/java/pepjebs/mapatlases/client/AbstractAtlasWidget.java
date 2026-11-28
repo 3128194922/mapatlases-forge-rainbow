@@ -20,6 +20,7 @@ import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.integration.ImmediatelyFastCompat;
 import pepjebs.mapatlases.utils.MapDataHolder;
 import pepjebs.mapatlases.utils.MapType;
+import pepjebs.mapatlases.utils.WaypointPins;
 
 import java.util.AbstractMap;
 import java.util.ArrayList;
@@ -232,10 +233,16 @@ public abstract class AbstractAtlasWidget {
         MapItemSavedData data = state.data;
         List<Map.Entry<String, MapDecoration>> removed = new ArrayList<>();
         List<Map.Entry<String, MapDecoration>> added = new ArrayList<>();
+        List<Map.Entry<String, MapDecoration>> waypoints = new ArrayList<>();
         // Only remove the off-map icon if it's not the active map, or it's not the active dimension
         for (var e : data.decorations.entrySet()) {
             MapDecoration dec = e.getValue();
             MapDecoration.Type type = dec.getType();
+            if (WaypointPins.isWaypoint(e.getKey(), dec)) {
+                waypoints.add(e);
+                removed.add(e);
+                continue;
+            }
             if (type == MapDecoration.Type.PLAYER_OFF_MAP || type == MapDecoration.Type.PLAYER_OFF_LIMITS) {
                 if (data == mapWherePlayerIs.data && drawPlayerIcons) {
                     removed.add(e);
@@ -274,6 +281,10 @@ public abstract class AbstractAtlasWidget {
                         light //
                 );
 
+        for (var waypoint : waypoints) {
+            drawWaypointPin(poseStack, vcp, waypoint.getKey(), waypoint.getValue());
+        }
+
         if (state.data == selectedData){
             outlineHack.getSecond().add(new Matrix4f(poseStack.last().pose()));
         }else {
@@ -285,6 +296,26 @@ public abstract class AbstractAtlasWidget {
         for (Map.Entry<String, MapDecoration> e : removed) {
             data.decorations.put(e.getKey(), e.getValue());
         }
+    }
+
+    private static void drawWaypointPin(PoseStack poseStack, MultiBufferSource.BufferSource buffers,
+                                        String key, MapDecoration decoration) {
+        WaypointPins.Color color = WaypointPins.colorForKey(key);
+        float size = 8.0F * MapAtlasesClient.getDecorationScale();
+        float half = size / 2.0F;
+        float x = 64.0F + decoration.getX() / 2.0F - half;
+        float y = 64.0F + decoration.getY() / 2.0F - half;
+        float z = -0.03F;
+        Matrix4f matrix = poseStack.last().pose();
+        VertexConsumer consumer = buffers.getBuffer(RenderType.text(color.texture()));
+        consumer.vertex(matrix, x, y + size, z).color(255, 255, 255, 255)
+                .uv(0.0F, 1.0F).uv2(LightTexture.FULL_BRIGHT).endVertex();
+        consumer.vertex(matrix, x + size, y + size, z).color(255, 255, 255, 255)
+                .uv(1.0F, 1.0F).uv2(LightTexture.FULL_BRIGHT).endVertex();
+        consumer.vertex(matrix, x + size, y, z).color(255, 255, 255, 255)
+                .uv(1.0F, 0.0F).uv2(LightTexture.FULL_BRIGHT).endVertex();
+        consumer.vertex(matrix, x, y, z).color(255, 255, 255, 255)
+                .uv(0.0F, 0.0F).uv2(LightTexture.FULL_BRIGHT).endVertex();
     }
 
     private static byte getPlayerMarkerRot(Player p) {

@@ -62,5 +62,14 @@
   "text.autoconfig.map_atlases.option.requireEmptyMapsToExpand.@Tooltip": "启用后，地图册有空地图才能扩展地图册的大小",
   "trinkets.slot.hand.atlas": "地图册",
   "screen.map_atlases.big_map": "大地图",
-  "message.map_atlases.big_map.hint": "滚轮：缩放  |  左键：添加路径点  |  右键：移除  |  M/Esc：关闭"
+  "message.map_atlases.big_map.hint": "滚轮：缩放  |  左键：添加路径点  |  右键：移除  |  1-8/点色块：选颜色  |  M/Esc：关闭",
+  "message.map_atlases.pin_color": "标记：%s",
+  "message.map_atlases.pin.red": "红色",
+  "message.map_atlases.pin.blue": "蓝色",
+  "message.map_atlases.pin.green": "绿色",
+  "message.map_atlases.pin.yellow": "黄色",
+  "message.map_atlases.pin.orange": "橙色",
+  "message.map_atlases.pin.apple": "苹果色",
+  "message.map_atlases.pin.aqua": "青色",
+  "message.map_atlases.pin.purple": "紫色"
 }

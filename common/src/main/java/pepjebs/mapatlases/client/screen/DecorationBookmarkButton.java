@@ -13,9 +13,11 @@ import pepjebs.mapatlases.client.CompoundTooltip;
 import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.config.MapAtlasesClientConfig;
 import pepjebs.mapatlases.networking.C2SRemoveMarkerPacket;
+import pepjebs.mapatlases.networking.C2SRemoveWaypointPacket;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.utils.DecorationHolder;
 import pepjebs.mapatlases.utils.MapDataHolder;
+import pepjebs.mapatlases.utils.WaypointPins;
 
 import java.util.Locale;
 import java.util.Map;
@@ -154,7 +156,7 @@ public abstract class DecorationBookmarkButton extends BookmarkButton {
 
         @Override
         protected boolean canDeleteMarker() {
-            return isBanner;
+            return isBanner || WaypointPins.isWaypoint(decorationId, decoration);
         }
 
         @Override
@@ -180,6 +182,12 @@ public abstract class DecorationBookmarkButton extends BookmarkButton {
         @Override
         protected void renderDecoration(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY) {
             PoseStack matrices = pGuiGraphics.pose();
+            if (WaypointPins.isWaypoint(decorationId, decoration)) {
+                matrices.translate(getX() + width / 2f, getY() + height / 2f, 0.001);
+                pGuiGraphics.blit(WaypointPins.colorForKey(decorationId).texture(),
+                        -4, -4, 8, 8, 0, 0, 8, 8, 8, 8);
+                return;
+            }
             byte b = decoration.getImage();
 
             int u = (b % 16) * 8;
@@ -199,6 +207,12 @@ public abstract class DecorationBookmarkButton extends BookmarkButton {
             Map<String, MapDecoration> decorations = mapData.data.decorations;
             var d = decorations.get(decorationId);
             if (d != null) {
+                if (WaypointPins.isWaypoint(decorationId, d)) {
+                    MapAtlasesNetworking.CHANNEL.sendToServer(
+                            new C2SRemoveWaypointPacket(mapData.id, d.getX(), d.getY()));
+                    decorations.remove(decorationId);
+                    return;
+                }
                 //we cant use string id because server has them different...
                 MapAtlasesNetworking.CHANNEL.sendToServer(new C2SRemoveMarkerPacket(mapData.stringId,
                         d.hashCode()));

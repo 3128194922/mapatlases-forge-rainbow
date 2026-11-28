@@ -6,8 +6,8 @@
 <p><span style="font-size: 18px;"><strong>This fork (Forge 1.20.1):</strong></span></p>
 <ul>
 <li><span style="font-size: 18px;">Forge 1.20.1 only; the Fabric/NeoForge branches and the Moonlight/Selene dependency were removed.</span></li>
-<li><span style="font-size: 18px;">Moonlight-only features were removed (custom pin types, entity radar overlay, light map, Xaero waypoint import). Vanilla map decorations (banners, item frames, player markers) still work.</span></li>
-<li><span style="font-size: 18px;">The mod now ships its own fullscreen <strong>Big Map</strong>, vanilla X waypoints and entity dots (see below).</span></li>
+<li><span style="font-size: 18px;">Moonlight is not required. Custom multi-colour pins and the entity radar are reimplemented natively; vanilla map decorations (banners, item frames, player markers) still work.</span></li>
+<li><span style="font-size: 18px;">The mod now ships its own fullscreen <strong>Big Map</strong>, 8-colour pin waypoints and typed entity markers (see below).</span></li>
 </ul>
 <p><img src="https://i.imgur.com/eGeCLL9.png" alt="crafting_toast" width="900" height="113" /></p>
 <ul>
@@ -36,8 +36,8 @@
 <ul>
 <li><span style="font-size: 18px;">Open it with a <strong>right-click</strong> on the Atlas, or press <strong>M</strong> while the Atlas is in the Curios slot, main hand or off-hand (not hotbar/inventory). The interface is selected by <code>world_map.mode</code>: <code>BOOK</code> (default book-style world map) or <code>FULLSCREEN</code> (fullscreen Big Map). M/Esc closes the screen.</span></li>
 <li><span style="font-size: 18px;">Mouse wheel zooms (Shift/Ctrl faster), dragging pans; all explored maps of the current slice are stitched by coordinates and fitted to the screen.</span></li>
-<li><span style="font-size: 18px;"><strong>Left click</strong> places a vanilla treasure-map X waypoint, <strong>right click</strong> removes the nearest one; waypoints also show on the minimap.</span></li>
-<li><span style="font-size: 18px;">Nearby living entities are shown as single red dots; entities are not distinguished by type. Config: <code>big_map.entity_dots</code>, <code>big_map.entity_dots_radius</code>, <code>big_map.entity_dots_on_minimap</code>.</span></li>
+<li><span style="font-size: 18px;"><strong>Left click</strong> places a coloured pin; <strong>right click</strong> removes the nearest one. Pick a colour from the palette or press <strong>1</strong>–<strong>8</strong> while the map is open. Pins also show on the minimap.</span></li>
+<li><span style="font-size: 18px;">Nearby living entities are shown with pixel markers by type: <strong>boss</strong>, <strong>hostile</strong>, <strong>neutral</strong> and <strong>passive</strong> use the matching <code>map_marker/*_entity.png</code> texture. Config: <code>big_map.entity_dots</code>, <code>big_map.entity_dots_radius</code>, <code>big_map.entity_dots_on_minimap</code>.</span></li>
 <li><span style="font-size: 18px;">Opening an Atlas from a <strong>Lectern</strong> uses the same interface (<code>BOOK</code> or <code>FULLSCREEN</code>) with <strong>Done</strong> / <strong>Take Book</strong> buttons.</span></li>
 <li><span style="font-size: 18px;">Big Map config: <code>big_map.waypoints</code> (left/right click waypoints), <code>big_map.entity_dots</code>, <code>big_map.entity_dots_radius</code>, <code>big_map.entity_dots_on_minimap</code>.</span></li>
 <li><span style="font-size: 18px;">Hovering shows the X &amp; Z coordinates of the point under the mouse.<br /><br /></span></li>

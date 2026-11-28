@@ -41,5 +41,14 @@
   "message.map_atlases.worldmap_coords": "X: %d, Z: %d",
   "message.map_atlases.chunk_coordinates": "%d, %d [%d, %d]",
   "screen.map_atlases.big_map": "Big Map",
-  "message.map_atlases.big_map.hint": "Scroll: zoom  |  Left click: waypoint  |  Right click: remove  |  M/Esc: close"
+  "message.map_atlases.big_map.hint": "Scroll: zoom  |  Left click: waypoint  |  Right click: remove  |  1-8/click swatch: colour  |  M/Esc: close",
+  "message.map_atlases.pin_color": "Pin: %s",
+  "message.map_atlases.pin.red": "Red",
+  "message.map_atlases.pin.blue": "Blue",
+  "message.map_atlases.pin.green": "Green",
+  "message.map_atlases.pin.yellow": "Yellow",
+  "message.map_atlases.pin.orange": "Orange",
+  "message.map_atlases.pin.apple": "Apple",
+  "message.map_atlases.pin.aqua": "Aqua",
+  "message.map_atlases.pin.purple": "Purple"
 }

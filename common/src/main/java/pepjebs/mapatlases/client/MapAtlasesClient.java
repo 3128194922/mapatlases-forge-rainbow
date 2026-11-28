@@ -287,6 +287,10 @@ public class MapAtlasesClient {
         return globalDecorationScale.get();
     }
 
+    public static float getDecorationScale() {
+        return globalDecorationScale.get();
+    }
+
     public static void setDecorationsScale(float i) {
         globalDecorationScale.set(i);
     }

@@ -33,6 +33,7 @@ import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.platform.Platform;
 import pepjebs.mapatlases.utils.MapDataHolder;
 import pepjebs.mapatlases.utils.Slice;
+import pepjebs.mapatlases.utils.WaypointPins;
 
 import static pepjebs.mapatlases.client.MapAtlasesClient.ATLAS_BACKGROUND_TEXTURE;
 import static pepjebs.mapatlases.client.MapAtlasesClient.MAP_ICON_TEXTURE;
@@ -126,7 +127,7 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
             poseStack.translate(0, 0, 3);
             double worldPerPixel = zoomLevel * mapBlocksSize / (double) width;
             EntityDotsRenderer.render(graphics, currentXCenter, currentZCenter, worldPerPixel,
-                    x + width / 2f, y + height / 2f, width / 2f, height / 2f);
+                    x + width / 2f, y + height / 2f, width / 2f, height / 2f, 4);
             poseStack.popPose();
         }
 
@@ -320,7 +321,8 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
         ColumnPos pos = getHoveredPosExact(mouseX, mouseY);
         MapDataHolder holder = mapScreen.findMapContaining(pos.x(), pos.z());
         if (holder == null) return;
-        MapAtlasesNetworking.CHANNEL.sendToServer(new C2SAddWaypointPacket(holder.id, pos.x(), pos.z()));
+        MapAtlasesNetworking.CHANNEL.sendToServer(new C2SAddWaypointPacket(
+                holder.id, pos.x(), pos.z(), WaypointPins.selectedIndex()));
         mapScreen.getMinecraft().getSoundManager().play(
                 SimpleSoundInstance.forUI(SoundEvents.ITEM_FRAME_ADD_ITEM, 1.7F, 2f));
     }

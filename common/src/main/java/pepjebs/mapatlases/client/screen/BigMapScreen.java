@@ -4,8 +4,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -19,8 +21,12 @@ import pepjebs.mapatlases.networking.C2STakeAtlasPacket;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.utils.MapDataHolder;
 import pepjebs.mapatlases.utils.Slice;
+import pepjebs.mapatlases.utils.WaypointPins;
 
 public class BigMapScreen extends Screen {
+
+    private static final int PALETTE_X = 8;
+    private static final int PALETTE_Y = 20;
 
     private final ItemStack atlas;
     private final Level level;
@@ -80,6 +86,10 @@ public class BigMapScreen extends Screen {
         super.render(graphics, mouseX, mouseY, delta);
 
         graphics.drawString(this.font, this.title, 8, 8, 0xFFFFFFFF);
+        PinPalette.draw(graphics, PALETTE_X, PALETTE_Y);
+        graphics.drawString(this.font,
+                Component.translatable("message.map_atlases.pin_color", WaypointPins.selected().displayName()),
+                PALETTE_X + PinPalette.width() + 6, PALETTE_Y + 1, 0xFFE0E0E0);
         graphics.drawString(this.font,
                 Component.translatable("message.map_atlases.big_map.hint"),
                 8, lectern != null ? this.height - 46 : this.height - 14, 0xFFB0B0B0);
@@ -102,12 +112,35 @@ public class BigMapScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (selectPinColor(keyCode)) {
+            return true;
+        }
         if (keyCode == GLFW.GLFW_KEY_ESCAPE
                 || MapAtlasesClient.OPEN_ATLAS_KEYBIND.matches(keyCode, scanCode)) {
             this.onClose();
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && PinPalette.mouseClicked(mouseX, mouseY, PALETTE_X, PALETTE_Y)) {
+            Minecraft.getInstance().getSoundManager().play(
+                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.4F));
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private static boolean selectPinColor(int keyCode) {
+        if (keyCode >= GLFW.GLFW_KEY_1 && keyCode <= GLFW.GLFW_KEY_8) {
+            WaypointPins.select(keyCode - GLFW.GLFW_KEY_1);
+            Minecraft.getInstance().getSoundManager().play(
+                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.4F));
+            return true;
+        }
+        return false;
     }
 
     @Override

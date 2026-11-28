@@ -26,6 +26,7 @@ import pepjebs.mapatlases.networking.C2SRemoveWaypointPacket;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.utils.MapDataHolder;
 import pepjebs.mapatlases.utils.Slice;
+import pepjebs.mapatlases.utils.WaypointPins;
 
 /**
  * Fullscreen, freely pannable/zoomable map. Left click adds a vanilla treasure-map X waypoint,
@@ -139,7 +140,7 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
             poseStack.translate(0, 0, 3);
             double worldPerPixel = zoomLevel * mapBlocksSize / (double) width;
             EntityDotsRenderer.render(graphics, currentXCenter, currentZCenter, worldPerPixel,
-                    x + width / 2f, y + height / 2f, width / 2f, height / 2f);
+                    x + width / 2f, y + height / 2f, width / 2f, height / 2f, 8);
             poseStack.popPose();
         }
 
@@ -246,7 +247,8 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
         ColumnPos pos = getHoveredPos(mouseX, mouseY);
         MapDataHolder holder = maps.select(MapKey.at(maps.getScale(), pos.x(), pos.z(), slice));
         if (holder == null) return;
-        MapAtlasesNetworking.CHANNEL.sendToServer(new C2SAddWaypointPacket(holder.id, pos.x(), pos.z()));
+        MapAtlasesNetworking.CHANNEL.sendToServer(new C2SAddWaypointPacket(
+                holder.id, pos.x(), pos.z(), WaypointPins.selectedIndex()));
         Minecraft.getInstance().getSoundManager().play(
                 SimpleSoundInstance.forUI(SoundEvents.ITEM_FRAME_ADD_ITEM, 1.7F, 2f));
     }

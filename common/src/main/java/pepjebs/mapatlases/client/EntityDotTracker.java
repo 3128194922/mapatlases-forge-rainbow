@@ -9,12 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Collects nearby living entities for the big map / minimap dots.
- * Entities are intentionally not distinguished by type: every entity is one dot.
+ * Collects nearby living entities for the big map / minimap markers.
  */
 public final class EntityDotTracker {
 
-    public record Dot(double x, double z) {
+    public record Dot(double x, double z, EntityMarkerType type) {
     }
 
     private static List<Dot> dots = List.of();
@@ -40,7 +39,7 @@ public final class EntityDotTracker {
             if (entity == player || !entity.isAlive()) {
                 continue;
             }
-            found.add(new Dot(entity.getX(), entity.getZ()));
+            found.add(new Dot(entity.getX(), entity.getZ(), EntityMarkerType.of(entity)));
         }
         dots = found;
     }

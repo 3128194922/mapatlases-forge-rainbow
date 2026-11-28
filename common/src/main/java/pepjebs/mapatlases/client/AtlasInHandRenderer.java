@@ -5,11 +5,13 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.joml.Matrix4f;
 import pepjebs.mapatlases.client.screen.AtlasOverviewScreen;
@@ -18,6 +20,10 @@ import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.utils.MapDataHolder;
 import pepjebs.mapatlases.utils.Slice;
+import pepjebs.mapatlases.utils.WaypointPins;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class AtlasInHandRenderer {
 
@@ -59,9 +65,18 @@ public class AtlasInHandRenderer {
         vertexconsumer.vertex(matrix4f, MAP_WIDTH + MAP_BORDER, -MAP_BORDER, 0.0F).color(255, 255, 255, 255).uv(1.0F, 0.0F).uv2(light).endVertex();
         vertexconsumer.vertex(matrix4f, -MAP_BORDER, -MAP_BORDER, 0.0F).color(255, 255, 255, 255).uv(0.0F, 0.0F).uv2(light).endVertex();
         if (data != null) {
+            List<java.util.Map.Entry<String, MapDecoration>> waypoints = new ArrayList<>();
+            for (var entry : data.decorations.entrySet()) {
+                if (WaypointPins.isWaypoint(entry.getKey(), entry.getValue())) {
+                    waypoints.add(entry);
+                }
+            }
+            waypoints.forEach(entry -> data.decorations.remove(entry.getKey()));
             mc.gameRenderer.getMapRenderer().render(pPoseStack, pBuffer, state.id, data, false, light);
+            renderWaypointPins(pPoseStack, pBuffer, waypoints);
             renderEntityDots(pPoseStack, pBuffer, data);
             renderWasd(pPoseStack, pBuffer, light, mc);
+            waypoints.forEach(entry -> data.decorations.put(entry.getKey(), entry.getValue()));
         }
 
         MapAtlasesClient.setIsDrawingAtlas(false);
@@ -71,7 +86,6 @@ public class AtlasInHandRenderer {
         if (!MapAtlasesClientConfig.entityDots.get() || EntityDotTracker.dots().isEmpty()) {
             return;
         }
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.debugQuads());
         Matrix4f matrix = poseStack.last().pose();
         double blocksPerPixel = 1 << data.scale;
         for (EntityDotTracker.Dot dot : EntityDotTracker.dots()) {
@@ -80,14 +94,39 @@ public class AtlasInHandRenderer {
             if (px < 0 || px > MAP_WIDTH || py < 0 || py > MAP_HEIGHT) {
                 continue;
             }
-            float x0 = (float) (px - 1.0);
-            float y0 = (float) (py - 1.0);
-            float x1 = (float) (px + 1.0);
-            float y1 = (float) (py + 1.0);
-            vertexConsumer.vertex(matrix, x0, y1, -1.0F).color(255, 64, 64, 255).endVertex();
-            vertexConsumer.vertex(matrix, x1, y1, -1.0F).color(255, 64, 64, 255).endVertex();
-            vertexConsumer.vertex(matrix, x1, y0, -1.0F).color(255, 64, 64, 255).endVertex();
-            vertexConsumer.vertex(matrix, x0, y0, -1.0F).color(255, 64, 64, 255).endVertex();
+            float x0 = (float) (px - 4.0);
+            float y0 = (float) (py - 4.0);
+            float x1 = x0 + 8.0F;
+            float y1 = y0 + 8.0F;
+            VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.text(dot.type().texture()));
+            vertexConsumer.vertex(matrix, x0, y1, -1.0F).color(255, 255, 255, 255)
+                    .uv(0.0F, 1.0F).uv2(LightTexture.FULL_BRIGHT).endVertex();
+            vertexConsumer.vertex(matrix, x1, y1, -1.0F).color(255, 255, 255, 255)
+                    .uv(1.0F, 1.0F).uv2(LightTexture.FULL_BRIGHT).endVertex();
+            vertexConsumer.vertex(matrix, x1, y0, -1.0F).color(255, 255, 255, 255)
+                    .uv(1.0F, 0.0F).uv2(LightTexture.FULL_BRIGHT).endVertex();
+            vertexConsumer.vertex(matrix, x0, y0, -1.0F).color(255, 255, 255, 255)
+                    .uv(0.0F, 0.0F).uv2(LightTexture.FULL_BRIGHT).endVertex();
+        }
+    }
+
+    private static void renderWaypointPins(PoseStack poseStack, MultiBufferSource buffer,
+                                           List<java.util.Map.Entry<String, MapDecoration>> waypoints) {
+        Matrix4f matrix = poseStack.last().pose();
+        for (var entry : waypoints) {
+            MapDecoration decoration = entry.getValue();
+            float x = 64.0F + decoration.getX() / 2.0F - 4.0F;
+            float y = 64.0F + decoration.getY() / 2.0F - 4.0F;
+            VertexConsumer consumer = buffer.getBuffer(RenderType.text(
+                    WaypointPins.colorForKey(entry.getKey()).texture()));
+            consumer.vertex(matrix, x, y + 8.0F, -1.0F).color(255, 255, 255, 255)
+                    .uv(0.0F, 1.0F).uv2(LightTexture.FULL_BRIGHT).endVertex();
+            consumer.vertex(matrix, x + 8.0F, y + 8.0F, -1.0F).color(255, 255, 255, 255)
+                    .uv(1.0F, 1.0F).uv2(LightTexture.FULL_BRIGHT).endVertex();
+            consumer.vertex(matrix, x + 8.0F, y, -1.0F).color(255, 255, 255, 255)
+                    .uv(1.0F, 0.0F).uv2(LightTexture.FULL_BRIGHT).endVertex();
+            consumer.vertex(matrix, x, y, -1.0F).color(255, 255, 255, 255)
+                    .uv(0.0F, 0.0F).uv2(LightTexture.FULL_BRIGHT).endVertex();
         }
     }
 

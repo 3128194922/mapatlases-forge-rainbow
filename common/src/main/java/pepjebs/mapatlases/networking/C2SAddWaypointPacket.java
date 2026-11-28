@@ -2,27 +2,32 @@ package pepjebs.mapatlases.networking;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import pepjebs.mapatlases.mixin.MapItemSavedDataAccessor;
+import pepjebs.mapatlases.utils.WaypointPins;
 
 public class C2SAddWaypointPacket implements Message {
 
     private final int mapId;
     private final int x;
     private final int z;
+    private final int color;
 
     public C2SAddWaypointPacket(FriendlyByteBuf buf) {
         this.mapId = buf.readVarInt();
         this.x = buf.readVarInt();
         this.z = buf.readVarInt();
+        this.color = buf.readVarInt();
     }
 
-    public C2SAddWaypointPacket(int mapId, int x, int z) {
+    public C2SAddWaypointPacket(int mapId, int x, int z, int color) {
         this.mapId = mapId;
         this.x = x;
         this.z = z;
+        this.color = color;
     }
 
     @Override
@@ -30,6 +35,7 @@ public class C2SAddWaypointPacket implements Message {
         buf.writeVarInt(mapId);
         buf.writeVarInt(x);
         buf.writeVarInt(z);
+        buf.writeVarInt(color);
     }
 
     @Override
@@ -39,14 +45,16 @@ public class C2SAddWaypointPacket implements Message {
         MapItemSavedData data = player.level().getMapData("map_" + mapId);
         if (data == null) return;
 
+        WaypointPins.Color pinColor = WaypointPins.Color.values()[
+                Math.floorMod(color, WaypointPins.Color.values().length)];
         ((MapItemSavedDataAccessor) data).invokeAddDecoration(
                 MapDecoration.Type.TARGET_X,
                 player.level(),
-                "waypoint_" + x + "_" + z,
+                WaypointPins.key(pinColor, x, z),
                 x + 0.5D,
                 z + 0.5D,
                 180.0D,
-                null);
+                Component.translatable("message.map_atlases.pin." + pinColor.id()));
         syncMap(data, player, mapId);
     }
 
