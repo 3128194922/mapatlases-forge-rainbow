@@ -345,6 +345,9 @@ public class MapAtlasesServerEvents {
         if (maxMapCount != -1 && maps.getCount() >= maxMapCount) {
             return;
         }
+        if (maps.select(MapKey.at(maps.getScale(), destX, destZ, slice)) != null) {
+            return;
+        }
         long now = level.getGameTime();
         String attemptKey = slice + "@" + destX + "," + destZ;
         Map<String, Long> failures = failedCreations.computeIfAbsent(player, p -> new HashMap<>());
