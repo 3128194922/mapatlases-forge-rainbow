@@ -39,5 +39,7 @@
   "message.map_atlases.coordinates": "%d, %d",
   "message.map_atlases.coordinates_full": "%d, %d, %d",
   "message.map_atlases.worldmap_coords": "X: %d, Z: %d",
-  "message.map_atlases.chunk_coordinates": "%d, %d [%d, %d]"
+  "message.map_atlases.chunk_coordinates": "%d, %d [%d, %d]",
+  "screen.map_atlases.big_map": "Big Map",
+  "message.map_atlases.big_map.hint": "Scroll: zoom  |  Left click: waypoint  |  Right click: remove  |  M/Esc: close"
 }

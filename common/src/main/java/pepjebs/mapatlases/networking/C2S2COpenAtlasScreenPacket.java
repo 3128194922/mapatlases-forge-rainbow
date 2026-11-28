@@ -16,22 +16,30 @@ public class C2S2COpenAtlasScreenPacket implements Message {
 
     @Nullable
     private final BlockPos lecternPos;
+    private final boolean bigMap;
 
     public C2S2COpenAtlasScreenPacket(FriendlyByteBuf buf) {
         lecternPos = buf.readOptional(FriendlyByteBuf::readBlockPos).orElse(null);
+        bigMap = buf.readBoolean();
     }
 
     public C2S2COpenAtlasScreenPacket() {
-        this((BlockPos) null);
+        this(null, false);
     }
 
     public C2S2COpenAtlasScreenPacket(BlockPos lecternPos) {
+        this(lecternPos, false);
+    }
+
+    public C2S2COpenAtlasScreenPacket(@Nullable BlockPos lecternPos, boolean bigMap) {
         this.lecternPos = lecternPos;
+        this.bigMap = bigMap;
     }
 
     @Override
     public void writeToBuffer(FriendlyByteBuf buf) {
         buf.writeOptional(Optional.ofNullable(lecternPos), FriendlyByteBuf::writeBlockPos);
+        buf.writeBoolean(bigMap);
     }
 
     @Override
@@ -40,7 +48,7 @@ public class C2S2COpenAtlasScreenPacket implements Message {
 
         if (context.getDirection() == NetworkDir.PLAY_TO_CLIENT) {
             // open screen
-            MapAtlasesClient.openScreen(lecternPos);
+            MapAtlasesClient.openScreen(lecternPos, bigMap);
         } else {
             // sends all atlas and then send this but to client
             if (!(context.getSender() instanceof ServerPlayer player)) return;
@@ -54,7 +62,7 @@ public class C2S2COpenAtlasScreenPacket implements Message {
                 atlas = MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player);
             }
             if (atlas.getItem() instanceof MapAtlasItem) {
-                MapAtlasItem.syncAndOpenGui(player, atlas, lecternPos);
+                MapAtlasItem.syncAndOpenGui(player, atlas, lecternPos, bigMap);
             }
         }
     }

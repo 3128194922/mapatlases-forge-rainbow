@@ -60,5 +60,7 @@
   "text.autoconfig.map_atlases.option.soundScalar.@Tooltip": "调整地图册mod音效的大小",
   "text.autoconfig.map_atlases.option.requireEmptyMapsToExpand": "需要空地图才能展开",
   "text.autoconfig.map_atlases.option.requireEmptyMapsToExpand.@Tooltip": "启用后，地图册有空地图才能扩展地图册的大小",
-  "trinkets.slot.hand.atlas": "地图册"
+  "trinkets.slot.hand.atlas": "地图册",
+  "screen.map_atlases.big_map": "大地图",
+  "message.map_atlases.big_map.hint": "滚轮：缩放  |  左键：添加路径点  |  右键：移除  |  M/Esc：关闭"
 }

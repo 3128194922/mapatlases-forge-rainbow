@@ -26,6 +26,7 @@ import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.PlatStuff;
 import pepjebs.mapatlases.client.AbstractAtlasWidget;
 import pepjebs.mapatlases.client.Anchoring;
+import pepjebs.mapatlases.client.EntityDotsRenderer;
 import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.config.MapAtlasesClientConfig;
 import pepjebs.mapatlases.integration.ImmediatelyFastCompat;
@@ -81,7 +82,8 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
         this.globalScale = (float) (double) MapAtlasesClientConfig.miniMapScale.get();
         this.currentMaps = MapAtlasItem.getMaps(currentAtlas, mc.level);
         this.displaysY = !MapAtlasesClientConfig.yOnlyWithSlice.get() || currentMaps.hasOneSlice();
-        this.drawBigPlayerMarker = followingPlayer;
+        // The player arrow is drawn manually below, always at the player's position.
+        this.drawBigPlayerMarker = true;
 
     }
 
@@ -223,9 +225,23 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
             MapAtlasesClient.setDecorationRotation(0);
         }
 
+        if (MapAtlasesClientConfig.entityDots.get() && MapAtlasesClientConfig.entityDotsOnMinimap.get()) {
+            double zoomDim = zoomLevel * (float) (double) MapAtlasesClientConfig.miniMapZoomMultiplier.get();
+            double worldPerPixel = zoomDim * mapBlocksSize / (double) mapWidgetSize;
+            poseStack.pushPose();
+            poseStack.translate(0, 0, 3);
+            EntityDotsRenderer.render(graphics, currentXCenter, currentZCenter, worldPerPixel,
+                    x + BG_SIZE / 2f, y + BG_SIZE / 2f, mapWidgetSize / 2f, mapWidgetSize / 2f);
+            poseStack.popPose();
+        }
+
         //always render as its better
+        float zoomDim = zoomLevel * (float) (double) MapAtlasesClientConfig.miniMapZoomMultiplier.get();
+        double worldPerPixel = zoomDim * mapBlocksSize / (double) mapWidgetSize;
+        float playerScreenX = (float) (x + BG_SIZE / 2.0 + (player.getX() - currentXCenter) / worldPerPixel);
+        float playerScreenY = (float) (y + BG_SIZE / 2.0 + (player.getZ() - currentZCenter) / worldPerPixel);
         poseStack.pushPose();
-        poseStack.translate(x + mapWidgetSize / 2f + 3f, y + mapWidgetSize / 2f + 3, 0);
+        poseStack.translate(playerScreenX, playerScreenY, 0);
         if (!rotatesWithPlayer) {
             poseStack.mulPose(Axis.ZN.rotationDegrees(180 - yRot));
         }

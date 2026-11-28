@@ -27,7 +27,10 @@
 <p><img src="https://i.imgur.com/iAwhE07.png" alt="navigating_toast" width="900" height="113" /></p>
 <p><span style="font-size: 18px;">A World Map is also added:</span></p>
 <ul>
-<li><span style="font-size: 18px;">To access it, right-click the Atlas or press "<strong>m</strong>" while having an active Atlas.</span></li>
+<li><span style="font-size: 18px;">Press <strong>M</strong> (default) to open the <strong>fullscreen Big Map</strong>: all explored maps of the current slice are stitched by coordinates and fitted to the screen.</span></li>
+<li><span style="font-size: 18px;">Use the mouse wheel to zoom and drag to pan. <strong>Left click</strong> places a vanilla treasure-map X waypoint, <strong>right click</strong> removes the nearest one; waypoints also show on the minimap.</span></li>
+<li><span style="font-size: 18px;">Nearby living entities are shown as single dots on the Big Map (and optionally the minimap); entities are not distinguished by type. Config: <code>big_map.entity_dots</code>, <code>big_map.entity_dots_radius</code>, <code>big_map.entity_dots_on_minimap</code>.</span></li>
+<li><span style="font-size: 18px;">The book-style world map is still available: right-click the Atlas (or open it from a lectern).</span></li>
 <li><span style="font-size: 18px;">You can also place an Atlas on a <strong>Lectern</strong> and access the worldmap from there</span></li>
 <li><span style="font-size: 18px;">It has selectable bookmark for each Dimension or Slice you've explored and created Map entries for. Select them to switch view.</span></li>
 <li><span style="font-size: 18px;">It also has selectable tabs for each Map Decoration you've added in each Dimension. Clicking these will center your view on them.</span></li>

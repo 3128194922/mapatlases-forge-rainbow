@@ -145,6 +145,21 @@ public class MapAtlasesClientConfig {
                 .define("follow_player", true);
         builder.pop();
 
+        builder.push("big_map");
+        bigMapWaypoints = builder
+                .comment("Allow left-click to add and right-click to remove waypoints (vanilla X markers) in the fullscreen big map")
+                .define("waypoints", true);
+        entityDots = builder
+                .comment("Show nearby living entities as a single dot on the big map (no distinction by type)")
+                .define("entity_dots", true);
+        entityDotsRadius = builder
+                .comment("Radius in blocks used to collect entities for the dots")
+                .define("entity_dots_radius", 64, 8, 256);
+        entityDotsOnMinimap = builder
+                .comment("Also draw the entity dots on the minimap HUD")
+                .define("entity_dots_on_minimap", true);
+        builder.pop();
+
         builder.push("misc");
 
         soundScalar = builder
@@ -195,6 +210,10 @@ public class MapAtlasesClientConfig {
     public static final Supplier<Boolean> miniMapRotate;
     public static final Supplier<Boolean> miniMapFollowPlayer;
     public static final Supplier<Boolean> worldMapFollowPlayer;
+    public static final Supplier<Boolean> bigMapWaypoints;
+    public static final Supplier<Boolean> entityDots;
+    public static final Supplier<Integer> entityDotsRadius;
+    public static final Supplier<Boolean> entityDotsOnMinimap;
     public static final Supplier<Boolean> yOnlyWithSlice;
     public static final Supplier<Boolean> worldMapSmoothPanning;
     public static final Supplier<Boolean> worldMapSmoothZooming;

@@ -114,7 +114,7 @@ public class MapAtlasItem extends Item {
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
         if (player instanceof ServerPlayer sp) {
-            syncAndOpenGui(sp, stack, null);
+            syncAndOpenGui(sp, stack, null, false);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
@@ -172,7 +172,8 @@ public class MapAtlasItem extends Item {
     // Utilities functions
 
 
-    public static void syncAndOpenGui(ServerPlayer player, ItemStack atlas, @Nullable BlockPos lecternPos) {
+    public static void syncAndOpenGui(ServerPlayer player, ItemStack atlas, @Nullable BlockPos lecternPos,
+                                      boolean bigMap) {
         if (atlas.isEmpty()) return;
         //we need to send all data for all dimensions as they are not sent automatically
         IMapCollection maps = MapAtlasItem.getMaps(atlas, player.level());
@@ -180,7 +181,7 @@ public class MapAtlasItem extends Item {
             // update all maps and sends them to player, if needed
             MapAtlasesAccessUtils.updateMapDataAndSync(info, player, atlas, TriState.PASS);
         }
-       MapAtlasesNetworking.CHANNEL.sendToClientPlayer(player, new C2S2COpenAtlasScreenPacket(lecternPos));
+       MapAtlasesNetworking.CHANNEL.sendToClientPlayer(player, new C2S2COpenAtlasScreenPacket(lecternPos, bigMap));
     }
 
     public static void setSelectedSlice(ItemStack stack, Slice slice) {

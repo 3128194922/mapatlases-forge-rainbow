@@ -16,6 +16,8 @@ public class MapAtlasesNetworking {
             .register(NetworkDir.PLAY_TO_SERVER, C2SRemoveMarkerPacket.class, C2SRemoveMarkerPacket::new)
             .register(NetworkDir.PLAY_TO_SERVER, C2STakeAtlasPacket.class, C2STakeAtlasPacket::new)
             .register(NetworkDir.PLAY_TO_SERVER, C2SRemoveMapPacket.class, C2SRemoveMapPacket::new)
+            .register(NetworkDir.PLAY_TO_SERVER, C2SAddWaypointPacket.class, C2SAddWaypointPacket::new)
+            .register(NetworkDir.PLAY_TO_SERVER, C2SRemoveWaypointPacket.class, C2SRemoveWaypointPacket::new)
 
 
             .build();

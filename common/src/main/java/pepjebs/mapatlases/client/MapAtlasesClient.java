@@ -29,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.client.screen.AtlasOverviewScreen;
+import pepjebs.mapatlases.client.screen.BigMapScreen;
 import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.map_collection.MapKey;
@@ -217,7 +218,7 @@ public class MapAtlasesClient {
     }
 
 
-    public static void openScreen(@Nullable BlockPos lecternPos) {
+    public static void openScreen(@Nullable BlockPos lecternPos, boolean bigMap) {
         @Nullable LecternBlockEntity lectern = null;
         ItemStack atlas = ItemStack.EMPTY;
         Player player = Minecraft.getInstance().player;
@@ -230,17 +231,21 @@ public class MapAtlasesClient {
             }
         }
         if (atlas.getItem() instanceof MapAtlasItem) {
-            openScreen(atlas, lectern);
+            openScreen(atlas, lectern, bigMap);
         }
     }
 
-    public static void openScreen(ItemStack atlas, @Nullable LecternBlockEntity lectern) {
+    public static void openScreen(ItemStack atlas, @Nullable LecternBlockEntity lectern, boolean bigMap) {
         ClientLevel level = Minecraft.getInstance().level;
         IMapCollection maps = MapAtlasItem.getMaps(atlas, level);
         //we arent ticking these so we have to fix duplicates
         maps.addNotSynced(level);
         if (!maps.isEmpty()) {
-            Minecraft.getInstance().setScreen(new AtlasOverviewScreen(atlas, lectern));
+            if (bigMap) {
+                Minecraft.getInstance().setScreen(new BigMapScreen(atlas));
+            } else {
+                Minecraft.getInstance().setScreen(new AtlasOverviewScreen(atlas, lectern));
+            }
         }
     }
 

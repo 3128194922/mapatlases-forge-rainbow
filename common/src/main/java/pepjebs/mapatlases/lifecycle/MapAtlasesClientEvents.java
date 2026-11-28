@@ -12,6 +12,7 @@ import net.minecraft.world.level.material.MapColor;
 import org.jetbrains.annotations.Nullable;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.client.MapAtlasesClient;
+import pepjebs.mapatlases.client.EntityDotTracker;
 import pepjebs.mapatlases.config.MapAtlasesClientConfig;
 import pepjebs.mapatlases.config.MapAtlasesConfig;
 import pepjebs.mapatlases.integration.SupplementariesClientCompat;
@@ -30,6 +31,9 @@ public class MapAtlasesClientEvents {
 
     public static void onClientTick(Minecraft client, ClientLevel level) {
         long gameTime = level.getGameTime();
+        if (client.player != null) {
+            EntityDotTracker.tick(level, client.player);
+        }
 
         if (MapAtlasesMod.SUPPLEMENTARIES && (gameTime + 27) % 40 == 0) {
             SupplementariesClientCompat.onClientTick(level);
@@ -54,7 +58,7 @@ public class MapAtlasesClientEvents {
             ItemStack atlas = MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(client.player);
             if (atlas.getItem() instanceof MapAtlasItem) {
                 // needed as we might not have all mas needed
-                MapAtlasesNetworking.CHANNEL.sendToServer(new C2S2COpenAtlasScreenPacket());
+                MapAtlasesNetworking.CHANNEL.sendToServer(new C2S2COpenAtlasScreenPacket(null, true));
             }
         }
 
