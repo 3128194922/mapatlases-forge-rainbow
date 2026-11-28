@@ -753,12 +753,6 @@ public class AtlasOverviewScreen extends Screen {
         this.clearCursorAction();
     }
 
-    public boolean canTeleport() {
-        return hasShiftDown() && minecraft.gameMode.getPlayerMode().isCreative() &&
-                cursorAction == CursorAction.NONE;
-    }
-
-
     public static Vector4d scaleVector(double mouseX, double mouseZ, float scale, int w, int h) {
         Matrix4d matrix4d = new Matrix4d();
 

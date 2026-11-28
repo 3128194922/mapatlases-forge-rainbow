@@ -7,6 +7,7 @@ import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.server.level.ColumnPos;
@@ -150,6 +151,13 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
             String coords = pos.x() + ", " + pos.z();
             graphics.drawString(Minecraft.getInstance().font, coords, mouseX + 10, mouseY + 8,
                     0xFFFFFFFF);
+            if (MapMarkerClickHandler.findMarker(slice.dimension(), mouseX, mouseY,
+                    currentXCenter, currentZCenter, worldPerPixel(),
+                    x + width / 2.0, y + height / 2.0) != null) {
+                graphics.renderTooltip(Minecraft.getInstance().font,
+                        Component.translatable("tooltip.map_atlases.click_to_teleport"),
+                        mouseX, mouseY);
+            }
         }
     }
 

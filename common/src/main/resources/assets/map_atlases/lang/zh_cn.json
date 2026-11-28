@@ -80,5 +80,6 @@
   "message.map_atlases.waystone.not_activated": "该传送石碑尚未激活",
   "message.map_atlases.waystone.no_scroll": "需要消耗一个传送卷轴",
   "message.map_atlases.waystone.success": "已消耗传送卷轴，传送到石碑",
-  "message.map_atlases.waystone.failed": "无法传送到该传送石碑"
+  "message.map_atlases.waystone.failed": "无法传送到该传送石碑",
+  "tooltip.map_atlases.click_to_teleport": "点此传送"
 }

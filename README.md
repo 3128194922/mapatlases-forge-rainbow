@@ -8,7 +8,7 @@
 <li><span style="font-size: 18px;">Forge 1.20.1 only; the Fabric/NeoForge branches and the Moonlight/Selene dependency were removed.</span></li>
 <li><span style="font-size: 18px;">Moonlight is not required. Custom multi-colour pins and the entity radar are reimplemented natively; vanilla map decorations (banners, item frames, player markers) still work.</span></li>
 <li><span style="font-size: 18px;">The mod now ships its own fullscreen <strong>Big Map</strong>, 8-colour pin waypoints and typed entity markers (see below).</span></li>
-<li><span style="font-size: 18px;">Player death points are marked with <code>pin.png</code>; clicking one consumes an Ender Pearl and returns you. Activated Waystones are marked with <code>waystones.png</code>; clicking one consumes a <code>waystones:warp_scroll</code>.</span></li>
+<li><span style="font-size: 18px;">Player death points are marked with <code>pin.png</code>; hovering shows “Click to teleport”, and left-clicking consumes an Ender Pearl and returns you. Activated Waystones are marked with <code>waystones.png</code>; the same action consumes a <code>waystones:warp_scroll</code>.</span></li>
 </ul>
 <p><img src="https://i.imgur.com/eGeCLL9.png" alt="crafting_toast" width="900" height="113" /></p>
 <ul>

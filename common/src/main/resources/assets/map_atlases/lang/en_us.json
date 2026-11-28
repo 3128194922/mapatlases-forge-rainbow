@@ -59,5 +59,6 @@
   "message.map_atlases.waystone.not_activated": "That waystone has not been activated",
   "message.map_atlases.waystone.no_scroll": "A warp scroll is required",
   "message.map_atlases.waystone.success": "Warp scroll consumed; teleported to the waystone",
-  "message.map_atlases.waystone.failed": "Could not teleport to that waystone"
+  "message.map_atlases.waystone.failed": "Could not teleport to that waystone",
+  "tooltip.map_atlases.click_to_teleport": "Click to teleport"
 }

@@ -3,6 +3,7 @@ package pepjebs.mapatlases.client;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 import pepjebs.mapatlases.networking.C2SDeathTeleportPacket;
 import pepjebs.mapatlases.networking.C2SWaystoneTeleportPacket;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
@@ -14,11 +15,12 @@ public final class MapMarkerClickHandler {
     private MapMarkerClickHandler() {
     }
 
-    public static boolean tryClick(Player player, ResourceKey<Level> dimension,
-                                   double mouseX, double mouseY,
-                                   double centerX, double centerZ,
-                                   double worldPerPixel,
-                                   double screenCenterX, double screenCenterY) {
+    @Nullable
+    public static ClientMapMarkers.Marker findMarker(ResourceKey<Level> dimension,
+                                                    double mouseX, double mouseY,
+                                                    double centerX, double centerZ,
+                                                    double worldPerPixel,
+                                                    double screenCenterX, double screenCenterY) {
         ClientMapMarkers.Marker best = null;
         double bestDistance = CLICK_DISTANCE_SQR;
         for (ClientMapMarkers.Marker marker : ClientMapMarkers.markersFor(dimension)) {
@@ -30,6 +32,16 @@ public final class MapMarkerClickHandler {
                 best = marker;
             }
         }
+        return best;
+    }
+
+    public static boolean tryClick(Player player, ResourceKey<Level> dimension,
+                                   double mouseX, double mouseY,
+                                   double centerX, double centerZ,
+                                   double worldPerPixel,
+                                   double screenCenterX, double screenCenterY) {
+        ClientMapMarkers.Marker best = findMarker(dimension, mouseX, mouseY, centerX, centerZ,
+                worldPerPixel, screenCenterX, screenCenterY);
         if (best == null) {
             return false;
         }

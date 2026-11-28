@@ -1,7 +1,6 @@
 package pepjebs.mapatlases.client.screen;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,13 +26,11 @@ import pepjebs.mapatlases.client.MapMarkerClickHandler;
 import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.client.ui.MapAtlasesHUD;
 import pepjebs.mapatlases.config.MapAtlasesClientConfig;
-import pepjebs.mapatlases.networking.C2STeleportPacket;
 import pepjebs.mapatlases.networking.C2SAddWaypointPacket;
 import pepjebs.mapatlases.networking.C2SRemoveWaypointPacket;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.platform.Platform;
 import pepjebs.mapatlases.utils.MapDataHolder;
-import pepjebs.mapatlases.utils.Slice;
 import pepjebs.mapatlases.utils.WaypointPins;
 
 import static pepjebs.mapatlases.client.MapAtlasesClient.ATLAS_BACKGROUND_TEXTURE;
@@ -148,10 +145,12 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
         if (this.isHovered && !mapScreen.isEditingText()) {
             this.renderPositionText(graphics, mc.font, pMouseX, pMouseY);
 
-            if (mapScreen.canTeleport()) {
+            double worldPerPixel = zoomLevel * mapBlocksSize / (double) width;
+            if (MapMarkerClickHandler.findMarker(mapScreen.getSelectedSlice().dimension(),
+                    pMouseX, pMouseY, currentXCenter, currentZCenter, worldPerPixel,
+                    x + width / 2.0, y + height / 2.0) != null) {
                 graphics.renderTooltip(mc.font,
-                        Component.translatable("chat.coordinates.tooltip")
-                                .withStyle(ChatFormatting.GREEN),
+                        Component.translatable("tooltip.map_atlases.click_to_teleport"),
                         pMouseX, pMouseY);
             }
             if (Platform.isDev()) {
@@ -282,12 +281,6 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
                 ColumnPos pos = getHoveredPos(mouseX, mouseY);
                 mapScreen.shearMapAt(pos);
                 mapScreen.getMinecraft().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.SHEEP_SHEAR, 1.7F, 2f));
-            } else if (mapScreen.canTeleport()) {
-                ColumnPos pos = getHoveredPos(mouseX, mouseY);
-                Slice slice = mapScreen.getSelectedSlice();
-                MapAtlasesNetworking.CHANNEL.sendToServer(new C2STeleportPacket(pos.x(), pos.z(), slice.height(), slice.dimension()));
-                if (!Platform.isDev()) mapScreen.onClose();
-                return true;
             } else if (pButton == 0 || pButton == 1) {
                 this.pressed = true;
                 this.dragged = false;
