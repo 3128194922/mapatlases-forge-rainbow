@@ -70,7 +70,7 @@ public abstract class AbstractAtlasWidget {
                           @Nullable MapItemSavedData selectedKey) {
 
         MapAtlasesClient.setIsDrawingAtlas(true);
-        this.markerLabelFactor = width >= 160 ? 1.0F : 0.55F;
+        this.markerLabelFactor = width >= 160 ? 1.0F : 0.8F;
 
         PoseStack poseStack = graphics.pose();
         poseStack.pushPose();

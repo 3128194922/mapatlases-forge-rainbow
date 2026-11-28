@@ -231,7 +231,7 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
             poseStack.translate(0, 0, 3);
             EntityDotsRenderer.render(graphics, currentXCenter, currentZCenter, worldPerPixel,
                     x + BG_SIZE / 2f, y + BG_SIZE / 2f, mapWidgetSize / 2f, mapWidgetSize / 2f, 4,
-                    0.7F / globalScale);
+                    0.8F / globalScale);
             poseStack.popPose();
         }
 
