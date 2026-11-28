@@ -48,7 +48,8 @@ public class C2S2COpenAtlasScreenPacket implements Message {
 
         if (context.getDirection() == NetworkDir.PLAY_TO_CLIENT) {
             // open screen
-            MapAtlasesClient.openScreen(lecternPos, bigMap);
+            MapAtlasesClient.openScreen(lecternPos,
+                    pepjebs.mapatlases.config.MapAtlasesClientConfig.worldMapFullscreen.get());
         } else {
             // sends all atlas and then send this but to client
             if (!(context.getSender() instanceof ServerPlayer player)) return;
@@ -59,9 +60,7 @@ public class C2S2COpenAtlasScreenPacket implements Message {
                     atlas = le.getBook();
                 }
             } else {
-                atlas = bigMap
-                        ? MapAtlasesAccessUtils.getAtlasFromCurioOrHands(player)
-                        : MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player);
+                atlas = MapAtlasesAccessUtils.getAtlasFromCurioOrHands(player);
             }
             if (atlas.getItem() instanceof MapAtlasItem) {
                 MapAtlasItem.syncAndOpenGui(player, atlas, lecternPos, bigMap);

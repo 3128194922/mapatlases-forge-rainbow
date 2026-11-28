@@ -19,12 +19,16 @@ import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import org.jetbrains.annotations.NotNull;
 import pepjebs.mapatlases.client.AbstractAtlasWidget;
+import pepjebs.mapatlases.client.EntityDotsRenderer;
 import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.client.ui.MapAtlasesHUD;
 import pepjebs.mapatlases.config.MapAtlasesClientConfig;
 import pepjebs.mapatlases.networking.C2STeleportPacket;
+import pepjebs.mapatlases.networking.C2SAddWaypointPacket;
+import pepjebs.mapatlases.networking.C2SRemoveWaypointPacket;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.platform.Platform;
 import pepjebs.mapatlases.utils.MapDataHolder;
@@ -54,6 +58,12 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
     private float targetZoomLevel;
 
     private boolean isHovered;
+    private boolean pressed;
+    private boolean dragged;
+    private double dragDistance;
+    private int pressButton;
+    private double pressX;
+    private double pressY;
     private float animationProgress = 0; //from zero to 1
 
     private float scaleAlpha = 0;
@@ -109,6 +119,16 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
 
         MapAtlasesClient.setDecorationsScale(1);
         MapAtlasesClient.setDecorationsTextScale(1);
+
+        if (MapAtlasesClientConfig.entityDots.get()) {
+            PoseStack poseStack = graphics.pose();
+            poseStack.pushPose();
+            poseStack.translate(0, 0, 3);
+            double worldPerPixel = zoomLevel * mapBlocksSize / (double) width;
+            EntityDotsRenderer.render(graphics, currentXCenter, currentZCenter, worldPerPixel,
+                    x + width / 2f, y + height / 2f, width / 2f, height / 2f);
+            poseStack.popPose();
+        }
 
 
         mapScreen.updateVisibleDecoration((int) currentXCenter, (int) currentZCenter,
@@ -187,6 +207,11 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
     @Override
     public boolean mouseDragged(double pMouseX, double pMouseY, int pButton, double deltaX, double deltaY) {
         if (pButton == 0) {
+            dragDistance += Math.abs(deltaX) + Math.abs(deltaY);
+            if (dragDistance < 3) {
+                return true;
+            }
+            dragged = true;
             cumulativeMouseX += deltaX;
             cumulativeMouseY += deltaY;
             double newXCenter;
@@ -261,10 +286,70 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
                 MapAtlasesNetworking.CHANNEL.sendToServer(new C2STeleportPacket(pos.x(), pos.z(), slice.height(), slice.dimension()));
                 if (!Platform.isDev()) mapScreen.onClose();
                 return true;
+            } else if (MapAtlasesClientConfig.bigMapWaypoints.get()
+                    && (pButton == 0 || pButton == 1)) {
+                this.pressed = true;
+                this.dragged = false;
+                this.dragDistance = 0;
+                this.pressButton = pButton;
+                this.pressX = mouseX;
+                this.pressY = mouseY;
             }
             return !mapScreen.isEditingText();
         }
         return false;
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (pressed && button == pressButton) {
+            pressed = false;
+            if (!dragged && MapAtlasesClientConfig.bigMapWaypoints.get()) {
+                if (button == 0) {
+                    addWaypoint(pressX, pressY);
+                } else if (button == 1) {
+                    removeWaypoint(pressX, pressY);
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private void addWaypoint(double mouseX, double mouseY) {
+        ColumnPos pos = getHoveredPos(mouseX, mouseY);
+        MapDataHolder holder = mapScreen.findMapContaining(pos.x(), pos.z());
+        if (holder == null) return;
+        MapAtlasesNetworking.CHANNEL.sendToServer(new C2SAddWaypointPacket(holder.id, pos.x(), pos.z()));
+        mapScreen.getMinecraft().getSoundManager().play(
+                SimpleSoundInstance.forUI(SoundEvents.ITEM_FRAME_ADD_ITEM, 1.7F, 2f));
+    }
+
+    private void removeWaypoint(double mouseX, double mouseY) {
+        ColumnPos pos = getHoveredPos(mouseX, mouseY);
+        MapDataHolder holder = mapScreen.findMapContaining(pos.x(), pos.z());
+        if (holder == null) return;
+
+        int mapScale = 1 << holder.data.scale;
+        double threshold = Math.max(12.0, mapBlocksSize / 16.0);
+        double bestDistance = threshold * threshold;
+        MapDecoration best = null;
+        for (MapDecoration decoration : holder.data.decorations.values()) {
+            if (decoration.getType() != MapDecoration.Type.TARGET_X) continue;
+            double worldX = holder.data.centerX + decoration.getX() * mapScale / 2.0;
+            double worldZ = holder.data.centerZ + decoration.getY() * mapScale / 2.0;
+            double distance = Mth.square(worldX - pos.x()) + Mth.square(worldZ - pos.z());
+            if (distance <= bestDistance) {
+                bestDistance = distance;
+                best = decoration;
+            }
+        }
+        if (best != null) {
+            MapAtlasesNetworking.CHANNEL.sendToServer(
+                    new C2SRemoveWaypointPacket(holder.id, best.getX(), best.getY()));
+            mapScreen.getMinecraft().getSoundManager().play(
+                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.2F));
+        }
     }
 
     @NotNull
