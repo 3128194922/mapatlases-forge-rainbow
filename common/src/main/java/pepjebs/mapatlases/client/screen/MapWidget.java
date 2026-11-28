@@ -317,7 +317,7 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
     }
 
     private void addWaypoint(double mouseX, double mouseY) {
-        ColumnPos pos = getHoveredPos(mouseX, mouseY);
+        ColumnPos pos = getHoveredPosExact(mouseX, mouseY);
         MapDataHolder holder = mapScreen.findMapContaining(pos.x(), pos.z());
         if (holder == null) return;
         MapAtlasesNetworking.CHANNEL.sendToServer(new C2SAddWaypointPacket(holder.id, pos.x(), pos.z()));
@@ -326,7 +326,7 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
     }
 
     private void removeWaypoint(double mouseX, double mouseY) {
-        ColumnPos pos = getHoveredPos(mouseX, mouseY);
+        ColumnPos pos = getHoveredPosExact(mouseX, mouseY);
         MapDataHolder holder = mapScreen.findMapContaining(pos.x(), pos.z());
         if (holder == null) return;
 
@@ -364,6 +364,17 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
         return new ColumnPos(
                 (int) (Math.floor(atlasMapsRelativeMouseX * (mapBlocksSize / 2.0)) + currentXCenter) + hackOffset,
                 (int) (Math.floor(atlasMapsRelativeMouseZ * (mapBlocksSize / 2.0)) + currentZCenter) + hackOffset);
+    }
+
+    @NotNull
+    private ColumnPos getHoveredPosExact(double mouseX, double mouseY) {
+        double wSize = zoomLevel;
+        double hSize = zoomLevel * height / width;
+        double atlasMapsRelativeMouseX = Mth.map(mouseX, x, x + width, -wSize, wSize);
+        double atlasMapsRelativeMouseZ = Mth.map(mouseY, y, y + height, -hSize, hSize);
+        return new ColumnPos(
+                (int) (Math.floor(atlasMapsRelativeMouseX * (mapBlocksSize / 2.0)) + currentXCenter),
+                (int) (Math.floor(atlasMapsRelativeMouseZ * (mapBlocksSize / 2.0)) + currentZCenter));
     }
 
     @Override

@@ -74,9 +74,10 @@ public class AtlasOverviewScreen extends Screen {
     private int decorationScrollOffset = 0;
     private final List<DecorationBookmarkButton> decorationBookmarks = new ArrayList<>();
     private final List<DimensionBookmarkButton> dimensionBookmarks = new ArrayList<>();
-    public final float globalScale;
+    public float globalScale;
     private Slice selectedSlice;
     private boolean initialized = false;
+    private long lastDecorationSignature = Long.MIN_VALUE;
     private CursorAction cursorAction;
 
     @NotNull
@@ -131,6 +132,15 @@ public class AtlasOverviewScreen extends Screen {
     @Override
     protected void init() {
         super.init();
+
+        // Clamp the configured book scale so the left bookmark column and the book itself fit
+        // on screen (2.5x on small GUI scales would otherwise clip the left/bottom side).
+        float configured = lectern == null
+                ? (float) (double) MapAtlasesClientConfig.worldMapScale.get()
+                : (float) (double) MapAtlasesClientConfig.lecternWorldMapScale.get();
+        float maxWidthScale = (width - 90f) / BOOK_WIDTH;
+        float maxHeightScale = (height - 30f) / BOOK_HEIGHT;
+        this.globalScale = Math.max(0.6f, Math.min(configured, Math.min(maxWidthScale, maxHeightScale)));
 
         this.sliceButton = new SliceBookmarkButton(
                 (width + BOOK_WIDTH) / 2 - 13,
@@ -234,6 +244,13 @@ public class AtlasOverviewScreen extends Screen {
         if (mapWidget != null) {
             mapWidget.tick();
         }
+        if ((level.getGameTime() + 3) % 10 == 0) {
+            long signature = computeDecorationSignature();
+            if (signature != lastDecorationSignature) {
+                lastDecorationSignature = signature;
+                recalculateDecorationWidgets();
+            }
+        }
         //TODO: update widgets
         //recalculate parameters
         if (!isValid()) {
@@ -245,6 +262,27 @@ public class AtlasOverviewScreen extends Screen {
                     lectern.getBlockPos().getX(), lectern.getBlockPos().getZ(),
                     selectedSlice).data;
         }
+    }
+
+    private long computeDecorationSignature() {
+        long signature = 1L;
+        for (MapDataHolder holder : currentMaps.selectSection(selectedSlice)) {
+            for (var entry : holder.data.decorations.entrySet()) {
+                MapDecoration decoration = entry.getValue();
+                if (!decoration.renderOnFrame()) continue;
+                signature = signature * 31L + decoration.hashCode();
+                signature = signature * 31L + entry.getKey().hashCode();
+            }
+        }
+        return signature;
+    }
+
+    @Override
+    public boolean mouseReleased(double pMouseX, double pMouseY, int pButton) {
+        // Mouse coordinates must be transformed like mouseClicked so MapWidget receives the
+        // release event and can place the waypoint at the pressed position.
+        var v = transformMousePos(pMouseX, pMouseY);
+        return super.mouseReleased(v.x, v.y, pButton);
     }
 
     @Override
