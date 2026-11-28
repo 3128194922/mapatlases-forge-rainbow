@@ -350,6 +350,15 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
         graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x, y, ring, 64, 0, 0, src, 128, 128, 128);
         graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x + 64 - ring, y, ring, 64,
                 128 - src, 0, src, 128, 128, 128);
+
+        // Dark outline + drop shadow outside the art frame, matching the book/in-hand map look.
+        int outline = 0xFF3A2A1A;
+        int edge = 2;
+        graphics.fill(x - edge, y - edge, x + 64 + edge, y, outline);
+        graphics.fill(x - edge, y + 64, x + 64 + edge, y + 64 + edge, outline);
+        graphics.fill(x - edge, y, x, y + 64, outline);
+        graphics.fill(x + 64, y, x + 64 + edge, y + 64, outline);
+        graphics.fill(x - edge + 1, y + 64 + edge, x + 64 + edge + 1, y + 64 + edge + 1, 0x66000000);
     }
 
     private void drawLetter(GuiGraphics graphics, Font font, float a, float b, String letter) {
