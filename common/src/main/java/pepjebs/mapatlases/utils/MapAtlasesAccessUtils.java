@@ -97,6 +97,27 @@ public class MapAtlasesAccessUtils {
         return getAtlasFromPlayerByConfig(player);
     }
 
+    /**
+     * Atlas that can open the big map with the M key: Curios slot, main hand or off-hand only.
+     */
+    public static ItemStack getAtlasFromCurioOrHands(Player player) {
+        ItemStack mainHand = player.getMainHandItem();
+        if (mainHand.is(MapAtlasesMod.MAP_ATLAS.get())) {
+            return mainHand;
+        }
+        ItemStack offHand = player.getOffhandItem();
+        if (offHand.is(MapAtlasesMod.MAP_ATLAS.get())) {
+            return offHand;
+        }
+        if (MapAtlasesMod.CURIOS) {
+            ItemStack curio = CuriosCompat.getAtlasInCurio(player);
+            if (!curio.isEmpty()) {
+                return curio;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
     public static int getMapCountToAdd(ItemStack atlas, ItemStack bottomItem, Level level) {
         int amountToAdd = bottomItem.getCount();
         int existingMapCount = MapAtlasItem.getMaps(atlas, level).getCount() + MapAtlasItem.getEmptyMaps(atlas);

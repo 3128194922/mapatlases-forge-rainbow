@@ -55,7 +55,7 @@ public abstract class LecternBlockMixin extends Block {
                         //MapAtlasesClient.openScreen(atlas, lbe);
                     }
                 }else{
-                    MapAtlasItem.syncAndOpenGui((ServerPlayer) player, atlas, pos, false);
+                    MapAtlasItem.syncAndOpenGui((ServerPlayer) player, atlas, pos, true);
                 }
                 cir.setReturnValue(InteractionResult.sidedSuccess(level.isClientSide));
             }

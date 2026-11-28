@@ -242,7 +242,7 @@ public class MapAtlasesClient {
         maps.addNotSynced(level);
         if (!maps.isEmpty()) {
             if (bigMap) {
-                Minecraft.getInstance().setScreen(new BigMapScreen(atlas));
+                Minecraft.getInstance().setScreen(new BigMapScreen(atlas, lectern));
             } else {
                 Minecraft.getInstance().setScreen(new AtlasOverviewScreen(atlas, lectern));
             }

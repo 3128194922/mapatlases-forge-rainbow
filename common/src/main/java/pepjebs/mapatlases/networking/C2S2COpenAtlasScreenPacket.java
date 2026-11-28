@@ -59,7 +59,9 @@ public class C2S2COpenAtlasScreenPacket implements Message {
                     atlas = le.getBook();
                 }
             } else {
-                atlas = MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player);
+                atlas = bigMap
+                        ? MapAtlasesAccessUtils.getAtlasFromCurioOrHands(player)
+                        : MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player);
             }
             if (atlas.getItem() instanceof MapAtlasItem) {
                 MapAtlasItem.syncAndOpenGui(player, atlas, lecternPos, bigMap);

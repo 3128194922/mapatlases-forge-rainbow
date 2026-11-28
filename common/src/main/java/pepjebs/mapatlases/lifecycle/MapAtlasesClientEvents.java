@@ -20,6 +20,8 @@ import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.networking.C2SSelectSlicePacket;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
+import pepjebs.mapatlases.networking.C2S2COpenAtlasScreenPacket;
+import pepjebs.mapatlases.utils.MapAtlasesAccessUtils;
 import pepjebs.mapatlases.utils.MapType;
 import pepjebs.mapatlases.utils.Slice;
 
@@ -51,6 +53,14 @@ public class MapAtlasesClientEvents {
 
         Minecraft client = Minecraft.getInstance();
         if (client.screen != null ) return;
+        if (MapAtlasesClient.OPEN_ATLAS_KEYBIND.matches(key, code)) {
+            if (client.level == null || client.player == null) return;
+            ItemStack atlas = MapAtlasesAccessUtils.getAtlasFromCurioOrHands(client.player);
+            if (atlas.getItem() instanceof MapAtlasItem) {
+                MapAtlasesNetworking.CHANNEL.sendToServer(new C2S2COpenAtlasScreenPacket(null, true));
+            }
+        }
+
         ItemStack atlas = MapAtlasesClient.getCurrentActiveAtlas();
         if (!atlas.isEmpty()) {
             if (MapAtlasesClient.DECREASE_MINIMAP_ZOOM.matches(key, code)) {

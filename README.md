@@ -32,21 +32,15 @@
 <li><span style="font-size: 18px;">Using an atlas on a "Map decoration providing block" (such as a banner) adds that decoration to the atlas. Waypoints can also be placed directly in the Big Map with the left mouse button.</span><span style="font-size: 18px;"><br /><br /></span></li>
 </ul>
 <p><img src="https://i.imgur.com/iAwhE07.png" alt="navigating_toast" width="900" height="113" /></p>
-<p><span style="font-size: 18px;">A World Map is also added:</span></p>
+<p><span style="font-size: 18px;">A fullscreen Big Map is added:</span></p>
 <ul>
-<li><span style="font-size: 18px;"><strong>Right-click the Atlas</strong> to open the <strong>fullscreen Big Map</strong>: all explored maps of the current slice are stitched by coordinates and fitted to the screen. (The old M shortcut no longer opens it; M/Esc still closes the screen.)</span></li>
+<li><span style="font-size: 18px;">Open it with a <strong>right-click</strong> on the Atlas, or press <strong>M</strong> while the Atlas is in the Curios slot, main hand or off-hand (not hotbar/inventory). All explored maps of the current slice are stitched by coordinates and fitted to the screen; M/Esc closes it.</span></li>
 <li><span style="font-size: 18px;">Use the mouse wheel to zoom and drag to pan. <strong>Left click</strong> places a vanilla treasure-map X waypoint, <strong>right click</strong> removes the nearest one; waypoints also show on the minimap.</span></li>
 <li><span style="font-size: 18px;">Nearby living entities are shown as single dots on the Big Map (and optionally the minimap); entities are not distinguished by type. Config: <code>big_map.entity_dots</code>, <code>big_map.entity_dots_radius</code>, <code>big_map.entity_dots_on_minimap</code>.</span></li>
-<li><span style="font-size: 18px;">The book-style world map is still available from a <strong>Lectern</strong>.</span></li>
+<li><span style="font-size: 18px;">Opening an Atlas from a <strong>Lectern</strong> now shows the same fullscreen Big Map, with <strong>Done</strong> / <strong>Take Book</strong> buttons.</span></li>
 <li><span style="font-size: 18px;">Big Map config: <code>big_map.waypoints</code> (left/right click waypoints), <code>big_map.entity_dots</code>, <code>big_map.entity_dots_radius</code>, <code>big_map.entity_dots_on_minimap</code>.</span></li>
-<li><span style="font-size: 18px;">It has selectable bookmark for each Dimension or Slice you've explored and created Map entries for. Select them to switch view.</span></li>
-<li><span style="font-size: 18px;">It also has selectable tabs for each Map Decoration you've added in each Dimension. Clicking these will center your view on them.</span></li>
 <li><span style="font-size: 18px;">Display the active X &amp; Z coordinates of the point your mouse is hovering over.</span></li>
-<li><span style="font-size: 18px;">Use scrollwheel to zoom in and out. Press Shift to zoom faster.</span></li>
-<li><span style="font-size: 18px;">Has full pan support as well. Using your mouse to drag across the map.</span></li>
-<li><span style="font-size: 18px;">Press "<strong>shift</strong>" while clicking on a Map Decoration bookmark to delete it.</span></li>
-<li><span style="font-size: 18px;">You can configure the World Map to have an alternative and bigger "book" appearance rather than a square appearance.</span></li>
-<li><span style="font-size: 18px;">When in creative you will also be able to <strong>teleport</strong> using the World Map. Just click anywhere while holding shift.<br /><br /></span></li>
+<li><span style="font-size: 18px;">Scroll wheel zooms (Shift/Ctrl zooms faster) and dragging pans across the stitched map.<br /><br /></span></li>
 </ul>
 <p><img src="https://i.imgur.com/yWkAulk.png" alt="integration_toast" width="900" height="113" /></p>
 <p>&nbsp;</p>
