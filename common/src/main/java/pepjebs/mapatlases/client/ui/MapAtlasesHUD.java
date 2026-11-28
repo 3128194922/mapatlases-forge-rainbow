@@ -218,7 +218,7 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
 
         RenderSystem.enableDepthTest();
         graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x, y, -2, 0, 0, BG_SIZE, BG_SIZE,
-                BG_SIZE, BG_SIZE);
+                BACKGROUND_SIZE, BACKGROUND_SIZE);
         RenderSystem.disableDepthTest();
 
 

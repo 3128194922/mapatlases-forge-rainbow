@@ -34,11 +34,11 @@
 <p><img src="https://i.imgur.com/iAwhE07.png" alt="navigating_toast" width="900" height="113" /></p>
 <p><span style="font-size: 18px;">A fullscreen Big Map is added:</span></p>
 <ul>
-<li><span style="font-size: 18px;">Open it with a <strong>right-click</strong> on the Atlas, or press <strong>M</strong> while the Atlas is in the Curios slot, main hand or off-hand (not hotbar/inventory). The default interface is the <strong>book-style world map</strong>; set <code>world_map.fullscreen = true</code> to use the fullscreen Big Map instead. M/Esc closes the screen.</span></li>
+<li><span style="font-size: 18px;">Open it with a <strong>right-click</strong> on the Atlas, or press <strong>M</strong> while the Atlas is in the Curios slot, main hand or off-hand (not hotbar/inventory). The interface is selected by <code>world_map.mode</code>: <code>BOOK</code> (default book-style world map) or <code>FULLSCREEN</code> (fullscreen Big Map). M/Esc closes the screen.</span></li>
 <li><span style="font-size: 18px;">Mouse wheel zooms (Shift/Ctrl faster), dragging pans; all explored maps of the current slice are stitched by coordinates and fitted to the screen.</span></li>
 <li><span style="font-size: 18px;"><strong>Left click</strong> places a vanilla treasure-map X waypoint, <strong>right click</strong> removes the nearest one; waypoints also show on the minimap.</span></li>
 <li><span style="font-size: 18px;">Nearby living entities are shown as single red dots; entities are not distinguished by type. Config: <code>big_map.entity_dots</code>, <code>big_map.entity_dots_radius</code>, <code>big_map.entity_dots_on_minimap</code>.</span></li>
-<li><span style="font-size: 18px;">Opening an Atlas from a <strong>Lectern</strong> uses the same interface (book or fullscreen, per config) with <strong>Done</strong> / <strong>Take Book</strong> buttons.</span></li>
+<li><span style="font-size: 18px;">Opening an Atlas from a <strong>Lectern</strong> uses the same interface (<code>BOOK</code> or <code>FULLSCREEN</code>) with <strong>Done</strong> / <strong>Take Book</strong> buttons.</span></li>
 <li><span style="font-size: 18px;">Big Map config: <code>big_map.waypoints</code> (left/right click waypoints), <code>big_map.entity_dots</code>, <code>big_map.entity_dots_radius</code>, <code>big_map.entity_dots_on_minimap</code>.</span></li>
 <li><span style="font-size: 18px;">Hovering shows the X &amp; Z coordinates of the point under the mouse.<br /><br /></span></li>
 </ul>

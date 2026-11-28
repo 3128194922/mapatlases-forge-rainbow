@@ -143,9 +143,9 @@ public class MapAtlasesClientConfig {
 
         worldMapFollowPlayer = builder.comment("Allows minimap to follow player movement instead of only displaying current map")
                 .define("follow_player", true);
-        worldMapFullscreen = builder
-                .comment("Use the fullscreen Big Map instead of the book-style world map when opening the atlas")
-                .define("fullscreen", false);
+        worldMapMode = builder
+                .comment("World map interface: BOOK (book-style) or FULLSCREEN (fullscreen Big Map)")
+                .define("mode", WorldMapMode.BOOK);
         builder.pop();
 
         builder.push("big_map");
@@ -213,7 +213,7 @@ public class MapAtlasesClientConfig {
     public static final Supplier<Boolean> miniMapRotate;
     public static final Supplier<Boolean> miniMapFollowPlayer;
     public static final Supplier<Boolean> worldMapFollowPlayer;
-    public static final Supplier<Boolean> worldMapFullscreen;
+    public static final Supplier<WorldMapMode> worldMapMode;
     public static final Supplier<Boolean> bigMapWaypoints;
     public static final Supplier<Boolean> entityDots;
     public static final Supplier<Integer> entityDotsRadius;

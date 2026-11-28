@@ -49,7 +49,8 @@ public class C2S2COpenAtlasScreenPacket implements Message {
         if (context.getDirection() == NetworkDir.PLAY_TO_CLIENT) {
             // open screen
             MapAtlasesClient.openScreen(lecternPos,
-                    pepjebs.mapatlases.config.MapAtlasesClientConfig.worldMapFullscreen.get());
+                    pepjebs.mapatlases.config.MapAtlasesClientConfig.worldMapMode.get()
+                            == pepjebs.mapatlases.config.WorldMapMode.FULLSCREEN);
         } else {
             // sends all atlas and then send this but to client
             if (!(context.getSender() instanceof ServerPlayer player)) return;
