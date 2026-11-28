@@ -33,7 +33,7 @@ public final class AtlasIndexSavedData extends SavedData {
     public static final String DATA_NAME = "map_atlases_index";
     private static final String ATLASES_TAG = "atlases";
 
-    private final Map<UUID, AtlasIndex> atlases = new HashMap<>();
+    private final Map<String, AtlasIndex> atlases = new HashMap<>();
 
     private AtlasIndexSavedData() {
     }
@@ -47,10 +47,7 @@ public final class AtlasIndexSavedData extends SavedData {
         AtlasIndexSavedData data = new AtlasIndexSavedData();
         CompoundTag atlases = tag.getCompound(ATLASES_TAG);
         for (String key : atlases.getAllKeys()) {
-            try {
-                data.atlases.put(UUID.fromString(key), AtlasIndex.load(atlases.getCompound(key)));
-            } catch (IllegalArgumentException ignored) {
-            }
+            data.atlases.put(key, AtlasIndex.load(atlases.getCompound(key)));
         }
         return data;
     }
@@ -58,16 +55,20 @@ public final class AtlasIndexSavedData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag) {
         CompoundTag atlases = new CompoundTag();
-        this.atlases.forEach((uuid, index) -> atlases.put(uuid.toString(), index.save()));
+        this.atlases.forEach((key, index) -> atlases.put(key, index.save()));
         tag.put(ATLASES_TAG, atlases);
         return tag;
     }
 
     public AtlasIndex getOrCreate(UUID uuid) {
-        AtlasIndex index = atlases.get(uuid);
+        return getOrCreate(uuid.toString());
+    }
+
+    public AtlasIndex getOrCreate(String key) {
+        AtlasIndex index = atlases.get(key);
         if (index == null) {
             index = new AtlasIndex();
-            atlases.put(uuid, index);
+            atlases.put(key, index);
             setDirty();
         }
         return index;
@@ -75,11 +76,16 @@ public final class AtlasIndexSavedData extends SavedData {
 
     @Nullable
     public AtlasIndex get(UUID uuid) {
-        return atlases.get(uuid);
+        return atlases.get(uuid.toString());
+    }
+
+    @Nullable
+    public AtlasIndex get(String key) {
+        return atlases.get(key);
     }
 
     public void remove(UUID uuid) {
-        if (atlases.remove(uuid) != null) {
+        if (atlases.remove(uuid.toString()) != null) {
             setDirty();
         }
     }

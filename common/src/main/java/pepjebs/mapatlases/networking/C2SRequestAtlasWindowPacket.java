@@ -66,6 +66,9 @@ public class C2SRequestAtlasWindowPacket implements Message {
         if (atlas.isEmpty() || !atlasId.equals(MapAtlasItem.getAtlasId(atlas))) {
             return;
         }
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            MapAtlasItem.updateIndexKey(atlas, serverLevel, player);
+        }
         IMapCollection maps = MapAtlasItem.getMaps(atlas, player.level());
         maps.refreshWindowAt(player, slice, centerX, centerZ, radius, true);
     }

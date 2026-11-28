@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -24,6 +25,8 @@ import org.jetbrains.annotations.Nullable;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.config.MapAtlasesConfig;
 import pepjebs.mapatlases.integration.SupplementariesCompat;
+import pepjebs.mapatlases.integration.MineTeamMapShare;
+import pepjebs.mapatlases.map_collection.AtlasIndexSavedData;
 import pepjebs.mapatlases.lifecycle.MapAtlasesServerEvents;
 import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.map_collection.MapKey;
@@ -42,6 +45,7 @@ public class MapAtlasItem extends Item {
     public static final String HEIGHT_NBT = "height";
     public static final String TYPE_NBT = "type";
     public static final String ATLAS_ID_NBT = "atlas_id";
+    public static final String INDEX_KEY_NBT = "atlas_index_key";
     public static final String WINDOW_MAPS_NBT = "window_maps";
     public static final String WINDOW_META_NBT = "window_meta";
     public static final String WINDOW_SIG_NBT = "window_sig";
@@ -200,6 +204,9 @@ public class MapAtlasItem extends Item {
     public static void syncAndOpenGui(ServerPlayer player, ItemStack atlas, @Nullable BlockPos lecternPos,
                                       boolean bigMap) {
         if (atlas.isEmpty()) return;
+        if (player.level() instanceof ServerLevel serverLevel) {
+            MapAtlasItem.updateIndexKey(atlas, serverLevel, player);
+        }
         IMapCollection maps = MapAtlasItem.getMaps(atlas, player.level());
         Slice slice = getSelectedSlice(atlas, player.level().dimension());
         maps.refreshWindow(player, slice, true);
@@ -246,6 +253,9 @@ public class MapAtlasItem extends Item {
     }
 
     public static int getMaxMapCount() {
+        if (MapAtlasesConfig.unlimitedMaps.get()) {
+            return -1;
+        }
         return MapAtlasesConfig.maxMapCount.get();
     }
 
@@ -273,6 +283,45 @@ public class MapAtlasItem extends Item {
 
     public static void setAtlasId(ItemStack stack, UUID id) {
         stack.getOrCreateTag().putString(ATLAS_ID_NBT, id.toString());
+    }
+
+    @NotNull
+    public static String getIndexKey(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        if (tag != null && tag.contains(INDEX_KEY_NBT)) {
+            return tag.getString(INDEX_KEY_NBT);
+        }
+        UUID id = getAtlasId(stack);
+        return id == null ? "" : id.toString();
+    }
+
+    /**
+     * Updates the shared/private index key and copies metadata to the new index
+     * when a player joins/leaves a MineTeam team.
+     */
+    public static void updateIndexKey(ItemStack stack, ServerLevel level, Player player) {
+        UUID id = getOrCreateAtlasId(stack);
+        String newKey = MineTeamMapShare.indexKey(player, id);
+        String oldKey = getIndexKey(stack);
+        if (oldKey.isEmpty()) {
+            oldKey = id.toString();
+        }
+        if (newKey.equals(oldKey)) {
+            return;
+        }
+        AtlasIndexSavedData data = AtlasIndexSavedData.get(level);
+        AtlasIndexSavedData.AtlasIndex oldIndex = data.get(oldKey);
+        AtlasIndexSavedData.AtlasIndex newIndex = data.getOrCreate(newKey);
+        if (oldIndex != null) {
+            for (AtlasIndexSavedData.Entry entry : oldIndex.allEntries()) {
+                pepjebs.mapatlases.utils.Slice slice = oldIndex.sliceOf(entry.mapId());
+                if (slice != null) {
+                    newIndex.add(slice, entry.scale(), entry.centerX(), entry.centerZ(), entry.mapId());
+                }
+            }
+        }
+        data.setDirty();
+        stack.getOrCreateTag().putString(INDEX_KEY_NBT, newKey);
     }
 
     public static int[] getWindowIds(ItemStack stack) {

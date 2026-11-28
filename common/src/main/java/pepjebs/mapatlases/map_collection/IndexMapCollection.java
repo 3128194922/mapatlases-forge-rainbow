@@ -35,9 +35,13 @@ public final class IndexMapCollection implements IMapCollection {
     private final AtlasIndexSavedData.AtlasIndex index;
 
     public IndexMapCollection(ItemStack stack, ServerLevel level, java.util.UUID atlasId) {
+        this(stack, level, atlasId.toString());
+    }
+
+    public IndexMapCollection(ItemStack stack, ServerLevel level, String indexKey) {
         this.stack = stack;
         this.level = level;
-        this.index = AtlasIndexSavedData.get(level).getOrCreate(atlasId);
+        this.index = AtlasIndexSavedData.get(level).getOrCreate(indexKey);
     }
 
     @Override

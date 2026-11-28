@@ -22,3 +22,6 @@
   与窗口地图；客户端只加载/同步当前窗口，旧窗口地图数据自动释放。
 - 新增 `atlas_window_cells`、`atlas_window_max_maps`；`max_map_count=-1` 表示不限制。
   新增 `C2SRequestAtlasWindowPacket` 供书本地图/跨维度按视口请求地图窗口。
+- 默认 `unlimited_maps=true`，地图册不再有默认数量上限。
+- 联动 MineTeam：同一非 white 队伍的玩家共享一个地图索引（探索进度）；
+  加入/离开队伍时自动把旧索引元数据合并到新索引。新增 `team_share_maps` 配置。

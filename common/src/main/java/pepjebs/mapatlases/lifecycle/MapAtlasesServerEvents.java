@@ -166,6 +166,9 @@ public class MapAtlasesServerEvents {
         var server = player.server;
 
         Level level = player.level();
+        if ((level.getGameTime() + 3) % 20 == 0) {
+            MapAtlasItem.updateIndexKey(atlas, (ServerLevel) level, player);
+        }
         ResourceKey<Level> dimension = level.dimension();
         IMapCollection maps = MapAtlasItem.getMaps(atlas, level);
 
@@ -486,6 +489,9 @@ public class MapAtlasesServerEvents {
     public static void onPlayerJoin(ServerPlayer player) {
         ItemStack atlas = MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player);
         if (atlas.isEmpty()) return;
+        if (player.level() instanceof ServerLevel serverLevel) {
+            MapAtlasItem.updateIndexKey(atlas, serverLevel, player);
+        }
 
         Level level = player.level();
         ResourceKey<Level> dimension = level.dimension();

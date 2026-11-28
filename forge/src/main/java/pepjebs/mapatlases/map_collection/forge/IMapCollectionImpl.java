@@ -25,7 +25,11 @@ public class IMapCollectionImpl extends MapCollection implements  INBTSerializab
                 if (atlasId == null) {
                     atlasId = migrate(serverLevel, stack);
                 }
-                return new IndexMapCollection(stack, serverLevel, atlasId);
+                String indexKey = MapAtlasItem.getIndexKey(stack);
+                if (indexKey.isEmpty()) {
+                    indexKey = atlasId.toString();
+                }
+                return new IndexMapCollection(stack, serverLevel, indexKey);
             }
             if (level.isClientSide && atlasId != null) {
                 return new WindowMapCollection(stack, level);

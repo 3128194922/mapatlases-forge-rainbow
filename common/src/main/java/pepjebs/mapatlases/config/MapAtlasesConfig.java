@@ -14,8 +14,13 @@ public class MapAtlasesConfig {
         builder.push("general");
         maxMapCount = builder
                 .comment("The maximum number of Maps (Filled & Empty combined) allowed to be inside an Atlas.")
-                .comment("-1 means unlimited (metadata index + viewport data loading).")
+                .comment("Ignored when unlimited_maps=true; -1 also means unlimited.")
                 .define("max_map_count", 512, -1, 1000000);
+
+        unlimitedMaps = builder.comment(
+                        "If true, atlases have no map-count limit by default. The external metadata index + "
+                                + "viewport loader keep memory bounded even for very large atlases.")
+                .define("unlimited_maps", true);
 
         acceptPaperForEmptyMaps = builder
                 .comment("If enabled, you can increase the Empty Map count by inserting Paper")
@@ -70,6 +75,11 @@ public class MapAtlasesConfig {
                                 + "and can be loaded when the window moves.")
                 .define("atlas_window_max_maps", 512, 16, 4096);
 
+        teamShareMaps = builder.comment(
+                        "When MineTeam is installed, players in the same non-white team share one atlas map index "
+                                + "(exploration progress). White/no-team players keep a private atlas index.")
+                .define("team_share_maps", true);
+
         builder.pop();
         builder.push("update_logic");
         roundRobinUpdate = builder.comment("Update maps in simple round robin fashion instead of prioritizing the ones closer. Overrides configs below")
@@ -93,6 +103,7 @@ public class MapAtlasesConfig {
     public static final Supplier<Integer> markersUpdatePeriod;
     public static final Supplier<UpdateType> mapUpdateMultithreaded;
     public static final Supplier<Integer> maxMapCount;
+    public static final Supplier<Boolean> unlimitedMaps;
     public static final Supplier<Integer> mapEntryValueMultiplier;
     public static final Supplier<Integer> pityActivationMapCount;
     public static final Supplier<Boolean> requireEmptyMapsToExpand;
@@ -103,6 +114,7 @@ public class MapAtlasesConfig {
     public static final Supplier<Boolean> sharedMapData;
     public static final Supplier<Integer> atlasWindowCells;
     public static final Supplier<Integer> atlasWindowMaxMaps;
+    public static final Supplier<Boolean> teamShareMaps;
     public static final Supplier<Boolean> roundRobinUpdate;
     public static final Supplier<Boolean> shearButton;
     public static final Supplier<Integer> mapUpdatePerTick;
