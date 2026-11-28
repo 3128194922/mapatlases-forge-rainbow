@@ -272,6 +272,9 @@ public class AtlasOverviewScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        // Darken/blur the world behind the book *before* drawing the book, otherwise the
+        // background blur pass also blurs the already-rendered book/map.
+        this.renderBackground(graphics);
         PoseStack poseStack = graphics.pose();
 
         poseStack.pushPose();
@@ -344,12 +347,6 @@ public class AtlasOverviewScreen extends Screen {
         poseStack.popPose();
 
         poseStack.popPose();
-        poseStack.pushPose();
-        RenderSystem.enableDepthTest();
-        poseStack.translate(0, 0, -20);
-        renderBackground(graphics);
-        poseStack.popPose();
-
         if (MapAtlasesClientConfig.worldMapCrossair.get()) {
             poseStack.pushPose();
             poseStack.translate(0, 0, 5);
