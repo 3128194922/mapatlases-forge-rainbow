@@ -19,6 +19,7 @@ import pepjebs.mapatlases.config.MapAtlasesClientConfig;
 import pepjebs.mapatlases.config.MapAtlasesConfig;
 import pepjebs.mapatlases.integration.SupplementariesCompat;
 import pepjebs.mapatlases.item.MapAtlasItem;
+import pepjebs.mapatlases.integration.CuriosCompat;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.platform.Platform;
 import pepjebs.mapatlases.platform.RegHelper;
@@ -93,7 +94,9 @@ public class MapAtlasesMod {
                 () -> new SimpleCraftingRecipeSerializer<>(AntiqueAtlasRecipe::new));
         // Register items
         MAP_ATLAS = RegHelper.registerItem(res("atlas"),
-                () -> new MapAtlasItem(new Item.Properties().stacksTo(16)));
+                () -> CURIOS
+                        ? CuriosCompat.createAtlasItem()
+                        : new MapAtlasItem(new Item.Properties().stacksTo(16)));
 
     }
 

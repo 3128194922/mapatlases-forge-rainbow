@@ -12,3 +12,7 @@
 - 地图创建失败增加 200 tick 冷却；客户端每 tick 最多重试 32 个未同步地图。
 - 新增 `map_texture_cache_size`（默认 64）：关闭地图册/小地图切换后释放旧地图纹理，
   不再让 MapRenderer 永久缓存每一张看过的地图。
+- 新增世界级 `MapRegionRegistry`：同一维度/比例尺/地图格/层级只保留一个 mapId，
+  多个玩家/多本地图册共享同一份地图数据；已有重复地图在加入地图册时自动归一。
+- 地图册改为 `ICurioItem.curioTick` 驱动服务端更新；装备在 Curios 时跳过
+  `PlayerTickEvent`，非 Curios 场景仍保留玩家 tick 兜底。新增 `shared_map_data` 配置。

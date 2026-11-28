@@ -53,6 +53,12 @@ public class MapAtlasesConfig {
                                 + "when the player goes below the surface. Disable to keep only surface maps.")
                 .define("underground_layer_maps", true);
 
+        sharedMapData = builder.comment(
+                        "Share one vanilla map id/data source for the same dimension + scale + map cell + layer. "
+                                + "Prevents multiple players from creating duplicate 16 KiB map color arrays for the "
+                                + "same region.")
+                .define("shared_map_data", true);
+
         builder.pop();
         builder.push("update_logic");
         roundRobinUpdate = builder.comment("Update maps in simple round robin fashion instead of prioritizing the ones closer. Overrides configs below")
@@ -83,6 +89,7 @@ public class MapAtlasesConfig {
     public static final Supplier<Boolean> enableEmptyMapEntryAndFill;
     public static final Supplier<Boolean> creativeTeleport;
     public static final Supplier<Boolean> undergroundLayerMaps;
+    public static final Supplier<Boolean> sharedMapData;
     public static final Supplier<Boolean> roundRobinUpdate;
     public static final Supplier<Boolean> shearButton;
     public static final Supplier<Integer> mapUpdatePerTick;

@@ -23,6 +23,7 @@ import pepjebs.mapatlases.integration.SupplementariesCompat;
 import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.map_collection.MapKey;
+import pepjebs.mapatlases.map_collection.MapRegionRegistry;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.networking.S2CDeathPointPacket;
 import pepjebs.mapatlases.utils.*;
@@ -148,13 +149,22 @@ public class MapAtlasesServerEvents {
     }
 
     public static void onPlayerTick(Player p) {
-        ServerPlayer player = ((ServerPlayer) p);
-        //not needed?
-        //if (player.isRemoved() || player.isChangingDimension() || player.hasDisconnected()) continue;
-
-        var server = player.server;
+        if (!(p instanceof ServerPlayer player)) {
+            return;
+        }
         ItemStack atlas = MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player);
-        if (atlas.isEmpty()) return;
+        onAtlasTick(player, atlas);
+    }
+
+    /**
+     * The actual atlas tick. Curios calls this directly from the equipped atlas item,
+     * avoiding a per-player tick handler scan when the atlas lives in a Curios slot.
+     */
+    public static void onAtlasTick(ServerPlayer player, ItemStack atlas) {
+        if (atlas.isEmpty() || !(atlas.getItem() instanceof MapAtlasItem)) {
+            return;
+        }
+        var server = player.server;
 
         Level level = player.level();
         ResourceKey<Level> dimension = level.dimension();
@@ -345,8 +355,25 @@ public class MapAtlasesServerEvents {
         if (maxMapCount != -1 && maps.getCount() >= maxMapCount) {
             return;
         }
-        if (maps.select(MapKey.at(maps.getScale(), destX, destZ, slice)) != null) {
+        byte scale = maps.getScale();
+        MapKey targetKey = MapKey.at(scale, destX, destZ, slice);
+        if (maps.select(targetKey) != null) {
             return;
+        }
+        if (MapAtlasesConfig.sharedMapData.get() && level instanceof ServerLevel serverLevel) {
+            Integer existingId = MapRegionRegistry.get(serverLevel)
+                    .find(serverLevel, slice, scale, targetKey.mapX(), targetKey.mapZ());
+            if (existingId != null) {
+                MapDataHolder existing = MapDataHolder.findFromId(level, existingId, slice.height());
+                if (existing != null
+                        && maps.add(existingId, level, slice.height())) {
+                    MapAtlasesAccessUtils.updateMapDataAndSync(existing, player, atlas, TriState.SET_TRUE);
+                    player.level().playSound(null, player.blockPosition(),
+                            MapAtlasesMod.ATLAS_CREATE_MAP_SOUND_EVENT.get(),
+                            SoundSource.PLAYERS, 1, 1.0F);
+                }
+                return;
+            }
         }
         long now = level.getGameTime();
         String attemptKey = slice + "@" + destX + "," + destZ;
@@ -380,8 +407,6 @@ public class MapAtlasesServerEvents {
             if (height != null && !maps.getHeightTree(player.level().dimension(), slice.type()).contains(height)) {
                 int error = 1;
             }
-
-            byte scale = maps.getScale();
 
             //TODO: create custom ones
 

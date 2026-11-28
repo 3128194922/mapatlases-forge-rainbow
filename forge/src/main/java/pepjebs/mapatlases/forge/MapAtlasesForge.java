@@ -18,6 +18,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.client.forge.MapAtlasesClientImpl;
+import pepjebs.mapatlases.integration.CuriosCompat;
 import pepjebs.mapatlases.lifecycle.MapAtlasesClientEvents;
 import pepjebs.mapatlases.lifecycle.MapAtlasesServerEvents;
 import pepjebs.mapatlases.map_collection.forge.CapStuff;
@@ -48,6 +49,9 @@ public class MapAtlasesForge {
         if (event.side == LogicalSide.CLIENT) {
             MapAtlasesClient.cachePlayerState(event.player);
         } else {
+            if (MapAtlasesMod.CURIOS && CuriosCompat.isAtlasInCurioCached(event.player)) {
+                return;
+            }
             MapAtlasesServerEvents.onPlayerTick(event.player);
         }
     }

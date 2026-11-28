@@ -5,6 +5,7 @@ import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
@@ -142,6 +143,17 @@ public class MapCollection implements IMapCollection {
 
         Integer storedHeight = height != null ? height : mapHeights.get(intId);
         MapDataHolder found = MapDataHolder.findFromId(level, intId, storedHeight);
+        if (found != null && level instanceof ServerLevel serverLevel
+                && MapAtlasesConfig.sharedMapData.get()) {
+            int canonical = MapRegionRegistry.get(serverLevel).resolve(serverLevel, found);
+            if (canonical != intId) {
+                MapDataHolder canonicalHolder = MapDataHolder.findFromId(level, canonical, storedHeight);
+                if (canonicalHolder != null) {
+                    found = canonicalHolder;
+                    intId = canonical;
+                }
+            }
+        }
         if (this.isEmpty() && found != null) {
             scale = found.data.scale;
         }
