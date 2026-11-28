@@ -20,6 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import pepjebs.mapatlases.client.AbstractAtlasWidget;
 import pepjebs.mapatlases.client.EntityDotsRenderer;
 import pepjebs.mapatlases.client.MapMarkerClickHandler;
@@ -66,6 +67,13 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
     private float animationProgress = 0; //from zero to 1
 
     private float scaleAlpha = 0;
+    @Nullable
+    private PinNameBox pinNameBox;
+    @Nullable
+    private PendingPin pendingPin;
+
+    private record PendingPin(int mapId, int x, int z, int color) {
+    }
 
     public MapWidget(int x, int y, int width, int height, int atlasesCount,
                      AtlasOverviewScreen screen, MapDataHolder originalCenterMap) {
@@ -125,7 +133,8 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
             poseStack.translate(0, 0, 3);
             double worldPerPixel = zoomLevel * mapBlocksSize / (double) width;
             EntityDotsRenderer.render(graphics, currentXCenter, currentZCenter, worldPerPixel,
-                    x + width / 2f, y + height / 2f, width / 2f, height / 2f, 4);
+                    x + width / 2f, y + height / 2f, width / 2f, height / 2f, 4,
+                    0.7F / mapScreen.globalScale);
             poseStack.popPose();
         }
 
@@ -163,6 +172,10 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
             }
         }
         renderScaleText(graphics, mc);
+        if (pinNameBox != null) {
+            float inverse = mapScreen.globalScale > 0.001F ? 1.0F / mapScreen.globalScale : 1.0F;
+            pinNameBox.render(graphics, pMouseX, pMouseY, pPartialTick, inverse);
+        }
     }
 
     private void renderScaleText(GuiGraphics graphics, Minecraft mc) {
@@ -276,6 +289,14 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int pButton) {
+        if (pinNameBox != null) {
+            if (pinNameBox.mouseClicked(mouseX, mouseY, pButton)) {
+                return true;
+            }
+            if (pinNameBox.isActive()) {
+                return true;
+            }
+        }
         if (isHovered) {
             if (mapScreen.isShearing()) {
                 ColumnPos pos = getHoveredPos(mouseX, mouseY);
@@ -323,8 +344,21 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
         ColumnPos pos = getHoveredPosExact(mouseX, mouseY);
         MapDataHolder holder = mapScreen.findMapContaining(pos.x(), pos.z());
         if (holder == null) return;
+        if (pinNameBox == null) {
+            pinNameBox = new PinNameBox(Minecraft.getInstance().font,
+                    x + width / 2 - 60, y + height / 2 - 9, 120, 18,
+                    this::sendPin, () -> pendingPin = null);
+        }
+        pendingPin = new PendingPin(holder.id, pos.x(), pos.z(), WaypointPins.selectedIndex());
+        pinNameBox.begin();
+    }
+
+    private void sendPin(String name) {
+        PendingPin pin = pendingPin;
+        pendingPin = null;
+        if (pin == null) return;
         MapAtlasesNetworking.CHANNEL.sendToServer(new C2SAddWaypointPacket(
-                holder.id, pos.x(), pos.z(), WaypointPins.selectedIndex()));
+                pin.mapId(), pin.x(), pin.z(), pin.color(), name));
         mapScreen.getMinecraft().getSoundManager().play(
                 SimpleSoundInstance.forUI(SoundEvents.ITEM_FRAME_ADD_ITEM, 1.7F, 2f));
     }
@@ -384,6 +418,24 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
     @Override
     public void setFocused(boolean pFocused) {
 
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (pinNameBox != null && pinNameBox.isActive()) {
+            pinNameBox.keyPressed(keyCode, scanCode, modifiers);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        return pinNameBox != null && pinNameBox.charTyped(codePoint, modifiers);
+    }
+
+    public boolean isEditingText() {
+        return pinNameBox != null && pinNameBox.isActive();
     }
 
     @Override

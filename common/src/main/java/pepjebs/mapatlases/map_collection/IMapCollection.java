@@ -25,6 +25,8 @@ public interface IMapCollection {
 
     boolean add(int mapId, Level level);
 
+    boolean add(int mapId, Level level, @Nullable Integer height);
+
     boolean remove(MapDataHolder obj);
 
     int getCount();

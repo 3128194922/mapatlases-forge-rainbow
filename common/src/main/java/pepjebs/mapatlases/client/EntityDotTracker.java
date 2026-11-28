@@ -13,7 +13,7 @@ import java.util.List;
  */
 public final class EntityDotTracker {
 
-    public record Dot(double x, double z, EntityMarkerType type) {
+    public record Dot(double x, double z, EntityMarkerType type, String name) {
     }
 
     private static List<Dot> dots = List.of();
@@ -39,7 +39,10 @@ public final class EntityDotTracker {
             if (entity == player || !entity.isAlive()) {
                 continue;
             }
-            found.add(new Dot(entity.getX(), entity.getZ(), EntityMarkerType.of(entity)));
+            String name = entity.hasCustomName() && entity.getCustomName() != null
+                    ? entity.getCustomName().getString()
+                    : null;
+            found.add(new Dot(entity.getX(), entity.getZ(), EntityMarkerType.of(entity), name));
         }
         dots = found;
     }

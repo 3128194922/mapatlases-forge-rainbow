@@ -21,9 +21,11 @@ import java.util.function.Predicate;
 public class MapCollection implements IMapCollection {
 
     public static final String MAP_LIST_NBT = "maps";
+    public static final String MAP_HEIGHTS_NBT = "slice_heights";
 
     private final Map<MapKey, MapDataHolder> maps = new HashMap<>();
     private final Set<Integer> ids = new HashSet<>();
+    private final Map<Integer, Integer> mapHeights = new HashMap<>();
     //available dimensions and slices
     private final Map<ResourceKey<Level>, Map<MapType, TreeSet<Integer>>> dimensionSlices = new HashMap<>();
     private byte scale = 0;
@@ -62,6 +64,11 @@ public class MapCollection implements IMapCollection {
         if (!isInitialized()) return lazyNbt;
         CompoundTag c = new CompoundTag();
         c.putIntArray(MAP_LIST_NBT, ids.stream().toList());
+        if (!mapHeights.isEmpty()) {
+            CompoundTag heights = new CompoundTag();
+            mapHeights.forEach((id, height) -> heights.putInt(Integer.toString(id), height));
+            c.put(MAP_HEIGHTS_NBT, heights);
+        }
         return c;
     }
 
@@ -79,6 +86,14 @@ public class MapCollection implements IMapCollection {
     //@Override
     public void deserializeNBT(CompoundTag c) {
         lazyNbt = c.copy();
+        mapHeights.clear();
+        CompoundTag heights = c.getCompound(MAP_HEIGHTS_NBT);
+        for (String key : heights.getAllKeys()) {
+            try {
+                mapHeights.put(Integer.parseInt(key), heights.getInt(key));
+            } catch (NumberFormatException ignored) {
+            }
+        }
     }
 
     @Override
@@ -94,9 +109,15 @@ public class MapCollection implements IMapCollection {
 
     @Override
     public boolean add(int intId, Level level) {
+        return add(intId, level, null);
+    }
+
+    @Override
+    public boolean add(int intId, Level level, @Nullable Integer height) {
         assertInitialized();
 
-        MapDataHolder found = MapDataHolder.findFromId(level, intId);
+        Integer storedHeight = height != null ? height : mapHeights.get(intId);
+        MapDataHolder found = MapDataHolder.findFromId(level, intId, storedHeight);
         if (this.isEmpty() && found != null) {
             scale = found.data.scale;
         }
@@ -124,6 +145,9 @@ public class MapCollection implements IMapCollection {
 
             }
             ids.add(intId);
+            if (height != null) {
+                mapHeights.put(intId, height);
+            }
             maps.put(key, found);
             addToDimensionMap(key);
             return true;
@@ -135,6 +159,7 @@ public class MapCollection implements IMapCollection {
     public boolean remove(MapDataHolder map) {
         assertInitialized();
         boolean success = ids.remove(map.id);
+        mapHeights.remove(map.id);
         if (maps.remove(map.makeKey()) != null) {
             dimensionSlices.clear();
             for (var j : maps.keySet()) {

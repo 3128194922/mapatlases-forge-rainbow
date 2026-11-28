@@ -35,29 +35,39 @@ public class MapDataHolder {
     public final Integer height;
 
     public MapDataHolder(String name, @NotNull MapItemSavedData data) {
-        this(MapAtlasesAccessUtils.findMapIntFromString(name), name, data);
+        this(MapAtlasesAccessUtils.findMapIntFromString(name), name, data, null);
     }
 
-    private MapDataHolder(int id, String stringId, @NotNull MapItemSavedData data) {
+    private MapDataHolder(int id, String stringId, @NotNull MapItemSavedData data,
+                          @Nullable Integer heightOverride) {
         Preconditions.checkNotNull(data);
         this.id = id;
         this.stringId = stringId;
         this.data = data;
         this.type = MapType.fromKey(stringId, data);
-        this.height = type.getHeight(data);
+        this.height = heightOverride != null ? heightOverride : type.getHeight(data);
         this.slice = Slice.of(type, height, data.dimension);
     }
 
     @Nullable
     public static MapDataHolder findFromId(Level level, int id) {
+        return findFromId(level, id, null);
+    }
+
+    @Nullable
+    public static MapDataHolder findFromId(Level level, int id, @Nullable Integer heightOverride) {
         //try all known types
         for (var t : MapType.values()) {
             var d = t.getMapData(level, id);
             if (d != null) {
-                return new MapDataHolder(id, d.getFirst(), d.getSecond());
+                return new MapDataHolder(id, d.getFirst(), d.getSecond(), heightOverride);
             }
         }
         return null;
+    }
+
+    public boolean isCaveSlice() {
+        return CaveSliceMaps.isCaveSlice(slice);
     }
 
     public MapKey makeKey() {
@@ -65,6 +75,13 @@ public class MapDataHolder {
     }
 
     public void updateMap(ServerPlayer player) {
+        if (isCaveSlice()) {
+            CaveSliceMapUpdater.update(player.level(), player, data, slice.height());
+            if (MapAtlasesConfig.debugUpdate.get()) {
+                MapAtlasesNetworking.CHANNEL.sendToClientPlayer(player, new S2CDebugUpdateMapPacket(stringId));
+            }
+            return;
+        }
         if (canMultiThread(player.level())) {
             EXECUTORS.submit(() -> {
                 //the only unsafe operation that this does is data.getHoldingPlayer

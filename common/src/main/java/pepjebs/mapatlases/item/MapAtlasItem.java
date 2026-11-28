@@ -46,7 +46,13 @@ public class MapAtlasItem extends Item {
     public static void removeMap(ItemStack atlas, int mapId, ServerPlayer player) {
         //TODO: remove map
         var data = IMapCollection.get(atlas, player.level());
-        MapDataHolder holder = MapDataHolder.findFromId(player.level(), mapId);
+        MapDataHolder holder = data.getAll().stream()
+                .filter(h -> h.id == mapId)
+                .findFirst()
+                .orElseGet(() -> MapDataHolder.findFromId(player.level(), mapId));
+        if (holder == null) {
+            return;
+        }
         boolean removed = data.remove(holder);
         if (removed) {
             ItemStack item = holder.createExistingMapItem();

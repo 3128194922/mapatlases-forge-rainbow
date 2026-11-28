@@ -9,6 +9,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ColumnPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -46,6 +48,7 @@ public abstract class AbstractAtlasWidget {
 
     protected boolean rotatesWithPlayer = false;
     protected boolean drawBigPlayerMarker = true;
+    protected float markerLabelFactor = 1.0F;
 
     protected AbstractAtlasWidget(int atlasesCount) {
         this.atlasesCount = atlasesCount;
@@ -67,6 +70,7 @@ public abstract class AbstractAtlasWidget {
                           @Nullable MapItemSavedData selectedKey) {
 
         MapAtlasesClient.setIsDrawingAtlas(true);
+        this.markerLabelFactor = width >= 160 ? 1.0F : 0.55F;
 
         PoseStack poseStack = graphics.pose();
         poseStack.pushPose();
@@ -282,9 +286,9 @@ public abstract class AbstractAtlasWidget {
                 );
 
         MapMarkerRenderer.render(poseStack, vcp, data, light,
-                MapAtlasesClient.getDecorationScale(), -0.025F);
+                MapAtlasesClient.getDecorationScale(), -0.025F, markerLabelFactor);
         for (var waypoint : waypoints) {
-            drawWaypointPin(poseStack, vcp, waypoint.getKey(), waypoint.getValue());
+            drawWaypointPin(poseStack, vcp, waypoint.getKey(), waypoint.getValue(), markerLabelFactor);
         }
 
         if (state.data == selectedData){
@@ -301,7 +305,7 @@ public abstract class AbstractAtlasWidget {
     }
 
     private static void drawWaypointPin(PoseStack poseStack, MultiBufferSource.BufferSource buffers,
-                                        String key, MapDecoration decoration) {
+                                        String key, MapDecoration decoration, float labelFactor) {
         WaypointPins.Color color = WaypointPins.colorForKey(key);
         float size = 8.0F * MapAtlasesClient.getDecorationScale();
         float half = size / 2.0F;
@@ -318,6 +322,26 @@ public abstract class AbstractAtlasWidget {
                 .uv(1.0F, 0.0F).uv2(LightTexture.FULL_BRIGHT).endVertex();
         consumer.vertex(matrix, x, y, z).color(255, 255, 255, 255)
                 .uv(0.0F, 0.0F).uv2(LightTexture.FULL_BRIGHT).endVertex();
+
+        String label = customPinName(decoration);
+        if (label != null) {
+            MapMarkerRenderer.renderLabel(poseStack, buffers, label,
+                    x + half, y + size + 1.0F, z - 0.01F, labelFactor);
+        }
+    }
+
+    @Nullable
+    private static String customPinName(MapDecoration decoration) {
+        Component name = decoration.getName();
+        if (name == null) {
+            return null;
+        }
+        if (name.getContents() instanceof TranslatableContents translatable
+                && translatable.getKey().startsWith("message.map_atlases.pin.")) {
+            return null;
+        }
+        String text = name.getString().trim();
+        return text.isEmpty() ? null : text;
     }
 
     private static byte getPlayerMarkerRot(Player p) {

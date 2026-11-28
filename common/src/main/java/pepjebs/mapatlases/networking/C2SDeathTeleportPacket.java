@@ -6,20 +6,25 @@ import pepjebs.mapatlases.lifecycle.MapAtlasesServerEvents;
 
 public class C2SDeathTeleportPacket implements Message {
 
-    public C2SDeathTeleportPacket() {
+    private final int index;
+
+    public C2SDeathTeleportPacket(int index) {
+        this.index = index;
     }
 
     public C2SDeathTeleportPacket(FriendlyByteBuf buf) {
+        this.index = buf.readVarInt();
     }
 
     @Override
     public void writeToBuffer(FriendlyByteBuf buf) {
+        buf.writeVarInt(index);
     }
 
     @Override
     public void handle(ChannelHandler.Context context) {
         if (context.getSender() instanceof ServerPlayer player) {
-            MapAtlasesServerEvents.handleDeathTeleport(player);
+            MapAtlasesServerEvents.handleDeathTeleport(player, index);
         }
     }
 }

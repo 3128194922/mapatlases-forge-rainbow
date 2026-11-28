@@ -31,6 +31,7 @@ public final class WaystoneMapCompat {
                     ClientMapMarkers.WAYSTONE_TEXTURE,
                     ClientMapMarkers.Kind.WAYSTONE,
                     waystone.getWaystoneUid(),
+                    -1,
                     waystone.getName()));
         }
         return new ArrayList<>(markers.values());

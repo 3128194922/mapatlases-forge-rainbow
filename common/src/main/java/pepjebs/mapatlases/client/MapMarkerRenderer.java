@@ -2,9 +2,12 @@ package pepjebs.mapatlases.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.joml.Matrix4f;
 
@@ -14,7 +17,8 @@ public final class MapMarkerRenderer {
     }
 
     public static void render(PoseStack poseStack, MultiBufferSource buffers,
-                              MapItemSavedData data, int light, float scale, float z) {
+                              MapItemSavedData data, int light, float scale, float z,
+                              float labelFactor) {
         if (scale <= 0.0F) {
             return;
         }
@@ -39,6 +43,39 @@ public final class MapMarkerRenderer {
                     .uv(1.0F, 0.0F).uv2(light).endVertex();
             consumer.vertex(matrix, x0, y0, z).color(255, 255, 255, 255)
                     .uv(0.0F, 0.0F).uv2(light).endVertex();
+
+            String label = marker.kind() == ClientMapMarkers.Kind.DEATH
+                    ? Component.translatable("message.map_atlases.death.marker").getString()
+                    : marker.name();
+            if (label != null && !label.isBlank()) {
+                renderLabel(poseStack, buffers, label, px, py + half + 1.0F, z - 0.01F, labelFactor);
+            }
         }
+    }
+
+    /**
+     * Draws a label in the map render space while keeping the text at screen size.
+     * The pose stack is expected to already be in the 0..128 map texture space.
+     */
+    public static void renderLabel(PoseStack poseStack, MultiBufferSource buffers, String text,
+                                   float x, float y, float z, float factor) {
+        if (factor <= 0.01F) {
+            return;
+        }
+        Font font = Minecraft.getInstance().font;
+        Matrix4f matrix = poseStack.last().pose();
+        float magnitude = (float) Math.sqrt(matrix.m00() * matrix.m00()
+                + matrix.m10() * matrix.m10());
+        if (magnitude <= 0.0001F) {
+            return;
+        }
+        float inverse = factor / magnitude;
+        poseStack.pushPose();
+        poseStack.translate(x, y, z);
+        poseStack.scale(inverse, inverse, 1.0F);
+        font.drawInBatch(text, -font.width(text) / 2.0F, 0.0F, 0xFFFFFFFF, true,
+                poseStack.last().pose(), buffers, Font.DisplayMode.NORMAL, 0,
+                LightTexture.FULL_BRIGHT);
+        poseStack.popPose();
     }
 }

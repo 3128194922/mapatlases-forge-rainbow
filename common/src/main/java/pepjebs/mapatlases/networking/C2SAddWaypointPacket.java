@@ -15,19 +15,26 @@ public class C2SAddWaypointPacket implements Message {
     private final int x;
     private final int z;
     private final int color;
+    private final String name;
 
     public C2SAddWaypointPacket(FriendlyByteBuf buf) {
         this.mapId = buf.readVarInt();
         this.x = buf.readVarInt();
         this.z = buf.readVarInt();
         this.color = buf.readVarInt();
+        this.name = buf.readUtf(32);
     }
 
     public C2SAddWaypointPacket(int mapId, int x, int z, int color) {
+        this(mapId, x, z, color, "");
+    }
+
+    public C2SAddWaypointPacket(int mapId, int x, int z, int color, String name) {
         this.mapId = mapId;
         this.x = x;
         this.z = z;
         this.color = color;
+        this.name = name == null ? "" : name;
     }
 
     @Override
@@ -36,6 +43,7 @@ public class C2SAddWaypointPacket implements Message {
         buf.writeVarInt(x);
         buf.writeVarInt(z);
         buf.writeVarInt(color);
+        buf.writeUtf(name, 32);
     }
 
     @Override
@@ -47,6 +55,10 @@ public class C2SAddWaypointPacket implements Message {
 
         WaypointPins.Color pinColor = WaypointPins.Color.values()[
                 Math.floorMod(color, WaypointPins.Color.values().length)];
+        String customName = name.trim();
+        Component displayName = customName.isEmpty()
+                ? Component.translatable("message.map_atlases.pin." + pinColor.id())
+                : Component.literal(customName);
         ((MapItemSavedDataAccessor) data).invokeAddDecoration(
                 MapDecoration.Type.TARGET_X,
                 player.level(),
@@ -54,7 +66,7 @@ public class C2SAddWaypointPacket implements Message {
                 x + 0.5D,
                 z + 0.5D,
                 180.0D,
-                Component.translatable("message.map_atlases.pin." + pinColor.id()));
+                displayName);
         syncMap(data, player, mapId);
     }
 

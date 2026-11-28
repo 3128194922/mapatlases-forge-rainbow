@@ -41,7 +41,7 @@ public class MapAtlasesServerEvents {
     public static void onPlayerDeath(ServerPlayer player) {
         DeathPoint point = new DeathPoint(player.level().dimension(),
                 player.getX(), player.getY(), player.getZ());
-        DeathPoint.save(player, point);
+        DeathPoint.add(player, point);
         sendDeathPoint(player);
     }
 
@@ -51,15 +51,16 @@ public class MapAtlasesServerEvents {
 
     public static void sendDeathPoint(ServerPlayer player) {
         MapAtlasesNetworking.CHANNEL.sendToClientPlayer(player,
-                new S2CDeathPointPacket(DeathPoint.load(player)));
+                new S2CDeathPointPacket(DeathPoint.loadAll(player)));
     }
 
-    public static void handleDeathTeleport(ServerPlayer player) {
-        DeathPoint point = DeathPoint.load(player);
-        if (point == null) {
+    public static void handleDeathTeleport(ServerPlayer player, int index) {
+        List<DeathPoint> points = DeathPoint.loadAll(player);
+        if (index < 0 || index >= points.size()) {
             player.sendSystemMessage(Component.translatable("message.map_atlases.death.no_point"));
             return;
         }
+        DeathPoint point = points.get(index);
         ServerLevel level = player.server.getLevel(point.dimension());
         if (level == null || !Level.isInSpawnableBounds(BlockPos.containing(point.x(), point.y(), point.z()))) {
             player.sendSystemMessage(Component.translatable("message.map_atlases.death.failed"));
@@ -76,9 +77,9 @@ public class MapAtlasesServerEvents {
         boolean success = player.teleportTo(level, point.x(), point.y(), point.z(),
                 EnumSet.noneOf(RelativeMovement.class), player.getYRot(), player.getXRot());
         if (success) {
-            DeathPoint.clear(player);
+            DeathPoint.remove(player, index);
             MapAtlasesNetworking.CHANNEL.sendToClientPlayer(player,
-                    new S2CDeathPointPacket((DeathPoint) null));
+                    new S2CDeathPointPacket(DeathPoint.loadAll(player)));
             player.sendSystemMessage(Component.translatable("message.map_atlases.death.success"));
         } else {
             InventoryUtils.refund(player, original);
@@ -157,7 +158,8 @@ public class MapAtlasesServerEvents {
         ResourceKey<Level> dimension = level.dimension();
         IMapCollection maps = MapAtlasItem.getMaps(atlas, level);
 
-        Slice slice = MapAtlasItem.getSelectedSlice(atlas, dimension);
+        Slice slice = maybeAutoLayer(player, atlas,
+                MapAtlasItem.getSelectedSlice(atlas, dimension), (ServerLevel) level);
         // sets new center map
         MapKey activeKey = MapKey.at(maps.getScale(), player, slice);
 
@@ -363,16 +365,24 @@ public class MapAtlasesServerEvents {
 
             //TODO: create custom ones
 
-            ItemStack newMap = slice.createNewMap(destX, destZ, scale, player.level(), atlas);
-            Integer mapId = MapItem.getMapId(newMap);
+            Integer mapId;
+            ItemStack syncedStack = atlas;
+            if (CaveSliceMaps.isCaveSlice(slice)) {
+                MapDataHolder created = CaveSliceMaps.create(player, maps, slice, destX, destZ);
+                mapId = created != null ? created.id : null;
+            } else {
+                ItemStack newMap = slice.createNewMap(destX, destZ, scale, player.level(), atlas);
+                syncedStack = newMap;
+                mapId = MapItem.getMapId(newMap);
+            }
 
             if (mapId != null) {
-                MapDataHolder newData = MapDataHolder.findFromId(level, mapId);
+                MapDataHolder newData = MapDataHolder.findFromId(level, mapId, slice.height());
                 // for custom map data to be sent immediately... crappy and hacky. TODO: change custom map data impl
                 if (newData != null) {
-                    MapAtlasesAccessUtils.updateMapDataAndSync(newData, player, newMap, TriState.SET_TRUE);
+                    MapAtlasesAccessUtils.updateMapDataAndSync(newData, player, syncedStack, TriState.SET_TRUE);
                 }
-                addedMap = maps.add(mapId, level);
+                addedMap = maps.add(mapId, level, slice.height());
             }
             mutex.unlock();
         }
@@ -435,6 +445,32 @@ public class MapAtlasesServerEvents {
         MapKey activeKey = MapKey.at(maps.getScale(), player, slice);
         sendSlicesAboveAndBelow(player, atlas, maps, activeKey);
 
+    }
+
+    /**
+     * Switches to a cave layer when underground and back to the surface map when outside.
+     * A manually chosen layer is kept while the player stays within the neighbouring bands.
+     */
+    private static Slice maybeAutoLayer(ServerPlayer player, ItemStack atlas, Slice slice, ServerLevel level) {
+        if (slice.type() != MapType.VANILLA
+                || !CaveSliceMaps.enabled()
+                || !MapAtlasesConfig.undergroundLayerMaps.get()) {
+            return slice;
+        }
+        Integer desired = CaveSliceMaps.desiredHeight(player, level);
+        Integer current = slice.height();
+        boolean change;
+        if (desired == null) {
+            change = current != null;
+        } else {
+            change = current == null || Math.abs(current - desired) > CaveSliceMaps.BAND_HEIGHT;
+        }
+        if (!change) {
+            return slice;
+        }
+        Slice next = Slice.of(MapType.VANILLA, desired, slice.dimension());
+        MapAtlasItem.setSelectedSlice(atlas, next);
+        return next;
     }
 
 }

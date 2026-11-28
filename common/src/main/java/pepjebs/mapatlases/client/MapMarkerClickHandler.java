@@ -46,7 +46,7 @@ public final class MapMarkerClickHandler {
             return false;
         }
         if (best.kind() == ClientMapMarkers.Kind.DEATH) {
-            MapAtlasesNetworking.CHANNEL.sendToServer(new C2SDeathTeleportPacket());
+            MapAtlasesNetworking.CHANNEL.sendToServer(new C2SDeathTeleportPacket(best.deathIndex()));
         } else if (best.waystoneId() != null) {
             MapAtlasesNetworking.CHANNEL.sendToServer(
                     new C2SWaystoneTeleportPacket(best.waystoneId()));

@@ -61,6 +61,13 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
     private double pressY;
 
     private boolean isHovered;
+    @Nullable
+    private PinNameBox pinNameBox;
+    @Nullable
+    private PendingPin pendingPin;
+
+    private record PendingPin(int mapId, int x, int z, int color) {
+    }
 
     public BigMapWidget(int x, int y, int width, int height, IMapCollection maps, Slice slice,
                         MapDataHolder centerMap) {
@@ -142,7 +149,7 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
             poseStack.translate(0, 0, 3);
             double worldPerPixel = zoomLevel * mapBlocksSize / (double) width;
             EntityDotsRenderer.render(graphics, currentXCenter, currentZCenter, worldPerPixel,
-                    x + width / 2f, y + height / 2f, width / 2f, height / 2f, 8);
+                    x + width / 2f, y + height / 2f, width / 2f, height / 2f, 8, 0.85F);
             poseStack.popPose();
         }
 
@@ -158,6 +165,9 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
                         Component.translatable("tooltip.map_atlases.click_to_teleport"),
                         mouseX, mouseY);
             }
+        }
+        if (pinNameBox != null) {
+            pinNameBox.render(graphics, mouseX, mouseY, partialTick);
         }
     }
 
@@ -206,6 +216,14 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (pinNameBox != null) {
+            if (pinNameBox.mouseClicked(mouseX, mouseY, button)) {
+                return true;
+            }
+            if (pinNameBox.isActive()) {
+                return true;
+            }
+        }
         if (button == 0 || button == 1) {
             this.pressed = true;
             this.dragged = false;
@@ -264,8 +282,21 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
         ColumnPos pos = getHoveredPos(mouseX, mouseY);
         MapDataHolder holder = maps.select(MapKey.at(maps.getScale(), pos.x(), pos.z(), slice));
         if (holder == null) return;
+        if (pinNameBox == null) {
+            pinNameBox = new PinNameBox(Minecraft.getInstance().font,
+                    x + width / 2 - 60, y + height / 2 - 9, 120, 18,
+                    this::sendPin, () -> pendingPin = null);
+        }
+        pendingPin = new PendingPin(holder.id, pos.x(), pos.z(), WaypointPins.selectedIndex());
+        pinNameBox.begin();
+    }
+
+    private void sendPin(String name) {
+        PendingPin pin = pendingPin;
+        pendingPin = null;
+        if (pin == null) return;
         MapAtlasesNetworking.CHANNEL.sendToServer(new C2SAddWaypointPacket(
-                holder.id, pos.x(), pos.z(), WaypointPins.selectedIndex()));
+                pin.mapId(), pin.x(), pin.z(), pin.color(), name));
         Minecraft.getInstance().getSoundManager().play(
                 SimpleSoundInstance.forUI(SoundEvents.ITEM_FRAME_ADD_ITEM, 1.7F, 2f));
     }
@@ -330,6 +361,24 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
     @Override
     public boolean isFocused() {
         return true;
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (pinNameBox != null && pinNameBox.isActive()) {
+            pinNameBox.keyPressed(keyCode, scanCode, modifiers);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        return pinNameBox != null && pinNameBox.charTyped(codePoint, modifiers);
+    }
+
+    public boolean isEditingText() {
+        return pinNameBox != null && pinNameBox.isActive();
     }
 
     @Override

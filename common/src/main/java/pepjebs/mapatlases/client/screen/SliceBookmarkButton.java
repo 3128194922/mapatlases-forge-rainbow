@@ -36,8 +36,10 @@ public class SliceBookmarkButton extends BookmarkButton {
 
     @Override
     public Tooltip createTooltip() {
-        return Tooltip.create(slice == null ? Component.translatable("item.map_atlases.atlas.tooltip_slice_default") :
-                Component.translatable("item.map_atlases.atlas.tooltip_slice", slice.type().getName().getString()));
+        Integer height = slice == null ? null : slice.height();
+        return Tooltip.create(height == null
+                ? Component.translatable("item.map_atlases.atlas.tooltip_slice_default")
+                : Component.translatable("item.map_atlases.atlas.tooltip_slice", height));
     }
 
     public Slice getSlice() {
@@ -78,6 +80,7 @@ public class SliceBookmarkButton extends BookmarkButton {
 
     public void setSlice(Slice slice) {
         this.slice = slice;
+        this.setTooltip(createTooltip());
     }
 
     @Override

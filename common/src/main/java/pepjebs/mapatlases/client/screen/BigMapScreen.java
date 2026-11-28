@@ -86,6 +86,12 @@ public class BigMapScreen extends Screen {
         super.render(graphics, mouseX, mouseY, delta);
 
         graphics.drawString(this.font, this.title, 8, 8, 0xFFFFFFFF);
+        Integer layerHeight = slice.height();
+        Component layerName = layerHeight == null
+                ? Component.translatable("message.map_atlases.layer.surface")
+                : Component.translatable("message.map_atlases.layer.cave", layerHeight);
+        graphics.drawString(this.font, layerName,
+                this.width - this.font.width(layerName) - 8, 8, 0xFFE0E0E0);
         PinPalette.draw(graphics, PALETTE_X, PALETTE_Y);
         graphics.drawString(this.font,
                 Component.translatable("message.map_atlases.pin_color", WaypointPins.selected().displayName()),
@@ -112,6 +118,9 @@ public class BigMapScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (mapWidget != null && mapWidget.isEditingText()) {
+            return mapWidget.keyPressed(keyCode, scanCode, modifiers);
+        }
         if (selectPinColor(keyCode)) {
             return true;
         }

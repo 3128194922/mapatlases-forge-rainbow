@@ -291,6 +291,9 @@ public class AtlasOverviewScreen extends Screen {
 
     @Override
     public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
+        if (isEditingText()) {
+            return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+        }
         if (selectPinColor(pKeyCode)) {
             return true;
         }
@@ -723,7 +726,7 @@ public class AtlasOverviewScreen extends Screen {
     }
 
     public boolean isEditingText() {
-        return false;
+        return mapWidget != null && mapWidget.isEditingText();
     }
 
     public void clearCursorAction() {

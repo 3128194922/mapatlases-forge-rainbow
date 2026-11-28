@@ -48,6 +48,11 @@ public class MapAtlasesConfig {
         shearButton = builder.comment("Adds a shear button to the atlas screen which allows you to cut maps")
                 .define("shear_button", true);
 
+        undergroundLayerMaps = builder.comment(
+                        "When Supplementaries is absent, automatically record underground Y layers and show them "
+                                + "when the player goes below the surface. Disable to keep only surface maps.")
+                .define("underground_layer_maps", true);
+
         builder.pop();
         builder.push("update_logic");
         roundRobinUpdate = builder.comment("Update maps in simple round robin fashion instead of prioritizing the ones closer. Overrides configs below")
@@ -77,6 +82,7 @@ public class MapAtlasesConfig {
     public static final Supplier<Boolean> acceptPaperForEmptyMaps;
     public static final Supplier<Boolean> enableEmptyMapEntryAndFill;
     public static final Supplier<Boolean> creativeTeleport;
+    public static final Supplier<Boolean> undergroundLayerMaps;
     public static final Supplier<Boolean> roundRobinUpdate;
     public static final Supplier<Boolean> shearButton;
     public static final Supplier<Integer> mapUpdatePerTick;

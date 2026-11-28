@@ -29,12 +29,11 @@ public final class ClientMapMarkers {
 
     public record Marker(ResourceKey<Level> dimension, double x, double z,
                          ResourceLocation texture, Kind kind, @Nullable UUID waystoneId,
-                         @Nullable String name) {
+                         int deathIndex, @Nullable String name) {
     }
 
     private static List<Marker> waystones = List.of();
-    @Nullable
-    private static Marker death;
+    private static List<Marker> deaths = List.of();
     private static int ticks;
 
     private ClientMapMarkers() {
@@ -56,19 +55,30 @@ public final class ClientMapMarkers {
     }
 
     public static void setDeathPoint(@Nullable DeathPoint point) {
-        death = point == null ? null : new Marker(point.dimension(), point.x(), point.z(),
-                DEATH_TEXTURE, Kind.DEATH, null, null);
+        setDeathPoints(point == null ? List.of() : List.of(point));
+    }
+
+    public static void setDeathPoints(List<DeathPoint> points) {
+        List<Marker> markers = new ArrayList<>(points.size());
+        for (int i = 0; i < points.size(); i++) {
+            DeathPoint point = points.get(i);
+            markers.add(new Marker(point.dimension(), point.x(), point.z(),
+                    DEATH_TEXTURE, Kind.DEATH, null, i, null));
+        }
+        deaths = markers;
     }
 
     public static void clear() {
         waystones = List.of();
-        death = null;
+        deaths = List.of();
     }
 
     public static List<Marker> markersFor(ResourceKey<Level> dimension) {
         List<Marker> result = new ArrayList<>();
-        if (death != null && death.dimension().equals(dimension)) {
-            result.add(death);
+        for (Marker marker : deaths) {
+            if (marker.dimension().equals(dimension)) {
+                result.add(marker);
+            }
         }
         for (Marker marker : waystones) {
             if (marker.dimension().equals(dimension)) {
