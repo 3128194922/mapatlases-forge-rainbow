@@ -31,6 +31,32 @@ public final class CaveSliceMapUpdater {
         }
     }
 
+    /**
+     * Fills only the pixels around a world position. Creating a full map up front forces
+     * generation of every chunk the map covers, which can stall the server for seconds.
+     */
+    public static void fillAround(Level level, MapItemSavedData data, int bandBase,
+                                  double worldX, double worldZ, int radiusPixels) {
+        int scale = 1 << data.scale;
+        int centerPx = Mth.floor(worldX - (double) data.centerX) / scale + 64;
+        int centerPz = Mth.floor(worldZ - (double) data.centerZ) / scale + 64;
+        int radiusSqr = radiusPixels * radiusPixels;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int minX = Math.max(0, centerPx - radiusPixels);
+        int maxX = Math.min(127, centerPx + radiusPixels);
+        int minZ = Math.max(0, centerPz - radiusPixels);
+        int maxZ = Math.min(127, centerPz + radiusPixels);
+        for (int px = minX; px <= maxX; px++) {
+            for (int pz = minZ; pz <= maxZ; pz++) {
+                if (Mth.square(px - centerPx) + Mth.square(pz - centerPz) > radiusSqr) {
+                    continue;
+                }
+                Floor floor = sample(level, data, px, pz, bandBase, pos);
+                writePixel(data, px, pz, floor, MapColor.Brightness.NORMAL);
+            }
+        }
+    }
+
     public static void update(Level level, Player player, MapItemSavedData data, int bandBase) {
         if (level.dimension() != data.dimension) {
             return;

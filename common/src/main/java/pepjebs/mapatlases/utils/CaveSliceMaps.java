@@ -75,7 +75,8 @@ public final class CaveSliceMaps {
                 true, false, level.dimension());
         int id = level.getFreeMapId();
         level.setMapData(MapItem.makeKey(id), data);
-        CaveSliceMapUpdater.fill(level, data, slice.height());
+        CaveSliceMapUpdater.fillAround(level, data, slice.height(),
+                player.getX(), player.getZ(), 40);
         return MapDataHolder.findFromId(level, id, slice.height());
     }
 }
