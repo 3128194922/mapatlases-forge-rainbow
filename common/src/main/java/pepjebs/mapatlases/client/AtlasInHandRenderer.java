@@ -83,10 +83,10 @@ public class AtlasInHandRenderer {
             float y0 = (float) (py - 1.0);
             float x1 = (float) (px + 1.0);
             float y1 = (float) (py + 1.0);
-            vertexConsumer.vertex(matrix, x0, y1, 1.0F).color(255, 64, 64, 255).endVertex();
-            vertexConsumer.vertex(matrix, x1, y1, 1.0F).color(255, 64, 64, 255).endVertex();
-            vertexConsumer.vertex(matrix, x1, y0, 1.0F).color(255, 64, 64, 255).endVertex();
-            vertexConsumer.vertex(matrix, x0, y0, 1.0F).color(255, 64, 64, 255).endVertex();
+            vertexConsumer.vertex(matrix, x0, y1, -1.0F).color(255, 64, 64, 255).endVertex();
+            vertexConsumer.vertex(matrix, x1, y1, -1.0F).color(255, 64, 64, 255).endVertex();
+            vertexConsumer.vertex(matrix, x1, y0, -1.0F).color(255, 64, 64, 255).endVertex();
+            vertexConsumer.vertex(matrix, x0, y0, -1.0F).color(255, 64, 64, 255).endVertex();
         }
     }
 
@@ -105,7 +105,7 @@ public class AtlasInHandRenderer {
     private static void drawWasd(PoseStack poseStack, MultiBufferSource buffer, int light, Font font,
                                  String text, float x, float y, float scale, boolean centered) {
         poseStack.pushPose();
-        poseStack.translate(x, y, 2.0F);
+        poseStack.translate(x, y, -2.0F);
         poseStack.scale(scale, scale, 1.0F);
         font.drawInBatch(text, centered ? -font.width(text) / 2.0f : 0.0F, 0.0F, 0xFFFFFFFF,
                 true, poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, light);
