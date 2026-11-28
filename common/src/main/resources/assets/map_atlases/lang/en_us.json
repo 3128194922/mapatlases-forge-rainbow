@@ -50,5 +50,14 @@
   "message.map_atlases.pin.orange": "Orange",
   "message.map_atlases.pin.apple": "Apple",
   "message.map_atlases.pin.aqua": "Aqua",
-  "message.map_atlases.pin.purple": "Purple"
+  "message.map_atlases.pin.purple": "Purple",
+  "message.map_atlases.death.no_point": "No death point is marked",
+  "message.map_atlases.death.no_pearl": "An ender pearl is required",
+  "message.map_atlases.death.success": "Ender pearl consumed; returned to your death point",
+  "message.map_atlases.death.failed": "Could not return to your death point",
+  "message.map_atlases.waystone.invalid": "That waystone no longer exists",
+  "message.map_atlases.waystone.not_activated": "That waystone has not been activated",
+  "message.map_atlases.waystone.no_scroll": "A warp scroll is required",
+  "message.map_atlases.waystone.success": "Warp scroll consumed; teleported to the waystone",
+  "message.map_atlases.waystone.failed": "Could not teleport to that waystone"
 }

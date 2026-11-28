@@ -281,6 +281,8 @@ public abstract class AbstractAtlasWidget {
                         light //
                 );
 
+        MapMarkerRenderer.render(poseStack, vcp, data, light,
+                MapAtlasesClient.getDecorationScale(), -0.025F);
         for (var waypoint : waypoints) {
             drawWaypointPin(poseStack, vcp, waypoint.getKey(), waypoint.getValue());
         }

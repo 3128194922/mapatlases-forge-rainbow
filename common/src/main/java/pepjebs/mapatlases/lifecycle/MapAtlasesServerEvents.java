@@ -1,11 +1,16 @@
 package pepjebs.mapatlases.lifecycle;
 
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Tuple;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.Level;
@@ -19,6 +24,7 @@ import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.map_collection.MapKey;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
+import pepjebs.mapatlases.networking.S2CDeathPointPacket;
 import pepjebs.mapatlases.utils.*;
 
 import java.util.*;
@@ -31,6 +37,54 @@ public class MapAtlasesServerEvents {
 
     private static final WeakHashMap<Player, Tuple<Float, HashMap<String, MapUpdateTicket>>> updateQueue = new WeakHashMap<>();
     private static final WeakHashMap<Player, MapDataHolder> lastMapData = new WeakHashMap<>();
+
+    public static void onPlayerDeath(ServerPlayer player) {
+        DeathPoint point = new DeathPoint(player.level().dimension(),
+                player.getX(), player.getY(), player.getZ());
+        DeathPoint.save(player, point);
+        sendDeathPoint(player);
+    }
+
+    public static void onPlayerClone(Player original, Player replacement) {
+        DeathPoint.copy(original, replacement);
+    }
+
+    public static void sendDeathPoint(ServerPlayer player) {
+        MapAtlasesNetworking.CHANNEL.sendToClientPlayer(player,
+                new S2CDeathPointPacket(DeathPoint.load(player)));
+    }
+
+    public static void handleDeathTeleport(ServerPlayer player) {
+        DeathPoint point = DeathPoint.load(player);
+        if (point == null) {
+            player.sendSystemMessage(Component.translatable("message.map_atlases.death.no_point"));
+            return;
+        }
+        ServerLevel level = player.server.getLevel(point.dimension());
+        if (level == null || !Level.isInSpawnableBounds(BlockPos.containing(point.x(), point.y(), point.z()))) {
+            player.sendSystemMessage(Component.translatable("message.map_atlases.death.failed"));
+            return;
+        }
+        ItemStack pearl = InventoryUtils.find(player, stack -> stack.is(Items.ENDER_PEARL));
+        if (pearl.isEmpty()) {
+            player.sendSystemMessage(Component.translatable("message.map_atlases.death.no_pearl"));
+            return;
+        }
+        ItemStack original = pearl.copy();
+        pearl.shrink(1);
+        player.getInventory().setChanged();
+        boolean success = player.teleportTo(level, point.x(), point.y(), point.z(),
+                EnumSet.noneOf(RelativeMovement.class), player.getYRot(), player.getXRot());
+        if (success) {
+            DeathPoint.clear(player);
+            MapAtlasesNetworking.CHANNEL.sendToClientPlayer(player,
+                    new S2CDeathPointPacket((DeathPoint) null));
+            player.sendSystemMessage(Component.translatable("message.map_atlases.death.success"));
+        } else {
+            InventoryUtils.refund(player, original);
+            player.sendSystemMessage(Component.translatable("message.map_atlases.death.failed"));
+        }
+    }
 
     //TODO: improve . lower updates when stationary
     private static class MapUpdateTicket {

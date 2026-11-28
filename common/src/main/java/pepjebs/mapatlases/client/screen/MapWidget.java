@@ -23,6 +23,7 @@ import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import org.jetbrains.annotations.NotNull;
 import pepjebs.mapatlases.client.AbstractAtlasWidget;
 import pepjebs.mapatlases.client.EntityDotsRenderer;
+import pepjebs.mapatlases.client.MapMarkerClickHandler;
 import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.client.ui.MapAtlasesHUD;
 import pepjebs.mapatlases.config.MapAtlasesClientConfig;
@@ -287,8 +288,7 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
                 MapAtlasesNetworking.CHANNEL.sendToServer(new C2STeleportPacket(pos.x(), pos.z(), slice.height(), slice.dimension()));
                 if (!Platform.isDev()) mapScreen.onClose();
                 return true;
-            } else if (MapAtlasesClientConfig.bigMapWaypoints.get()
-                    && (pButton == 0 || pButton == 1)) {
+            } else if (pButton == 0 || pButton == 1) {
                 this.pressed = true;
                 this.dragged = false;
                 this.dragDistance = 0;
@@ -305,6 +305,15 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (pressed && button == pressButton) {
             pressed = false;
+            if (!dragged && button == 0) {
+                double scale = zoomLevel * mapBlocksSize / (double) width;
+                if (MapMarkerClickHandler.tryClick(mapScreen.getMinecraft().player,
+                        mapScreen.getSelectedSlice().dimension(),
+                        pressX, pressY, currentXCenter, currentZCenter, scale,
+                        x + width / 2.0, y + height / 2.0)) {
+                    return true;
+                }
+            }
             if (!dragged && MapAtlasesClientConfig.bigMapWaypoints.get()) {
                 if (button == 0) {
                     addWaypoint(pressX, pressY);

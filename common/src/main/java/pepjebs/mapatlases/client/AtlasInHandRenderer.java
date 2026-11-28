@@ -73,6 +73,7 @@ public class AtlasInHandRenderer {
             }
             waypoints.forEach(entry -> data.decorations.remove(entry.getKey()));
             mc.gameRenderer.getMapRenderer().render(pPoseStack, pBuffer, state.id, data, false, light);
+            MapMarkerRenderer.render(pPoseStack, pBuffer, data, light, 1.0F, -0.03F);
             renderWaypointPins(pPoseStack, pBuffer, waypoints);
             renderEntityDots(pPoseStack, pBuffer, data);
             renderWasd(pPoseStack, pBuffer, light, mc);

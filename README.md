@@ -8,6 +8,7 @@
 <li><span style="font-size: 18px;">Forge 1.20.1 only; the Fabric/NeoForge branches and the Moonlight/Selene dependency were removed.</span></li>
 <li><span style="font-size: 18px;">Moonlight is not required. Custom multi-colour pins and the entity radar are reimplemented natively; vanilla map decorations (banners, item frames, player markers) still work.</span></li>
 <li><span style="font-size: 18px;">The mod now ships its own fullscreen <strong>Big Map</strong>, 8-colour pin waypoints and typed entity markers (see below).</span></li>
+<li><span style="font-size: 18px;">Player death points are marked with <code>pin.png</code>; clicking one consumes an Ender Pearl and returns you. Activated Waystones are marked with <code>waystones.png</code>; clicking one consumes a <code>waystones:warp_scroll</code>.</span></li>
 </ul>
 <p><img src="https://i.imgur.com/eGeCLL9.png" alt="crafting_toast" width="900" height="113" /></p>
 <ul>
@@ -108,14 +109,15 @@
 <li><span style="font-size: 18px;"><code>minimap.scale</code>: minimap size multiplier; base size is 25% of the screen height (square).</span></li>
 <li><span style="font-size: 18px;"><code>minimap.rotate_with_player</code>: <code>false</code> = fixed north-up (default), <code>true</code> = rotate with the player.</span></li>
 <li><span style="font-size: 18px;"><code>minimap.biome_text</code>: biome name under the minimap; off by default.</span></li>
-<li><span style="font-size: 18px;"><code>big_map.waypoints</code>: allow left-click add / right-click remove of vanilla X waypoints.</span></li>
-<li><span style="font-size: 18px;"><code>big_map.entity_dots</code> / <code>entity_dots_radius</code> / <code>entity_dots_on_minimap</code>: nearby entities as single dots, no type distinction.</span></li>
+<li><span style="font-size: 18px;"><code>big_map.waypoints</code>: allow left-click add / right-click remove of coloured pins.</span></li>
+<li><span style="font-size: 18px;"><code>big_map.entity_dots</code> / <code>entity_dots_radius</code> / <code>entity_dots_on_minimap</code>: nearby entities as boss/hostile/neutral/passive markers.</span></li>
 <li><span style="font-size: 18px;"><code>world_map.scale</code> / <code>lectern_scale</code>: book-style world map size.</span></li>
 </ul>
 <p style="text-align: center;"><span style="font-size: 36px;">⛓&nbsp;Relations&nbsp;⛓</span></p>
 <p><span style="font-size: 18px;"><strong>This fork targets Forge 1.20.1 only and no longer requires Moonlight Lib / Selene.</strong>
-Moonlight-only features (custom pins, entity radar, light map, Xaero waypoint import) were removed;
-vanilla map decorations (banners, item frames, player markers) and the atlas/minimap/world map still work as before.</span></p>
+Moonlight-only implementations were replaced by native pins/entity markers. The Supplementaries lightmap
+integration remains active when Supplementaries is installed; Xaero waypoint import is not included.
+Vanilla map decorations (banners, item frames, player markers) and the atlas/minimap/world map still work.</span></p>
 <p><span style="font-size: 18px;">Optional Dependencies:</span></p>
 <ul>
 <li><span style="font-size: 18px;"><a href="https://www.curseforge.com/minecraft/mc-mods/curios">Curios</a> (Head Slot — required for the minimap HUD when installed)</span></li>

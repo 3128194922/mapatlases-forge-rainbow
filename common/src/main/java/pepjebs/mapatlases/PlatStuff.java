@@ -5,8 +5,10 @@ import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.phys.Vec3;
@@ -21,6 +23,11 @@ public class PlatStuff {
 
     @ExpectPlatform
     public static boolean isBoss(EntityType<?> type) {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
+    public static CompoundTag getPersistentData(Player player) {
         throw new AssertionError();
     }
 

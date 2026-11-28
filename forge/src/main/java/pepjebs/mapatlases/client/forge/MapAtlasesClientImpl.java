@@ -13,6 +13,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import pepjebs.mapatlases.client.ui.MapAtlasesHUD;
+import pepjebs.mapatlases.client.ClientMapMarkers;
 import pepjebs.mapatlases.lifecycle.MapAtlasesClientEvents;
 
 public class MapAtlasesClientImpl {
@@ -42,6 +43,11 @@ public class MapAtlasesClientImpl {
         ClientLevel level = client.level;
         if (level == null || event.phase != TickEvent.Phase.END) return;
         MapAtlasesClientEvents.onClientTick(client, level);
+    }
+
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        ClientMapMarkers.clear();
     }
 
     public static void decreaseHoodZoom() {

@@ -38,6 +38,13 @@ versionRange="[${minecraft_min_version},${minecraft_max_version})"
 ordering="NONE"
 side="BOTH"
 
+[[dependencies.${mod_id}]]
+modId="waystones"
+mandatory=false
+versionRange="[12.0,)"
+ordering="AFTER"
+side="BOTH"
+
 [modproperties.${mod_id}]
     catalogueItemIcon = "${mod_id}:map_atlas" #catalogue icon
 

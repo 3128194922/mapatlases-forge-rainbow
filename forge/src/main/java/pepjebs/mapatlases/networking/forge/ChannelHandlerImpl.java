@@ -19,7 +19,7 @@ import java.util.function.Function;
 
 public final class ChannelHandlerImpl extends ChannelHandler {
 
-    private static final String PROTOCOL_VERSION = "5";
+    private static final String PROTOCOL_VERSION = "6";
 
     private final SimpleChannel channel;
     private final Map<Integer, Function<FriendlyByteBuf, Message>> decoders = new HashMap<>();

@@ -71,5 +71,14 @@
   "message.map_atlases.pin.orange": "橙色",
   "message.map_atlases.pin.apple": "苹果色",
   "message.map_atlases.pin.aqua": "青色",
-  "message.map_atlases.pin.purple": "紫色"
+  "message.map_atlases.pin.purple": "紫色",
+  "message.map_atlases.death.no_point": "没有已标记的死亡点",
+  "message.map_atlases.death.no_pearl": "需要消耗一个末影珍珠",
+  "message.map_atlases.death.success": "已消耗末影珍珠，返回死亡点",
+  "message.map_atlases.death.failed": "无法返回死亡点",
+  "message.map_atlases.waystone.invalid": "该传送石碑已不存在",
+  "message.map_atlases.waystone.not_activated": "该传送石碑尚未激活",
+  "message.map_atlases.waystone.no_scroll": "需要消耗一个传送卷轴",
+  "message.map_atlases.waystone.success": "已消耗传送卷轴，传送到石碑",
+  "message.map_atlases.waystone.failed": "无法传送到该传送石碑"
 }

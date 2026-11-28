@@ -13,6 +13,7 @@ import org.jetbrains.annotations.Nullable;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.client.EntityDotTracker;
+import pepjebs.mapatlases.client.ClientMapMarkers;
 import pepjebs.mapatlases.config.MapAtlasesClientConfig;
 import pepjebs.mapatlases.config.MapAtlasesConfig;
 import pepjebs.mapatlases.integration.SupplementariesClientCompat;
@@ -33,6 +34,7 @@ public class MapAtlasesClientEvents {
         long gameTime = level.getGameTime();
         if (client.player != null) {
             EntityDotTracker.tick(level, client.player);
+            ClientMapMarkers.tick(level, client.player);
         }
 
         if (MapAtlasesMod.SUPPLEMENTARIES && (gameTime + 27) % 40 == 0) {

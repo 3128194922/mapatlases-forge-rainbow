@@ -18,6 +18,7 @@ dependencies {
     modCompileOnly("curse.maven:jei-238222:4405345")
     modCompileOnly("curse.maven:roughly-enough-items-310111:4401136")
     modCompileOnly("curse.maven:curios-309927:4581099")
+    modCompileOnly("curse.maven:waystones-245755:4749833")
 
 
     modImplementation("curse.maven:supplementaries-412082:5066761")

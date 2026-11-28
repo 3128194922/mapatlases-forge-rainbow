@@ -8,6 +8,7 @@ public class MapAtlasesNetworking {
             .version(6)
             .register(NetworkDir.PLAY_TO_CLIENT, S2CMapPacketWrapper.class, S2CMapPacketWrapper::new)
             .register(NetworkDir.PLAY_TO_CLIENT, S2CDebugUpdateMapPacket.class, S2CDebugUpdateMapPacket::new)
+            .register(NetworkDir.PLAY_TO_CLIENT, S2CDeathPointPacket.class, S2CDeathPointPacket::new)
             // both dir
             .register(NetworkDir.BOTH, C2S2COpenAtlasScreenPacket.class, C2S2COpenAtlasScreenPacket::new)
 
@@ -18,6 +19,8 @@ public class MapAtlasesNetworking {
             .register(NetworkDir.PLAY_TO_SERVER, C2SRemoveMapPacket.class, C2SRemoveMapPacket::new)
             .register(NetworkDir.PLAY_TO_SERVER, C2SAddWaypointPacket.class, C2SAddWaypointPacket::new)
             .register(NetworkDir.PLAY_TO_SERVER, C2SRemoveWaypointPacket.class, C2SRemoveWaypointPacket::new)
+            .register(NetworkDir.PLAY_TO_SERVER, C2SDeathTeleportPacket.class, C2SDeathTeleportPacket::new)
+            .register(NetworkDir.PLAY_TO_SERVER, C2SWaystoneTeleportPacket.class, C2SWaystoneTeleportPacket::new)
 
 
             .build();

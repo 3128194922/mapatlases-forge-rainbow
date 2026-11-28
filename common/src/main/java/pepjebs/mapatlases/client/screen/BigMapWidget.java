@@ -17,6 +17,7 @@ import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import org.jetbrains.annotations.Nullable;
 import pepjebs.mapatlases.client.AbstractAtlasWidget;
 import pepjebs.mapatlases.client.EntityDotsRenderer;
+import pepjebs.mapatlases.client.MapMarkerClickHandler;
 import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.config.MapAtlasesClientConfig;
 import pepjebs.mapatlases.map_collection.IMapCollection;
@@ -233,6 +234,14 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
             return false;
         }
         pressed = false;
+        if (!dragged && button == 0) {
+            double scale = zoomLevel * mapBlocksSize / (double) width;
+            if (MapMarkerClickHandler.tryClick(Minecraft.getInstance().player,
+                    slice.dimension(), pressX, pressY, currentXCenter, currentZCenter, scale,
+                    x + width / 2.0, y + height / 2.0)) {
+                return true;
+            }
+        }
         if (!dragged && MapAtlasesClientConfig.bigMapWaypoints.get()) {
             if (button == 0) {
                 addWaypoint(pressX, pressY);
