@@ -79,7 +79,7 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
 
         this.followingPlayer = MapAtlasesClientConfig.miniMapFollowPlayer.get();
         this.rotatesWithPlayer = MapAtlasesClientConfig.miniMapRotate.get();
-        this.globalScale = (float) (double) MapAtlasesClientConfig.miniMapScale.get();
+        this.globalScale = 1;
         this.currentMaps = MapAtlasItem.getMaps(currentAtlas, mc.level);
         this.displaysY = !MapAtlasesClientConfig.yOnlyWithSlice.get() || currentMaps.hasOneSlice();
         // The player arrow is drawn manually below, always at the player's position.
@@ -99,6 +99,10 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
         if (mc.level == null || mc.player == null || mc.options.renderDebug) {
             return;
         }
+
+        // Minimap is a square whose height is 25% of the screen height; config acts as a multiplier.
+        this.globalScale = (screenHeight * 0.25f / BG_SIZE)
+                * (float) (double) MapAtlasesClientConfig.miniMapScale.get();
         if (!MapAtlasesClientConfig.drawMiniMapHUD.get()) return;
 
         if (MapAtlasesClientConfig.hideWhenInventoryOpen.get() && mc.screen != null) {
@@ -240,12 +244,18 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
         double worldPerPixel = zoomDim * mapBlocksSize / (double) mapWidgetSize;
         float playerScreenX = (float) (x + BG_SIZE / 2.0 + (player.getX() - currentXCenter) / worldPerPixel);
         float playerScreenY = (float) (y + BG_SIZE / 2.0 + (player.getZ() - currentZCenter) / worldPerPixel);
+        float arrowHalf = mapWidgetSize / 2f - 2f;
+        float centerX = x + BG_SIZE / 2f;
+        float centerY = y + BG_SIZE / 2f;
+        playerScreenX = Mth.clamp(playerScreenX, centerX - arrowHalf, centerX + arrowHalf);
+        playerScreenY = Mth.clamp(playerScreenY, centerY - arrowHalf, centerY + arrowHalf);
         poseStack.pushPose();
-        poseStack.translate(playerScreenX, playerScreenY, 0);
+        poseStack.translate(playerScreenX, playerScreenY, 5);
         if (!rotatesWithPlayer) {
             poseStack.mulPose(Axis.ZN.rotationDegrees(180 - yRot));
         }
         if (drawBigPlayerMarker) {
+            poseStack.scale(0.5f, 0.5f, 1);
             poseStack.translate(-4.5f, -4f, 0);
             graphics.blit(MAP_ICON_TEXTURE, 0,
                     0,

@@ -27,8 +27,8 @@ public class MapAtlasesClientConfig {
                 .define("only_show_y_when_has_slices", true);
 
         miniMapScale = builder
-                .comment("Global scale of entire minimap HUD. Default 2 (doubled size); 1 is pixel perfect")
-                .define("scale", 2f, 0, 20);
+                .comment("Multiplier for the auto minimap size. Base size is 25% of the screen height (square)")
+                .define("scale", 1f, 0.1f, 4f);
         drawMiniMapHUD = builder
                 .comment("If 'true', the Mini-Map of the Active Map will be drawn on the HUD while the Atlas is active.")
                 .define("enabled", true);
