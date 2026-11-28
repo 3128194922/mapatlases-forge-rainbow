@@ -68,8 +68,8 @@ public class MapAtlasesClientConfig {
                 .define("coords_and_biome_scale", 1, 0, 10d);
 
         miniMapDecorationScale = builder
-                .comment("Sets the scale of the map icons rendered in the mini-map")
-                .define("decoration_scale", 1, 0, 10d);
+                .comment("Sets the scale of the map icons rendered in the mini-map (waypoints, banners, item frames)")
+                .define("decoration_scale", 0.5d, 0, 10d);
 
         miniMapDecorationTextScale = builder.comment("Scale multiplier for Map Markers text on the mini-map")
                 .define("map_markers_text_scale", 1, 0, 10f);
