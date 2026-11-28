@@ -223,6 +223,7 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
         // Thin inner border (transparent center) on top of the map edge.
         graphics.blit(MAP_HUD_BORDER_TEXTURE, x, y, 1, 0, 0, BG_SIZE, BG_SIZE,
                 BACKGROUND_SIZE, BACKGROUND_SIZE);
+        drawBeigeFrame(graphics, x, y, borderSize);
 
 
         MapAtlasesClient.setDecorationsScale(1);
@@ -328,6 +329,39 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
         poseStack.popPose();
 
         if (MapAtlasesMod.IMMEDIATELY_FAST) ImmediatelyFastCompat.endBatching();
+    }
+
+    /**
+     * Draws the beige art frame as four strips on top of the map. This guarantees the frame is
+     * visible regardless of the map renderer's depth/batching state.
+     */
+    private void drawBeigeFrame(GuiGraphics graphics, int x, int y, int ring) {
+        if (ring <= 0) return;
+        int sx = (int) (x * globalScale);
+        int sy = (int) (y * globalScale);
+        int size = (int) (BG_SIZE * globalScale);
+        int r = Math.max(1, (int) (ring * globalScale));
+        RenderSystem.disableDepthTest();
+
+        graphics.enableScissor(sx, sy, sx + size, sy + r);
+        blitFrame(graphics, x, y);
+        graphics.disableScissor();
+
+        graphics.enableScissor(sx, sy + size - r, sx + size, sy + size);
+        blitFrame(graphics, x, y);
+        graphics.disableScissor();
+
+        graphics.enableScissor(sx, sy, sx + r, sy + size);
+        blitFrame(graphics, x, y);
+        graphics.disableScissor();
+
+        graphics.enableScissor(sx + size - r, sy, sx + size, sy + size);
+        blitFrame(graphics, x, y);
+        graphics.disableScissor();
+    }
+
+    private static void blitFrame(GuiGraphics graphics, int x, int y) {
+        graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x, y, 2, 0, 0, 64, 64, 128, 128);
     }
 
     private void drawLetter(GuiGraphics graphics, Font font, float a, float b, String letter) {

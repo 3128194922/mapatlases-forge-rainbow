@@ -190,7 +190,7 @@ public class AtlasOverviewScreen extends Screen {
         this.selectDimension(level.dimension());
 
         if (lectern != null) {
-            int pY = (int) (globalScale * (height + BOOK_HEIGHT + 4) / 2);
+            int pY = (height + BOOK_HEIGHT + 4) / 2;
             if (player.mayBuild()) {
                 this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, (button) -> {
                     this.onClose();

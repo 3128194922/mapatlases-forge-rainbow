@@ -112,11 +112,11 @@ public class MapAtlasesClientConfig {
         worldMapZoomScrollSpeed = builder.define("zoom_scroll_speed", 1d, 0, 10);
 
         worldMapScale = builder
-                .comment("Global scale of the entire world map GUI. Keep at 1 for pixel perfect consistency")
-                .define("scale", 1.25f, 0, 20);
+                .comment("Global scale of the entire world map GUI (book texture included). 1 = pixel perfect")
+                .define("scale", 2.5f, 0, 20);
         lecternWorldMapScale = builder
-                .comment("Global scale of the entire world map GUI when opening from lectern. Keep at 1 for pixel perfect consistency")
-                .define("lectern_scale", 1f, 0, 20);
+                .comment("Global scale of the entire world map GUI when opening from lectern (book texture included)")
+                .define("lectern_scale", 2f, 0, 20);
 
         worldMapBorder = builder.comment("Shows map separation borders")
                 .define("map_borders", true);
