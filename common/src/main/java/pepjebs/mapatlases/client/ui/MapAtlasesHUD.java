@@ -39,6 +39,7 @@ import pepjebs.mapatlases.utils.Slice;
 import java.util.Objects;
 
 import static pepjebs.mapatlases.client.MapAtlasesClient.MAP_HUD_BACKGROUND_TEXTURE;
+import static pepjebs.mapatlases.client.MapAtlasesClient.MAP_HUD_BORDER_TEXTURE;
 import static pepjebs.mapatlases.client.MapAtlasesClient.MAP_ICON_TEXTURE;
 
 public class MapAtlasesHUD extends AbstractAtlasWidget {
@@ -204,7 +205,10 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
                 LightTexture.pack(0, level.getBrightness(LightLayer.SKY, player.getOnPos().above()));
         int borderSize = (BG_SIZE - mapWidgetSize) / 2;
 
-        // RenderSystem.enableDepthTest();
+        // Frame is drawn before the map so the opaque center cannot cover it.
+        RenderSystem.disableDepthTest();
+        graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x, y, -2, 0, 0, BG_SIZE, BG_SIZE,
+                BACKGROUND_SIZE, BACKGROUND_SIZE);
 
         drawAtlas(graphics, x + borderSize, y + borderSize,
                 mapWidgetSize, mapWidgetSize, player,
@@ -216,10 +220,9 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
 
         if (MapAtlasesMod.IMMEDIATELY_FAST) ImmediatelyFastCompat.startBatching();
 
-        RenderSystem.enableDepthTest();
-        graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x, y, -2, 0, 0, BG_SIZE, BG_SIZE,
+        // Thin inner border (transparent center) on top of the map edge.
+        graphics.blit(MAP_HUD_BORDER_TEXTURE, x, y, 1, 0, 0, BG_SIZE, BG_SIZE,
                 BACKGROUND_SIZE, BACKGROUND_SIZE);
-        RenderSystem.disableDepthTest();
 
 
         MapAtlasesClient.setDecorationsScale(1);

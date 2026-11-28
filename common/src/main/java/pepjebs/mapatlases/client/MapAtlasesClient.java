@@ -69,6 +69,7 @@ public class MapAtlasesClient {
     public static final ResourceLocation GUI_ICONS_TEXTURE = new ResourceLocation("textures/gui/icons.png");
     public static final ResourceLocation MAP_HUD_BACKGROUND_TEXTURE = MapAtlasesMod.res("textures/gui/hud/map_background.png");
     public static final ResourceLocation MAP_HUD_FOREGROUND_TEXTURE = MapAtlasesMod.res("textures/gui/hud/map_foreground.png");
+    public static final ResourceLocation MAP_HUD_BORDER_TEXTURE = MapAtlasesMod.res("textures/gui/hud/map_foreground_border.png");
 
 
     public static final List<String> DIMENSION_TEXTURE_ORDER = List.of(Level.OVERWORLD.location().toString(),
