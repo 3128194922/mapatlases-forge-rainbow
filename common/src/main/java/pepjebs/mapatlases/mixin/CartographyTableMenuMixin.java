@@ -92,6 +92,8 @@ public abstract class CartographyTableMenuMixin extends AbstractContainerMenu im
                 IMapCollection resultMaps = MapAtlasItem.getMaps(result, world);
                 IMapCollection bottomMaps = MapAtlasItem.getMaps(bottomItem, world);
                 if (resultMaps.getScale() != bottomMaps.getScale()) return;
+                int max = MapAtlasItem.getMaxMapCount();
+                if (max != -1 && resultMaps.getCount() + bottomMaps.getCount() > max) return;
                 int[] idsToADd = bottomMaps.getAllIds();
                 for (var i : idsToADd) {
                     resultMaps.add(i, world);
@@ -123,6 +125,8 @@ public abstract class CartographyTableMenuMixin extends AbstractContainerMenu im
                 ItemStack result = topItem.copy();
                 Integer mapId = MapItem.getMapId(bottomItem);
                 IMapCollection maps = MapAtlasItem.getMaps(result, world);
+                int max = MapAtlasItem.getMaxMapCount();
+                if (mapId != null && max != -1 && maps.getCount() >= max && !maps.hasId(mapId)) return;
                 if (mapId != null && maps.add(mapId, world)) {
                     this.resultContainer.setItem(CartographyTableMenu.RESULT_SLOT, result);
                     this.broadcastChanges();

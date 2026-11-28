@@ -14,6 +14,7 @@ import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.client.EntityDotTracker;
 import pepjebs.mapatlases.client.ClientMapMarkers;
+import pepjebs.mapatlases.client.MapTextureCache;
 import pepjebs.mapatlases.config.MapAtlasesClientConfig;
 import pepjebs.mapatlases.config.MapAtlasesConfig;
 import pepjebs.mapatlases.integration.SupplementariesClientCompat;
@@ -35,6 +36,9 @@ public class MapAtlasesClientEvents {
         if (client.player != null) {
             EntityDotTracker.tick(level, client.player);
             ClientMapMarkers.tick(level, client.player);
+        }
+        if (client.screen == null && gameTime % 20 == 0) {
+            MapTextureCache.trimIfNeeded();
         }
 
         if (MapAtlasesMod.SUPPLEMENTARIES && (gameTime + 27) % 40 == 0) {

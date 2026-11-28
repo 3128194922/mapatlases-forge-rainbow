@@ -9,6 +9,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.jetbrains.annotations.Nullable;
 import pepjebs.mapatlases.MapAtlasesMod;
+import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.map_collection.MapKey;
 
@@ -62,6 +63,10 @@ public final class CaveSliceMaps {
     public static MapDataHolder create(ServerPlayer player, IMapCollection maps, Slice slice,
                                        int destX, int destZ) {
         if (!isCaveSlice(slice)) {
+            return null;
+        }
+        int max = MapAtlasItem.getMaxMapCount();
+        if (max != -1 && maps.getCount() >= max) {
             return null;
         }
         Level level = player.level();

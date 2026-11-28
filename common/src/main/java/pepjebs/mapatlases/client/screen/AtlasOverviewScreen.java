@@ -3,7 +3,6 @@ package pepjebs.mapatlases.client.screen;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.datafixers.util.Pair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -77,6 +76,7 @@ public class AtlasOverviewScreen extends Screen {
     private MarkerArrowButton decorationArrowDown;
     private int decorationScrollOffset = 0;
     private final List<DecorationBookmarkButton> decorationBookmarks = new ArrayList<>();
+    private final List<DecorationBookmarkButton> sortedDecorations = new ArrayList<>();
     private final List<DimensionBookmarkButton> dimensionBookmarks = new ArrayList<>();
     public float globalScale;
     private Slice selectedSlice;
@@ -636,22 +636,21 @@ public class AtlasOverviewScreen extends Screen {
         float maxX = currentXCenter + radius;
         float minZ = currentZCenter - radius;
         float maxZ = currentZCenter + radius;
-        List<Pair<Double, DecorationBookmarkButton>> byDistance = new ArrayList<>();
         for (var bookmark : decorationBookmarks) {
             double x = bookmark.getWorldX();
             double z = bookmark.getWorldZ();
             if (x >= minX && x <= maxX && z >= minZ && z <= maxZ) bookmark.setSelected(true);
-            if (followingPlayer) {
-                double distance = Mth.square(x - currentXCenter) + Mth.square(z - currentZCenter);
-                byDistance.add(Pair.of(distance, bookmark));
-            }
         }
         if (followingPlayer) {
+            sortedDecorations.clear();
+            sortedDecorations.addAll(decorationBookmarks);
+            sortedDecorations.sort(Comparator.comparingDouble(bookmark ->
+                    Mth.square(bookmark.getWorldX() - currentXCenter)
+                            + Mth.square(bookmark.getWorldZ() - currentZCenter)));
             int maxVisible = getMaxVisibleDecorations();
             int startY = (height - BOOK_HEIGHT) / 2 + 15;
-            byDistance.sort(Comparator.comparingDouble(Pair::getFirst));
-            for (int i = 0; i < byDistance.size(); i++) {
-                DecorationBookmarkButton d = byDistance.get(i).getSecond();
+            for (int i = 0; i < sortedDecorations.size(); i++) {
+                DecorationBookmarkButton d = sortedDecorations.get(i);
                 boolean vis = i >= decorationScrollOffset && i < decorationScrollOffset + maxVisible;
                 d.visible = vis;
                 d.active = vis;

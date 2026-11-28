@@ -50,6 +50,12 @@ public abstract class AbstractAtlasWidget {
     protected boolean drawBigPlayerMarker = true;
     protected float markerLabelFactor = 1.0F;
 
+    private final List<Matrix4f> outlineNormal = new ArrayList<>();
+    private final List<Matrix4f> outlineSelected = new ArrayList<>();
+    private final List<Map.Entry<String, MapDecoration>> scratchRemoved = new ArrayList<>();
+    private final List<Map.Entry<String, MapDecoration>> scratchAdded = new ArrayList<>();
+    private final List<Map.Entry<String, MapDecoration>> scratchWaypoints = new ArrayList<>();
+
     protected AbstractAtlasWidget(int atlasesCount) {
         this.atlasesCount = atlasesCount;
     }
@@ -96,7 +102,9 @@ public abstract class AbstractAtlasWidget {
 
         MultiBufferSource.BufferSource vcp = graphics.bufferSource();
 
-        Pair<List<Matrix4f>,List<Matrix4f>> outlineHack = Pair.of(new ArrayList<>(), new ArrayList<>());
+        outlineNormal.clear();
+        outlineSelected.clear();
+        Pair<List<Matrix4f>,List<Matrix4f>> outlineHack = Pair.of(outlineNormal, outlineSelected);
 
         applyScissors(graphics, x, y, (x + width), (y + height));
 
@@ -235,9 +243,12 @@ public abstract class AbstractAtlasWidget {
 
         // Remove the off-map player icons temporarily during render
         MapItemSavedData data = state.data;
-        List<Map.Entry<String, MapDecoration>> removed = new ArrayList<>();
-        List<Map.Entry<String, MapDecoration>> added = new ArrayList<>();
-        List<Map.Entry<String, MapDecoration>> waypoints = new ArrayList<>();
+        List<Map.Entry<String, MapDecoration>> removed = scratchRemoved;
+        List<Map.Entry<String, MapDecoration>> added = scratchAdded;
+        List<Map.Entry<String, MapDecoration>> waypoints = scratchWaypoints;
+        removed.clear();
+        added.clear();
+        waypoints.clear();
         // Only remove the off-map icon if it's not the active map, or it's not the active dimension
         for (var e : data.decorations.entrySet()) {
             MapDecoration dec = e.getValue();

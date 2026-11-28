@@ -34,9 +34,11 @@ public class MapAtlasesServerEvents {
 
     // Used to prevent Map creation spam consuming all Empty Maps on auto-create
     private static final ReentrantLock mutex = new ReentrantLock();
+    private static final int FAILED_CREATE_COOLDOWN = 200;
 
     private static final WeakHashMap<Player, Tuple<Float, HashMap<String, MapUpdateTicket>>> updateQueue = new WeakHashMap<>();
     private static final WeakHashMap<Player, MapDataHolder> lastMapData = new WeakHashMap<>();
+    private static final WeakHashMap<Player, Map<String, Long>> failedCreations = new WeakHashMap<>();
 
     public static void onPlayerDeath(ServerPlayer player) {
         DeathPoint point = new DeathPoint(player.level().dimension(),
@@ -339,6 +341,19 @@ public class MapAtlasesServerEvents {
             int destZ
     ) {
         Level level = player.level();
+        int maxMapCount = MapAtlasItem.getMaxMapCount();
+        if (maxMapCount != -1 && maps.getCount() >= maxMapCount) {
+            return;
+        }
+        long now = level.getGameTime();
+        String attemptKey = slice + "@" + destX + "," + destZ;
+        Map<String, Long> failures = failedCreations.computeIfAbsent(player, p -> new HashMap<>());
+        failures.entrySet().removeIf(e -> now - e.getValue() >= FAILED_CREATE_COOLDOWN);
+        Long lastFailure = failures.get(attemptKey);
+        if (lastFailure != null && now - lastFailure < FAILED_CREATE_COOLDOWN) {
+            return;
+        }
+
         if (atlas.getTag() == null) {
             // If the Atlas is "inactive", give it a pity Empty Map count
             MapAtlasItem.setEmptyMaps(atlas, MapAtlasesConfig.pityActivationMapCount.get());
@@ -347,7 +362,9 @@ public class MapAtlasesServerEvents {
         int emptyCount = MapAtlasItem.getEmptyMaps(atlas);
         boolean bypassEmptyMaps = !MapAtlasesConfig.requireEmptyMapsToExpand.get();
         boolean addedMap = false;
+        boolean attempted = false;
         if (!mutex.isLocked() && (emptyCount > 0 || player.isCreative() || bypassEmptyMaps)) {
+            attempted = true;
             mutex.lock();
 
             // Make the new map
@@ -388,10 +405,13 @@ public class MapAtlasesServerEvents {
         }
 
         if (addedMap) {
+            failures.remove(attemptKey);
             // Play the sound
             player.level().playSound(null, player.blockPosition(),
                     MapAtlasesMod.ATLAS_CREATE_MAP_SOUND_EVENT.get(),
                     SoundSource.PLAYERS, 1, 1.0F);
+        } else if (attempted) {
+            failures.put(attemptKey, now);
         }
     }
 

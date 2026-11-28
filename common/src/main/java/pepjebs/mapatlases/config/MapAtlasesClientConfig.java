@@ -94,6 +94,12 @@ public class MapAtlasesClientConfig {
         mapChangeSound = builder.comment("Plays page turn sound when current active map changes. Works best when paired with no rotation and no player follow")
                         .define("map_change_sound", false);
 
+        mapTextureCacheSize = builder.comment(
+                        "Maximum number of map textures kept in the client cache while no atlas screen is open. "
+                                + "Older textures are released to prevent memory growth when the atlas contains many maps. "
+                                + "0 disables trimming.")
+                .define("map_texture_cache_size", 64, 0, 4096);
+
         automaticSlice = builder.comment("Automatically switches to the nearest slice when possible")
                         .define("automatic_slice_change", false);
         builder.pop();
@@ -199,6 +205,7 @@ public class MapAtlasesClientConfig {
     public static final Supplier<Boolean> miniMapBorder;
     public static final Supplier<Boolean> minimapSkyLight;
     public static final Supplier<Boolean> mapChangeSound;
+    public static final Supplier<Integer> mapTextureCacheSize;
     public static final Supplier<Boolean> automaticSlice;
     public static final Supplier<Boolean> worldMapBorder;
     public static final Supplier<Double> miniMapCardinalsScale;

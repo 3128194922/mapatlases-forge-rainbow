@@ -10,6 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.jetbrains.annotations.Nullable;
 import pepjebs.mapatlases.MapAtlasesMod;
+import pepjebs.mapatlases.config.MapAtlasesConfig;
 import pepjebs.mapatlases.utils.MapDataHolder;
 import pepjebs.mapatlases.utils.MapType;
 import pepjebs.mapatlases.utils.Slice;
@@ -22,6 +23,7 @@ public class MapCollection implements IMapCollection {
 
     public static final String MAP_LIST_NBT = "maps";
     public static final String MAP_HEIGHTS_NBT = "slice_heights";
+    private static final int SYNC_RETRY_PER_TICK = 32;
 
     private final Map<MapKey, MapDataHolder> maps = new HashMap<>();
     private final Set<Integer> ids = new HashSet<>();
@@ -30,6 +32,7 @@ public class MapCollection implements IMapCollection {
     private final Map<ResourceKey<Level>, Map<MapType, TreeSet<Integer>>> dimensionSlices = new HashMap<>();
     private byte scale = 0;
     private CompoundTag lazyNbt = null;
+    private boolean initializing = false;
     // list of ids that have not been received yet
     private final Set<Integer> notSyncedIds = new HashSet<>();
 
@@ -45,7 +48,18 @@ public class MapCollection implements IMapCollection {
     // if a duplicate exists its likely that its data was not synced yet
     @Override
     public void addNotSynced(Level level) {
-        notSyncedIds.removeIf(i -> add(i, level));
+        if (notSyncedIds.isEmpty()) {
+            return;
+        }
+        int attempts = 0;
+        var iterator = notSyncedIds.iterator();
+        while (iterator.hasNext() && attempts < SYNC_RETRY_PER_TICK) {
+            int id = iterator.next();
+            if (add(id, level)) {
+                iterator.remove();
+            }
+            attempts++;
+        }
     }
 
     // we need level context
@@ -53,8 +67,13 @@ public class MapCollection implements IMapCollection {
         if (lazyNbt != null) {
             int[] array = lazyNbt.getIntArray(MAP_LIST_NBT);
             lazyNbt = null;
-            for (int i : array) {
-                add(i, level);
+            initializing = true;
+            try {
+                for (int i : array) {
+                    add(i, level);
+                }
+            } finally {
+                initializing = false;
             }
         }
     }
@@ -115,6 +134,11 @@ public class MapCollection implements IMapCollection {
     @Override
     public boolean add(int intId, Level level, @Nullable Integer height) {
         assertInitialized();
+
+        int max = MapAtlasesConfig.maxMapCount.get();
+        if (!initializing && max != -1 && !ids.contains(intId) && ids.size() >= max) {
+            return false;
+        }
 
         Integer storedHeight = height != null ? height : mapHeights.get(intId);
         MapDataHolder found = MapDataHolder.findFromId(level, intId, storedHeight);

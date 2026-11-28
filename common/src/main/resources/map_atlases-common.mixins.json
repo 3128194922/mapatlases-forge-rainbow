@@ -19,7 +19,9 @@
     "CompatTFMapRendererMixin",
     "ItemInHandRendererMixin",
     "LecternRendererMixin",
-    "MapRendererMixin"
+    "MapRendererMixin",
+    "MapRendererAccessor",
+    "MapRendererCacheMixin"
   ],
   "injectors": {
     "defaultRequire": 1
