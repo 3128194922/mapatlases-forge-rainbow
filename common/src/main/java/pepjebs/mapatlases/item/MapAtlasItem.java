@@ -114,7 +114,7 @@ public class MapAtlasItem extends Item {
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
         if (player instanceof ServerPlayer sp) {
-            syncAndOpenGui(sp, stack, null, false);
+            syncAndOpenGui(sp, stack, null, true);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
