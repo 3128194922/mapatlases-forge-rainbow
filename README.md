@@ -22,7 +22,8 @@
 </ul>
 <p><img src="https://i.imgur.com/z8PMFE7.png" alt="exploring_toast" width="900" height="113" /></p>
 <ul>
-<li><span style="font-size: 18px;">Atlases will render a <strong>Minimap</strong> on the top right of your screen by default. Only works when&nbsp;the Atlas is active (on your hot-bar or off-hand by default). The minimap is a square whose height is <strong>25% of the screen height</strong> and scales with the window; <code>minimap.scale</code> is a size multiplier (default <code>1.0</code>), and the corner is configurable (<code>anchoring</code>) with <code>horizontal_offset</code> / <code>vertical_offset</code> fine tuning.</span></li>
+<li><span style="font-size: 18px;">Atlases will render a <strong>Minimap</strong> on the top right of your screen by default. With Curios installed the minimap only shows while the Atlas is equipped in the <strong>Curios head slot</strong> (default slot); without Curios it falls back to the hotbar/off-hand. The minimap is a square whose height is <strong>25% of the screen height</strong> and scales with the window; <code>minimap.scale</code> is a size multiplier (default <code>1.0</code>), and the corner is configurable (<code>anchoring</code>) with <code>horizontal_offset</code> / <code>vertical_offset</code> fine tuning.</span></li>
+<li><span style="font-size: 18px;">Holding an Atlas in hand renders it as a map with nearby entity dots and <strong>W / A / S / D</strong> direction markers at the map edges (the HUD itself stays hidden unless the Atlas is in the Curios head slot).</span></li>
 <li><span style="font-size: 18px;">Empty Maps are consumed when you enter an un-mapped region, generating new maps and expalding the atlas. (Not needed in creative)</span></li>
 <li><span style="font-size: 18px;">You can <strong>lock</strong> the atlas by shift clicking it, preventing new maps from being created.</span></li>
 <li><span style="font-size: 18px;">Atlases do work<strong> inter-dimensionally</strong>. They create new Maps in new Dimensions as you'd expect.</span></li>
@@ -123,7 +124,7 @@ Moonlight-only features (custom pins, entity radar, light map, Xaero waypoint im
 vanilla map decorations (banners, item frames, player markers) and the atlas/minimap/world map still work as before.</span></p>
 <p><span style="font-size: 18px;">Optional Dependencies:</span></p>
 <ul>
-<li><span style="font-size: 18px;"><a href="https://www.curseforge.com/minecraft/mc-mods/curios">Curios</a> (Hand Slot)</span></li>
+<li><span style="font-size: 18px;"><a href="https://www.curseforge.com/minecraft/mc-mods/curios">Curios</a> (Head Slot — required for the minimap HUD when installed)</span></li>
 <li><span style="font-size: 18px;"><a href="https://www.curseforge.com/minecraft/mc-mods/supplementaries">Supplementaries</a> (Slice Maps, Explorable Caves &amp; Nether)</span></li>
 <li><span style="font-size: 18px;"><strong>Immediately Fast</strong> (Faster Map rendering)</span></li>
 <li><span style="font-size: 18px;"><strong>Twilight Forest</strong> (Magic and Maze map support)<br /><br /></span><span style="font-size: 18px;">Known Incompatibilities</span></li>

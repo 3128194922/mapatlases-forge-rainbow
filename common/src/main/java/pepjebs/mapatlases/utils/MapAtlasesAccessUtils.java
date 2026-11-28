@@ -86,6 +86,17 @@ public class MapAtlasesAccessUtils {
         return ItemStack.EMPTY;
     }
 
+    /**
+     * Atlas used to drive the minimap HUD. When Curios is installed only the Curios
+     * slot (head) counts; without Curios the regular config-based scan is used.
+     */
+    public static ItemStack getAtlasForHud(Player player) {
+        if (MapAtlasesMod.CURIOS) {
+            return CuriosCompat.getAtlasInCurio(player);
+        }
+        return getAtlasFromPlayerByConfig(player);
+    }
+
     public static int getMapCountToAdd(ItemStack atlas, ItemStack bottomItem, Level level) {
         int amountToAdd = bottomItem.getCount();
         int existingMapCount = MapAtlasItem.getMaps(atlas, level).getCount() + MapAtlasItem.getEmptyMaps(atlas);

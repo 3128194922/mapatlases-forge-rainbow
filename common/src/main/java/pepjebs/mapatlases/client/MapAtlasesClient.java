@@ -124,7 +124,7 @@ public class MapAtlasesClient {
 
     public static void cachePlayerState(Player player) {
         if (player != Minecraft.getInstance().player) return;
-        ItemStack atlas = MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player);
+        ItemStack atlas = MapAtlasesAccessUtils.getAtlasForHud(player);
         currentActiveAtlas = atlas;
         currentActiveMap = null;
         currentActiveMapKey = null;
