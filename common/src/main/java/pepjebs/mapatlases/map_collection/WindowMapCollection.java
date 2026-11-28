@@ -1,0 +1,149 @@
+package pepjebs.mapatlases.map_collection;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
+import pepjebs.mapatlases.item.MapAtlasItem;
+import pepjebs.mapatlases.mixin.ClientLevelMapDataAccessor;
+import pepjebs.mapatlases.utils.MapType;
+import pepjebs.mapatlases.utils.Slice;
+
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
+
+/**
+ * Client-side view of an atlas window. The full atlas lives in the server index;
+ * this collection only contains metadata for the current viewport plus whatever
+ * map data packets have arrived.
+ */
+public final class WindowMapCollection extends MapCollection {
+
+    private static final Map<UUID, Set<Integer>> ACTIVE_WINDOWS = new HashMap<>();
+
+    private final int totalCount;
+    private final byte atlasScale;
+    private final Map<ResourceKey<Level>, Map<MapType, TreeSet<Integer>>> metaSlices = new HashMap<>();
+    private final Set<ResourceKey<Level>> metaDimensions = new HashSet<>();
+
+    public WindowMapCollection(ItemStack stack, Level level) {
+        CompoundTag meta = stack.getTagElement(MapAtlasItem.WINDOW_META_NBT);
+        this.totalCount = meta == null ? 0 : meta.getInt("count");
+        this.atlasScale = meta == null ? 0 : meta.getByte("scale");
+        if (meta != null) {
+            ListTag slices = meta.getList("slices", Tag.TAG_COMPOUND);
+            for (int i = 0; i < slices.size(); i++) {
+                CompoundTag slice = slices.getCompound(i);
+                ResourceLocation dim = new ResourceLocation(slice.getString("dim"));
+                ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, dim);
+                int typeOrdinal = slice.getInt("type");
+                MapType type = MapType.values()[Math.floorMod(typeOrdinal, MapType.values().length)];
+                int height = slice.getInt("height");
+                metaDimensions.add(dimension);
+                metaSlices.computeIfAbsent(dimension, d -> new HashMap<>())
+                        .computeIfAbsent(type, t -> new TreeSet<>())
+                        .add(height == Integer.MAX_VALUE ? Integer.MAX_VALUE : height);
+            }
+        }
+
+        Slice slice = readSlice(stack, level);
+        Integer height = slice == null ? null : slice.height();
+        int[] windowIds = MapAtlasItem.getWindowIds(stack);
+        for (int id : windowIds) {
+            add(id, level, height);
+        }
+        UUID atlasId = MapAtlasItem.getAtlasId(stack);
+        if (atlasId != null) {
+            rememberWindow(level, atlasId, windowIds);
+        }
+    }
+
+    @Nullable
+    private static Slice readSlice(ItemStack stack, Level level) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null || !tag.contains("window_slice")) {
+            return null;
+        }
+        ResourceLocation dim = new ResourceLocation(tag.getString("window_dimension"));
+        ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, dim);
+        return Slice.parse(tag.getCompound("window_slice"), dimension);
+    }
+
+    private static void rememberWindow(Level level, UUID atlasId, int[] windowIds) {
+        Set<Integer> next = new HashSet<>();
+        for (int id : windowIds) {
+            next.add(id);
+        }
+        Set<Integer> previous = ACTIVE_WINDOWS.put(atlasId, next);
+        if (previous == null || !(level instanceof ClientLevel clientLevel)) {
+            return;
+        }
+        for (int id : previous) {
+            if (next.contains(id)) {
+                continue;
+            }
+            boolean usedElsewhere = ACTIVE_WINDOWS.values().stream().anyMatch(set -> set.contains(id));
+            if (!usedElsewhere) {
+                ((ClientLevelMapDataAccessor) clientLevel).mapatlases$getMapData().remove("map_" + id);
+            }
+        }
+    }
+
+    @Override
+    public int getCount() {
+        return totalCount;
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return totalCount == 0;
+    }
+
+    @Override
+    public byte getScale() {
+        return atlasScale;
+    }
+
+    @Override
+    public Collection<ResourceKey<Level>> getAvailableDimensions() {
+        return metaDimensions.isEmpty() ? super.getAvailableDimensions() : metaDimensions;
+    }
+
+    @Override
+    public Collection<MapType> getAvailableTypes(ResourceKey<Level> dimension) {
+        Map<MapType, TreeSet<Integer>> types = metaSlices.get(dimension);
+        return types == null ? super.getAvailableTypes(dimension) : types.keySet();
+    }
+
+    @Override
+    public TreeSet<Integer> getHeightTree(ResourceKey<Level> dimension, MapType type) {
+        Map<MapType, TreeSet<Integer>> types = metaSlices.get(dimension);
+        if (types == null || !types.containsKey(type)) {
+            return super.getHeightTree(dimension, type);
+        }
+        return new TreeSet<>(types.get(type));
+    }
+
+    @Override
+    public boolean hasOneSlice() {
+        for (Map<MapType, TreeSet<Integer>> types : metaSlices.values()) {
+            for (TreeSet<Integer> heights : types.values()) {
+                if (heights.size() > 1 || !heights.contains(Integer.MAX_VALUE)) {
+                    return true;
+                }
+            }
+        }
+        return super.hasOneSlice();
+    }
+}

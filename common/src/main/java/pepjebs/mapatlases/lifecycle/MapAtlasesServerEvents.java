@@ -173,6 +173,9 @@ public class MapAtlasesServerEvents {
                 MapAtlasItem.getSelectedSlice(atlas, dimension), (ServerLevel) level);
         // sets new center map
         MapKey activeKey = MapKey.at(maps.getScale(), player, slice);
+        if ((level.getGameTime() + 7) % 20 == 0) {
+            maps.refreshWindow(player, slice, false);
+        }
 
         //sync the slice below and above so we can update slice automatically
         if ((level.getGameTime() + 13) % 40 == 0) {
@@ -194,10 +197,11 @@ public class MapAtlasesServerEvents {
 
         // Update Map states & colors
         //these also include an active map
-        List<MapDataHolder> nearbyExistentMaps =
-                maps.filterSection(slice, e -> discoveringEdges.stream()
-                        .anyMatch(edge -> edge.x == e.centerX
-                                && edge.y == e.centerZ));
+        Set<Long> discoveringCells = new HashSet<>();
+        for (var edge : discoveringEdges) {
+            discoveringCells.add(MapKey.pack(edge.x, edge.y));
+        }
+        List<MapDataHolder> nearbyExistentMaps = maps.selectCells(slice, discoveringCells);
 
         MapDataHolder activeInfo = maps.select(activeKey);
         if (activeInfo == null && !MapAtlasItem.isLocked(atlas)) {
@@ -490,6 +494,7 @@ public class MapAtlasesServerEvents {
         Slice slice = MapAtlasItem.getSelectedSlice(atlas, dimension);
         // sets new center map
         MapKey activeKey = MapKey.at(maps.getScale(), player, slice);
+        maps.refreshWindow(player, slice, true);
         sendSlicesAboveAndBelow(player, atlas, maps, activeKey);
 
     }

@@ -35,6 +35,7 @@ import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.map_collection.MapKey;
 import pepjebs.mapatlases.networking.C2SRemoveMapPacket;
 import pepjebs.mapatlases.networking.C2SSelectSlicePacket;
+import pepjebs.mapatlases.networking.C2SRequestAtlasWindowPacket;
 import pepjebs.mapatlases.networking.C2STakeAtlasPacket;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.utils.*;
@@ -80,6 +81,10 @@ public class AtlasOverviewScreen extends Screen {
     private final List<DimensionBookmarkButton> dimensionBookmarks = new ArrayList<>();
     public float globalScale;
     private Slice selectedSlice;
+    @Nullable
+    private Slice pendingWindowSlice;
+    private double lastWindowRequestX = Double.NaN;
+    private double lastWindowRequestZ = Double.NaN;
     private boolean initialized = false;
     private long lastDecorationSignature = Long.MIN_VALUE;
     private CursorAction cursorAction;
@@ -244,6 +249,35 @@ public class AtlasOverviewScreen extends Screen {
     @Override
     public void tick() {
         this.currentMaps = MapAtlasItem.getMaps(atlas, level);
+
+        if (pendingWindowSlice != null && pendingWindowSlice.dimension().equals(selectedSlice.dimension())) {
+            MapDataHolder closest = currentMaps.getClosest(player, selectedSlice);
+            if (closest != null) {
+                boolean isWherePlayerIs = level.dimension().equals(selectedSlice.dimension());
+                mapWidget.resetAndCenter(closest.data.centerX, closest.data.centerZ, isWherePlayerIs, true);
+                for (var v : dimensionBookmarks) {
+                    v.setSelected(v.getDimension().equals(selectedSlice.dimension()));
+                }
+                pendingWindowSlice = null;
+                recalculateDecorationWidgets();
+            }
+        }
+        if (mapWidget != null && pendingWindowSlice == null
+                && selectedSlice.dimension().equals(level.dimension())) {
+            double centerX = mapWidget.getCurrentXCenter();
+            double centerZ = mapWidget.getCurrentZCenter();
+            if (Double.isNaN(lastWindowRequestX)
+                    || Math.abs(centerX - lastWindowRequestX) > 256
+                    || Math.abs(centerZ - lastWindowRequestZ) > 256) {
+                java.util.UUID atlasId = MapAtlasItem.getAtlasId(atlas);
+                if (atlasId != null) {
+                    lastWindowRequestX = centerX;
+                    lastWindowRequestZ = centerZ;
+                    MapAtlasesNetworking.CHANNEL.sendToServer(new C2SRequestAtlasWindowPacket(
+                            atlasId, selectedSlice, (int) centerX, (int) centerZ, 6));
+                }
+            }
+        }
 
         if (mapWidget != null) {
             mapWidget.tick();
@@ -536,6 +570,16 @@ public class AtlasOverviewScreen extends Screen {
         //we dont change slice when calling this from init as we want to use the atlas initial slice
         updateSlice(!initialized ? selectedSlice : MapAtlasItem.getSelectedSlice(atlas, dimension));
         boolean isWherePlayerIs = level.dimension().equals(dimension);
+
+        if (!isWherePlayerIs) {
+            java.util.UUID atlasId = MapAtlasItem.getAtlasId(atlas);
+            if (atlasId != null) {
+                pendingWindowSlice = selectedSlice;
+                MapAtlasesNetworking.CHANNEL.sendToServer(new C2SRequestAtlasWindowPacket(
+                        atlasId, selectedSlice, (int) player.getX(), (int) player.getZ(),
+                        pepjebs.mapatlases.config.MapAtlasesConfig.atlasWindowCells.get() + 2));
+            }
+        }
 
         MapItemSavedData center = isWherePlayerIs ? getMapClosestToPlayer().data : this.getCenterMapForSelectedDim();
         if (center == null) {

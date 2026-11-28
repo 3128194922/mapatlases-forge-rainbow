@@ -137,7 +137,8 @@ public class MapCollection implements IMapCollection {
         assertInitialized();
 
         int max = MapAtlasesConfig.maxMapCount.get();
-        if (!initializing && max != -1 && !ids.contains(intId) && ids.size() >= max) {
+        if (!level.isClientSide && !initializing && max != -1
+                && !ids.contains(intId) && ids.size() >= max) {
             return false;
         }
 
@@ -159,6 +160,9 @@ public class MapCollection implements IMapCollection {
         }
 
         if (found == null) {
+            if (height != null) {
+                mapHeights.put(intId, height);
+            }
             if (level instanceof ServerLevel) {
                 MapAtlasesMod.LOGGER.error("Map with id {} not found in level {}", intId, level.dimension().location());
             } else {
@@ -303,5 +307,15 @@ public class MapCollection implements IMapCollection {
 
     public boolean hasOneSlice() {
         return maps.keySet().stream().anyMatch(k -> k.slice().height() != null);
+    }
+
+    public void clearAll() {
+        maps.clear();
+        ids.clear();
+        mapHeights.clear();
+        dimensionSlices.clear();
+        notSyncedIds.clear();
+        lazyNbt = null;
+        scale = 0;
     }
 }

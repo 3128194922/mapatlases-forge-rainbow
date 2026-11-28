@@ -66,7 +66,7 @@ public class MapAtlasesCutExistingRecipe extends CustomRecipe {
         }
         IMapCollection maps = MapAtlasItem.getMaps(atlas, levelRef.get());
         //not using count. we want actual maps
-        if (maps.getAll().size() > 1) {
+        if (maps.getCount() > 1) {
             var slice = MapAtlasItem.getSelectedSlice(atlas, levelRef.get().dimension());
             //TODO: very ugly and wont work in many cases
             MapDataHolder toRemove = getMapToRemove(inv, maps, slice);
@@ -96,7 +96,8 @@ public class MapAtlasesCutExistingRecipe extends CustomRecipe {
             } catch (Exception ignored) {
             }
         }
-        return maps.getAll().stream().findAny().get();
+        MapDataHolder first = maps.getByIndex(0);
+        return first != null ? first : maps.getClosest(0, 0, slice);
     }
 
 

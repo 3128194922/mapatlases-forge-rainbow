@@ -8,6 +8,10 @@ import java.util.Objects;
 
 public record MapKey(int mapX, int mapZ, Slice slice) {
 
+    public static long pack(int mapX, int mapZ) {
+        return ((long) mapX << 32) ^ (mapZ & 0xffffffffL);
+    }
+
     public boolean isSameSlice(Slice slice) {
         return Objects.equals(slice, this.slice);
     }

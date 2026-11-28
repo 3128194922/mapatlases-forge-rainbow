@@ -476,6 +476,14 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
         this.targetZoomLevel = atlasesCount * mapScreen.getSelectedSlice().type().getDefaultZoomFactor();
     }
 
+    public double getCurrentXCenter() {
+        return currentXCenter;
+    }
+
+    public double getCurrentZCenter() {
+        return currentZCenter;
+    }
+
     public void tick() {
         float animationSpeed = 0.4f;
         if (animationProgress != 0) {

@@ -2,6 +2,7 @@ package pepjebs.mapatlases.map_collection;
 
 import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -11,6 +12,7 @@ import pepjebs.mapatlases.utils.MapDataHolder;
 import pepjebs.mapatlases.utils.MapType;
 import pepjebs.mapatlases.utils.Slice;
 
+import java.util.Collection;
 import java.util.Collection;
 import java.util.List;
 import java.util.TreeSet;
@@ -67,6 +69,36 @@ public interface IMapCollection {
     }
 
     List<MapDataHolder> getAll();
+
+    @Nullable
+    default MapDataHolder getByIndex(int index) {
+        List<MapDataHolder> all = getAll();
+        return index < 0 || index >= all.size() ? null : all.get(index);
+    }
+
+    @Nullable
+    default MapDataHolder getById(int id) {
+        for (MapDataHolder holder : getAll()) {
+            if (holder.id == id) {
+                return holder;
+            }
+        }
+        return null;
+    }
+
+    default List<MapDataHolder> selectCells(Slice slice, Collection<Long> cells) {
+        return selectSection(slice).stream()
+                .filter(h -> cells.contains(MapKey.pack(h.data.centerX, h.data.centerZ)))
+                .toList();
+    }
+
+    default void refreshWindow(ServerPlayer player, Slice slice, boolean force) {
+    }
+
+    default void refreshWindowAt(ServerPlayer player, Slice slice, int centerX, int centerZ,
+                                 int radiusCells, boolean force) {
+        refreshWindow(player, slice, force);
+    }
 
 
     void addNotSynced(Level level);

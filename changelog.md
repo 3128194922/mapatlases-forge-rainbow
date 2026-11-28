@@ -18,3 +18,7 @@
   `PlayerTickEvent`，非 Curios 场景仍保留玩家 tick 兜底。新增 `shared_map_data` 配置。
 - 完全移除 `PlayerTickEvent`：快捷栏/副手/背包地图册改由 `Item.inventoryTick` 驱动，
   Curios 槽位由 `ICurioItem.curioTick` 驱动；客户端 HUD 改由 `ClientTickEvent` 刷新。
+- 无限地图册：外置 `map_atlases_index.dat` 元数据索引，地图册 NBT 只保留 `atlas_id`
+  与窗口地图；客户端只加载/同步当前窗口，旧窗口地图数据自动释放。
+- 新增 `atlas_window_cells`、`atlas_window_max_maps`；`max_map_count=-1` 表示不限制。
+  新增 `C2SRequestAtlasWindowPacket` 供书本地图/跨维度按视口请求地图窗口。

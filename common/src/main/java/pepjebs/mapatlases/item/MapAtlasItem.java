@@ -32,6 +32,7 @@ import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.utils.*;
 
 import java.util.List;
+import java.util.UUID;
 
 public class MapAtlasItem extends Item {
 
@@ -40,6 +41,10 @@ public class MapAtlasItem extends Item {
     protected static final String SELECTED_NBT = "selected";
     public static final String HEIGHT_NBT = "height";
     public static final String TYPE_NBT = "type";
+    public static final String ATLAS_ID_NBT = "atlas_id";
+    public static final String WINDOW_MAPS_NBT = "window_maps";
+    public static final String WINDOW_META_NBT = "window_meta";
+    public static final String WINDOW_SIG_NBT = "window_sig";
 
     public MapAtlasItem(Properties settings) {
         super(settings);
@@ -60,10 +65,10 @@ public class MapAtlasItem extends Item {
     public static void removeMap(ItemStack atlas, int mapId, ServerPlayer player) {
         //TODO: remove map
         var data = IMapCollection.get(atlas, player.level());
-        MapDataHolder holder = data.getAll().stream()
-                .filter(h -> h.id == mapId)
-                .findFirst()
-                .orElseGet(() -> MapDataHolder.findFromId(player.level(), mapId));
+        MapDataHolder holder = data.getById(mapId);
+        if (holder == null) {
+            holder = MapDataHolder.findFromId(player.level(), mapId);
+        }
         if (holder == null) {
             return;
         }
@@ -195,12 +200,9 @@ public class MapAtlasItem extends Item {
     public static void syncAndOpenGui(ServerPlayer player, ItemStack atlas, @Nullable BlockPos lecternPos,
                                       boolean bigMap) {
         if (atlas.isEmpty()) return;
-        //we need to send all data for all dimensions as they are not sent automatically
         IMapCollection maps = MapAtlasItem.getMaps(atlas, player.level());
-        for (var info : maps.getAll()) {
-            // update all maps and sends them to player, if needed
-            MapAtlasesAccessUtils.updateMapDataAndSync(info, player, atlas, TriState.PASS);
-        }
+        Slice slice = getSelectedSlice(atlas, player.level().dimension());
+        maps.refreshWindow(player, slice, true);
        MapAtlasesNetworking.CHANNEL.sendToClientPlayer(player, new C2S2COpenAtlasScreenPacket(lecternPos, bigMap));
     }
 
@@ -245,6 +247,48 @@ public class MapAtlasItem extends Item {
 
     public static int getMaxMapCount() {
         return MapAtlasesConfig.maxMapCount.get();
+    }
+
+    @Nullable
+    public static UUID getAtlasId(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null || !tag.contains(ATLAS_ID_NBT)) {
+            return null;
+        }
+        try {
+            return UUID.fromString(tag.getString(ATLAS_ID_NBT));
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
+    }
+
+    public static UUID getOrCreateAtlasId(ItemStack stack) {
+        UUID id = getAtlasId(stack);
+        if (id == null) {
+            id = UUID.randomUUID();
+            stack.getOrCreateTag().putString(ATLAS_ID_NBT, id.toString());
+        }
+        return id;
+    }
+
+    public static void setAtlasId(ItemStack stack, UUID id) {
+        stack.getOrCreateTag().putString(ATLAS_ID_NBT, id.toString());
+    }
+
+    public static int[] getWindowIds(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag == null ? new int[0] : tag.getIntArray(WINDOW_MAPS_NBT);
+    }
+
+    public static void writeWindow(ItemStack stack, int[] ids, long signature, CompoundTag meta,
+                                   net.minecraft.resources.ResourceKey<Level> dimension,
+                                   pepjebs.mapatlases.utils.Slice slice) {
+        CompoundTag tag = stack.getOrCreateTag();
+        tag.putIntArray(WINDOW_MAPS_NBT, ids);
+        tag.putLong(WINDOW_SIG_NBT, signature);
+        tag.put(WINDOW_META_NBT, meta);
+        tag.putString("window_dimension", dimension.location().toString());
+        tag.put("window_slice", slice.save());
     }
 
     public static int getEmptyMaps(ItemStack atlas) {

@@ -77,7 +77,7 @@ public abstract class CartographyTableMenuMixin extends AbstractContainerMenu im
                 if (mapatlases$selectedMapIndex > maps.getCount()) {
                     mapatlases$selectedMapIndex = 0;
                 }
-                MapDataHolder map = maps.getAll().get(mapatlases$selectedMapIndex);
+                MapDataHolder map = maps.getByIndex(mapatlases$selectedMapIndex);
                 ItemStack result = map.createExistingMapItem();
                 this.mapatlases$selectedSlice = map.slice;
                 this.resultContainer.setItem(CartographyTableMenu.RESULT_SLOT, result);
@@ -181,7 +181,7 @@ public abstract class CartographyTableMenuMixin extends AbstractContainerMenu im
     public void mapatlases$removeSelectedMap(ItemStack atlas) {
         access.execute((level, pos) -> {
             var maps = MapAtlasItem.getMaps(atlas, level);
-            MapDataHolder m = maps.getAll().get(mapatlases$selectedMapIndex);
+            MapDataHolder m = maps.getByIndex(mapatlases$selectedMapIndex);
             maps.remove(m);
         });
     }
@@ -206,7 +206,7 @@ public abstract class CartographyTableMenuMixin extends AbstractContainerMenu im
                     mapatlases$selectedMapIndex = (mapatlases$selectedMapIndex
                             + (pId == 4 ? maps.getCount() - 1 : 1)) % maps.getCount();
                     try {
-                        MapDataHolder map = maps.getAll().get(mapatlases$selectedMapIndex);
+                        MapDataHolder map = maps.getByIndex(mapatlases$selectedMapIndex);
                         if (map != null) {
                             this.mapatlases$selectedSlice = map.slice;
                         } else {

@@ -20,6 +20,7 @@ public class MapAtlasesNetworking {
             .register(NetworkDir.PLAY_TO_SERVER, C2SRemoveWaypointPacket.class, C2SRemoveWaypointPacket::new)
             .register(NetworkDir.PLAY_TO_SERVER, C2SDeathTeleportPacket.class, C2SDeathTeleportPacket::new)
             .register(NetworkDir.PLAY_TO_SERVER, C2SWaystoneTeleportPacket.class, C2SWaystoneTeleportPacket::new)
+            .register(NetworkDir.PLAY_TO_SERVER, C2SRequestAtlasWindowPacket.class, C2SRequestAtlasWindowPacket::new)
 
 
             .build();

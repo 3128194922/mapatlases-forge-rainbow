@@ -14,7 +14,8 @@ public class MapAtlasesConfig {
         builder.push("general");
         maxMapCount = builder
                 .comment("The maximum number of Maps (Filled & Empty combined) allowed to be inside an Atlas.")
-                .define("max_map_count", 512, 0, 1000000);
+                .comment("-1 means unlimited (metadata index + viewport data loading).")
+                .define("max_map_count", 512, -1, 1000000);
 
         acceptPaperForEmptyMaps = builder
                 .comment("If enabled, you can increase the Empty Map count by inserting Paper")
@@ -59,6 +60,16 @@ public class MapAtlasesConfig {
                                 + "same region.")
                 .define("shared_map_data", true);
 
+        atlasWindowCells = builder.comment(
+                        "How many extra map cells around the player are kept in an atlas window. "
+                                + "Only this window is synced to the client; the full atlas index stays on the server.")
+                .define("atlas_window_cells", 4, 1, 32);
+
+        atlasWindowMaxMaps = builder.comment(
+                        "Hard cap for maps sent in one atlas window. Older/farther maps are left in the index "
+                                + "and can be loaded when the window moves.")
+                .define("atlas_window_max_maps", 512, 16, 4096);
+
         builder.pop();
         builder.push("update_logic");
         roundRobinUpdate = builder.comment("Update maps in simple round robin fashion instead of prioritizing the ones closer. Overrides configs below")
@@ -90,6 +101,8 @@ public class MapAtlasesConfig {
     public static final Supplier<Boolean> creativeTeleport;
     public static final Supplier<Boolean> undergroundLayerMaps;
     public static final Supplier<Boolean> sharedMapData;
+    public static final Supplier<Integer> atlasWindowCells;
+    public static final Supplier<Integer> atlasWindowMaxMaps;
     public static final Supplier<Boolean> roundRobinUpdate;
     public static final Supplier<Boolean> shearButton;
     public static final Supplier<Integer> mapUpdatePerTick;

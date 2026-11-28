@@ -67,7 +67,11 @@ public class AntiqueAtlasRecipe extends CustomRecipe {
         // Set NBT Data
         IMapCollection maps = MapAtlasItem.getMaps(newAtlas, level);
         IMapCollection oldMaps = MapAtlasItem.getMaps(oldAtlas, level);
-        for (MapDataHolder holder : maps.getAll()) {
+        for (int mapId : maps.getAllIds()) {
+            MapDataHolder holder = maps.getById(mapId);
+            if (holder == null) {
+                continue;
+            }
             oldMaps.remove(holder);
             Integer newId = SupplementariesCompat.createAntiqueMapData(holder.data,level,true, false);
             if(newId != null) oldMaps.add(newId, level);
