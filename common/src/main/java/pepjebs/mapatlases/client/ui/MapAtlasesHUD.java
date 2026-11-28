@@ -39,7 +39,6 @@ import pepjebs.mapatlases.utils.Slice;
 import java.util.Objects;
 
 import static pepjebs.mapatlases.client.MapAtlasesClient.MAP_HUD_BACKGROUND_TEXTURE;
-import static pepjebs.mapatlases.client.MapAtlasesClient.MAP_HUD_BORDER_TEXTURE;
 import static pepjebs.mapatlases.client.MapAtlasesClient.MAP_ICON_TEXTURE;
 
 public class MapAtlasesHUD extends AbstractAtlasWidget {
@@ -149,7 +148,7 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
                         (float) (double) MapAtlasesClientConfig.soundScalar.get(), 1.0F);
             }
         }
-        int mapWidgetSize = (int) (BG_SIZE * (116 / 128f));
+        int mapWidgetSize = (int) (BG_SIZE * (108 / 128f));
         // Draw map background
         Anchoring anchorLocation = MapAtlasesClientConfig.miniMapAnchoring.get();
         int off = 5;
@@ -205,11 +204,6 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
                 LightTexture.pack(0, level.getBrightness(LightLayer.SKY, player.getOnPos().above()));
         int borderSize = (BG_SIZE - mapWidgetSize) / 2;
 
-        // Frame is drawn before the map so the opaque center cannot cover it.
-        RenderSystem.disableDepthTest();
-        graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x, y, -2, 0, 0, BG_SIZE, BG_SIZE,
-                BACKGROUND_SIZE, BACKGROUND_SIZE);
-
         drawAtlas(graphics, x + borderSize, y + borderSize,
                 mapWidgetSize, mapWidgetSize, player,
                 zoomLevel * (float) (double) MapAtlasesClientConfig.miniMapZoomMultiplier.get(),
@@ -220,10 +214,7 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
 
         if (MapAtlasesMod.IMMEDIATELY_FAST) ImmediatelyFastCompat.startBatching();
 
-        // Thin inner border (transparent center) on top of the map edge.
-        graphics.blit(MAP_HUD_BORDER_TEXTURE, x, y, 1, 0, 0, BG_SIZE, BG_SIZE,
-                BACKGROUND_SIZE, BACKGROUND_SIZE);
-        drawBeigeFrame(graphics, x, y, borderSize);
+        drawHudFrame(graphics, x, y, borderSize);
 
 
         MapAtlasesClient.setDecorationsScale(1);
@@ -332,36 +323,33 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
     }
 
     /**
-     * Draws the beige art frame as four strips on top of the map. This guarantees the frame is
-     * visible regardless of the map renderer's depth/batching state.
+     * Draws the beige art frame as four textured strips on top of the map (no scissor, so it
+     * is always visible). The center of the texture is never drawn over the map.
      */
-    private void drawBeigeFrame(GuiGraphics graphics, int x, int y, int ring) {
+    private static void drawHudFrame(GuiGraphics graphics, int x, int y, int ring) {
         if (ring <= 0) return;
-        int sx = (int) (x * globalScale);
-        int sy = (int) (y * globalScale);
-        int size = (int) (BG_SIZE * globalScale);
-        int r = Math.max(1, (int) (ring * globalScale));
+        int src = Math.max(1, ring * BACKGROUND_SIZE / 64);
         RenderSystem.disableDepthTest();
 
-        graphics.enableScissor(sx, sy, sx + size, sy + r);
-        blitFrame(graphics, x, y);
-        graphics.disableScissor();
+        // Solid fallback frame (always visible).
+        int beige = 0xFFD6BE96;
+        int dark = 0xFF99876C;
+        graphics.fill(x, y, x + 64, y + 1, dark);
+        graphics.fill(x, y + 63, x + 64, y + 64, dark);
+        graphics.fill(x, y, x + 1, y + 64, dark);
+        graphics.fill(x + 63, y, x + 64, y + 64, dark);
+        graphics.fill(x + 1, y + 1, x + 63, y + ring, beige);
+        graphics.fill(x + 1, y + 64 - ring, x + 63, y + 63, beige);
+        graphics.fill(x + 1, y + ring, x + ring, y + 64 - ring, beige);
+        graphics.fill(x + 64 - ring, y + ring, x + 63, y + 64 - ring, beige);
 
-        graphics.enableScissor(sx, sy + size - r, sx + size, sy + size);
-        blitFrame(graphics, x, y);
-        graphics.disableScissor();
-
-        graphics.enableScissor(sx, sy, sx + r, sy + size);
-        blitFrame(graphics, x, y);
-        graphics.disableScissor();
-
-        graphics.enableScissor(sx + size - r, sy, sx + size, sy + size);
-        blitFrame(graphics, x, y);
-        graphics.disableScissor();
-    }
-
-    private static void blitFrame(GuiGraphics graphics, int x, int y) {
-        graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x, y, 2, 0, 0, 64, 64, 128, 128);
+        // Textured art frame on top of the fallback.
+        graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x, y, 64, ring, 0, 0, 128, src, 128, 128);
+        graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x, y + 64 - ring, 64, ring,
+                0, 128 - src, 128, src, 128, 128);
+        graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x, y, ring, 64, 0, 0, src, 128, 128, 128);
+        graphics.blit(MAP_HUD_BACKGROUND_TEXTURE, x + 64 - ring, y, ring, 64,
+                128 - src, 0, src, 128, 128, 128);
     }
 
     private void drawLetter(GuiGraphics graphics, Font font, float a, float b, String letter) {
