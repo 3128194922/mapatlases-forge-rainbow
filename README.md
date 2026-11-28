@@ -1,8 +1,14 @@
-<p style="text-align: center;"><a href="https://www.curseforge.com/linkout?remoteUrl=https%253a%252f%252fuser-images.githubusercontent.com%252f17690401%252f206918778-f71443ec-e7c4-4957-8e1d-20746c8f110e.png" rel="nofollow"><img src="https://i.imgur.com/l6TLfNC.png" width="700" /></a><br /><br /><span style="font-size: 24px;">A vanilla-friendly mini-map/world-view mod using vanilla Maps, introducing the "Atlas".</span><br /><br /><span style="font-size: 18px;">Fabric version found <a href="https://legacy.curseforge.com/minecraft/mc-mods/map-atlases">HERE<br /></a></span></p>
+<p style="text-align: center;"><a href="https://www.curseforge.com/linkout?remoteUrl=https%253a%252f%252fuser-images.githubusercontent.com%252f17690401%252f206918778-f71443ec-e7c4-4957-8e1d-20746c8f110e.png" rel="nofollow"><img src="https://i.imgur.com/l6TLfNC.png" width="700" /></a><br /><br /><span style="font-size: 24px;">A vanilla-friendly mini-map/world-view mod using vanilla Maps, introducing the "Atlas".</span><br /><br /><span style="font-size: 18px;"><strong>Forge 1.20.1 fork</strong> — this repository only ships the Forge 1.20.1 build and does <strong>not</strong> require Moonlight Lib / Selene.</span></p>
 <p style="text-align: center;">&nbsp;</p>
 <p style="text-align: center;"><span style="font-size: 18px;"><em>Who knew this whole time, all you had to do to get a mini-map was slap a map onto a book?</em></span></p>
 <p style="text-align: center;">&nbsp;<img src="https://i.imgur.com/M4RFrLC.png" width="650" height="618" /><br /><br /><a href="https://www.curseforge.com/minecraft/mc-mods/map-atlases" rel="nofollow"><img src="https://camo.githubusercontent.com/9d736021b45edad0abf97481dc6653a02a7bbefe526c4944d615fbf7f00cf769/68747470733a2f2f63662e776179326d7563686e6f6973652e65752f66756c6c5f3433363239385f646f776e6c6f6164732e737667" alt="Curseforge" /></a>&nbsp;<a href="https://www.curseforge.com/linkout?remoteUrl=https%253a%252f%252fmodrinth.com%252fmod%252fmap-atlases" rel="nofollow"><img src="https://camo.githubusercontent.com/7895077c316d03696ab7c31bdd3d6750e6610b891f552e8c213f3af6c46fc7de/68747470733a2f2f696d672e736869656c64732e696f2f6d6f6472696e74682f64742f6d61702d61746c617365733f6c6162656c3d4d6f6472696e7468253230446f776e6c6f616473" alt="Modrinth" /></a>&nbsp;<a href="https://github.com/Pepperoni-Jabroni/MapAtlases" rel="nofollow"><img src="https://camo.githubusercontent.com/10a1b2aca988be3faa47dcf672987f9e5de99d5fd4781d09a08e4925331daaa2/68747470733a2f2f696d672e736869656c64732e696f2f6769746875622f646f776e6c6f6164732f5065707065726f6e692d4a6162726f6e692f4d617041746c617365732f746f74616c3f6c6162656c3d446f776e6c6f616473266c6f676f3d676974687562" alt="GitHub" /></a></p>
 <h2 style="text-align: center;"><span style="font-size: 36px;">📖&nbsp;About📖</span></h2>
+<p><span style="font-size: 18px;"><strong>This fork (Forge 1.20.1):</strong></span></p>
+<ul>
+<li><span style="font-size: 18px;">Forge 1.20.1 only; the Fabric/NeoForge branches and the Moonlight/Selene dependency were removed.</span></li>
+<li><span style="font-size: 18px;">Moonlight-only features were removed (custom pin types, entity radar overlay, light map, Xaero waypoint import). Vanilla map decorations (banners, item frames, player markers) still work.</span></li>
+<li><span style="font-size: 18px;">The mod now ships its own fullscreen <strong>Big Map</strong>, vanilla X waypoints and entity dots (see below).</span></li>
+</ul>
 <p><img src="https://i.imgur.com/eGeCLL9.png" alt="crafting_toast" width="900" height="113" /></p>
 <ul>
 <li><span style="font-size: 18px;">Crafted with a Filled Map, a Book and something sticky (Slimeball or Honey Bottle)</span></li>
@@ -16,13 +22,13 @@
 </ul>
 <p><img src="https://i.imgur.com/z8PMFE7.png" alt="exploring_toast" width="900" height="113" /></p>
 <ul>
-<li><span style="font-size: 18px;">Atlases will render a <strong>Minimap</strong> on the top right of your screen by default. Only works when&nbsp;the Atlas is active (on your hot-bar or off-hand by default). The corner is configurable (<code>anchoring</code>), with additional <code>horizontal_offset</code> / <code>vertical_offset</code> fine tuning.</span></li>
+<li><span style="font-size: 18px;">Atlases will render a <strong>Minimap</strong> on the top right of your screen by default. Only works when&nbsp;the Atlas is active (on your hot-bar or off-hand by default). The minimap is a square whose height is <strong>25% of the screen height</strong> and scales with the window; <code>minimap.scale</code> is a size multiplier (default <code>1.0</code>), and the corner is configurable (<code>anchoring</code>) with <code>horizontal_offset</code> / <code>vertical_offset</code> fine tuning.</span></li>
 <li><span style="font-size: 18px;">Empty Maps are consumed when you enter an un-mapped region, generating new maps and expalding the atlas. (Not needed in creative)</span></li>
 <li><span style="font-size: 18px;">You can <strong>lock</strong> the atlas by shift clicking it, preventing new maps from being created.</span></li>
 <li><span style="font-size: 18px;">Atlases do work<strong> inter-dimensionally</strong>. They create new Maps in new Dimensions as you'd expect.</span></li>
-<li><span style="font-size: 18px;">The Minimap supports the ability to display extra information such as&nbsp; your current X, Y, &amp; Z coordinates, cardinal directions as well as your current Biome.</span></li>
-<li><span style="font-size: 18px;">Minimap can be changed to following and rotate with the player, or use the grid based Vanilla Map system.<br /></span></li>
-<li><span style="font-size: 18px;">Using an atlas on a "Map decoration providing block" (Such as banners) will add it to the atlas. Same effect can be achieved by pressing "<strong>b</strong>"</span><span style="font-size: 18px;"><br /><br /></span></li>
+<li><span style="font-size: 18px;">The Minimap can display your X/Z coordinates, chunk coordinates and cardinal directions. Biome text is <strong>off by default</strong> (<code>minimap.biome_text</code>) and can be enabled in the config.</span></li>
+<li><span style="font-size: 18px;">The minimap is <strong>north-up by default</strong> (<code>minimap.rotate_with_player = false</code>, fixed 上北下南). Enable it to rotate with the player; <code>minimap.follow_player</code> controls whether the view follows you or snaps to map tiles.</span></li>
+<li><span style="font-size: 18px;">Using an atlas on a "Map decoration providing block" (such as a banner) adds that decoration to the atlas. Waypoints can also be placed directly in the Big Map with the left mouse button.</span><span style="font-size: 18px;"><br /><br /></span></li>
 </ul>
 <p><img src="https://i.imgur.com/iAwhE07.png" alt="navigating_toast" width="900" height="113" /></p>
 <p><span style="font-size: 18px;">A World Map is also added:</span></p>
@@ -30,8 +36,8 @@
 <li><span style="font-size: 18px;">Press <strong>M</strong> (default) to open the <strong>fullscreen Big Map</strong>: all explored maps of the current slice are stitched by coordinates and fitted to the screen.</span></li>
 <li><span style="font-size: 18px;">Use the mouse wheel to zoom and drag to pan. <strong>Left click</strong> places a vanilla treasure-map X waypoint, <strong>right click</strong> removes the nearest one; waypoints also show on the minimap.</span></li>
 <li><span style="font-size: 18px;">Nearby living entities are shown as single dots on the Big Map (and optionally the minimap); entities are not distinguished by type. Config: <code>big_map.entity_dots</code>, <code>big_map.entity_dots_radius</code>, <code>big_map.entity_dots_on_minimap</code>.</span></li>
-<li><span style="font-size: 18px;">The book-style world map is still available: right-click the Atlas (or open it from a lectern).</span></li>
-<li><span style="font-size: 18px;">You can also place an Atlas on a <strong>Lectern</strong> and access the worldmap from there</span></li>
+<li><span style="font-size: 18px;">The book-style world map is still available: right-click the Atlas, or place it on a <strong>Lectern</strong> and open it from there.</span></li>
+<li><span style="font-size: 18px;">Big Map config: <code>big_map.waypoints</code> (left/right click waypoints), <code>big_map.entity_dots</code>, <code>big_map.entity_dots_radius</code>, <code>big_map.entity_dots_on_minimap</code>.</span></li>
 <li><span style="font-size: 18px;">It has selectable bookmark for each Dimension or Slice you've explored and created Map entries for. Select them to switch view.</span></li>
 <li><span style="font-size: 18px;">It also has selectable tabs for each Map Decoration you've added in each Dimension. Clicking these will center your view on them.</span></li>
 <li><span style="font-size: 18px;">Display the active X &amp; Z coordinates of the point your mouse is hovering over.</span></li>
@@ -69,12 +75,8 @@
 <p style="text-align: center;"><span style="font-size: 36px;">📸 Media📸</span></p>
 <p style="text-align: center;"><span style="font-size: 18px;">Minimap in action</span></p>
 <p style="text-align: center;"><span style="font-size: 36px;"><img src="https://i.imgur.com/kQS6Gqd.png" alt="Minimap" width="335" height="378" /></span></p>
-<p style="text-align: center;"><span style="font-size: 18px;">Adding a custom Waypoint</span></p>
-<p style="text-align: center;"><span style="font-size: 36px;"><img src="https://i.imgur.com/LEdMUCD.png" alt="Adding a custom pin" width="400" height="185" /></span></p>
 <p style="text-align: center;"><span style="font-size: 18px;">Removing a map</span></p>
 <p style="text-align: center;"><span style="font-size: 14px;"><img src="https://i.imgur.com/aBmhMKI.png" alt="" width="500" height="249" /></span></p>
-<p style="text-align: center;"><span style="font-size: 18px;">Focusing a Waypoint</span></p>
-<p style="text-align: center;"><span style="font-size: 14px;"><img src="https://i.imgur.com/MnxCpVP.png" alt="" width="500" height="238" /></span></p>
 <h2 style="text-align: center;"><span style="font-size: 18px;">Crafting an Atlas</span></h2>
 <p style="text-align: center;"><a href="https://www.curseforge.com/linkout?remoteUrl=https%253a%252f%252fuser-images.githubusercontent.com%252f17690401%252f175755582-aecd94b1-ac3a-4686-a3d5-82cea1e3583d.png" rel="nofollow"><img src="https://user-images.githubusercontent.com/17690401/175755582-aecd94b1-ac3a-4686-a3d5-82cea1e3583d.png" alt="2022-06-24_19 46 45" /></a>&nbsp;<a href="https://www.curseforge.com/linkout?remoteUrl=https%253a%252f%252fuser-images.githubusercontent.com%252f17690401%252f175755583-83e57650-ce2b-49e3-93e6-a0cf67ff1d0d.png" rel="nofollow"><img src="https://user-images.githubusercontent.com/17690401/175755583-83e57650-ce2b-49e3-93e6-a0cf67ff1d0d.png" alt="2022-06-24_19 47 16" /></a></p>
 <h2 style="text-align: center;">&nbsp;</h2>
@@ -96,7 +98,7 @@
 <h2 style="text-align: center;"><span style="font-size: 18px;">Curios support</span></h2>
 <p style="text-align: center;"><img src="https://i.imgur.com/LUshA60.png" alt="Showcasing Curios Support" width="900" height="506" /></p>
 <p style="text-align: center;">&nbsp;</p>
-<h2 style="text-align: center;"><span style="font-size: 18px;">Slice Map and Pin Capabilities</span></h2>
+<h2 style="text-align: center;"><span style="font-size: 18px;">Slice Map Capabilities</span></h2>
 <h2 style="text-align: center;"><img src="https://i.imgur.com/ddiaPl8.png" width="900" height="622" /></h2>
 <p style="text-align: center;">&nbsp;</p>
 <h2 style="text-align: center;"><span style="font-size: 18px;">Lectern support</span></h2>
@@ -106,6 +108,15 @@
 <p><a href="https://www.curseforge.com/linkout?remoteUrl=https%253a%252f%252fuser-images.githubusercontent.com%252f17690401%252f190546249-388c58b5-99de-463c-b0d8-d3c40ebb4c33.png" rel="nofollow"><img style="display: block; margin-left: auto; margin-right: auto;" src="https://user-images.githubusercontent.com/17690401/190546249-388c58b5-99de-463c-b0d8-d3c40ebb4c33.png" alt="2022-09-15_19 50 29" /></a></p>
 <h2 style="text-align: center;"><span style="font-size: 36px;">⚙️&nbsp;Config&nbsp;⚙️</span></h2>
 <p><span style="font-size: 18px;">The mod is highly configurable (Use a config menu mod like Configured, YACL or edit them manually).</span></p>
+<ul>
+<li><span style="font-size: 18px;"><code>minimap.anchoring</code> / <code>horizontal_offset</code> / <code>vertical_offset</code>: minimap corner and fine position.</span></li>
+<li><span style="font-size: 18px;"><code>minimap.scale</code>: minimap size multiplier; base size is 25% of the screen height (square).</span></li>
+<li><span style="font-size: 18px;"><code>minimap.rotate_with_player</code>: <code>false</code> = fixed north-up (default), <code>true</code> = rotate with the player.</span></li>
+<li><span style="font-size: 18px;"><code>minimap.biome_text</code>: biome name under the minimap; off by default.</span></li>
+<li><span style="font-size: 18px;"><code>big_map.waypoints</code>: allow left-click add / right-click remove of vanilla X waypoints.</span></li>
+<li><span style="font-size: 18px;"><code>big_map.entity_dots</code> / <code>entity_dots_radius</code> / <code>entity_dots_on_minimap</code>: nearby entities as single dots, no type distinction.</span></li>
+<li><span style="font-size: 18px;"><code>world_map.scale</code> / <code>lectern_scale</code>: book-style world map size.</span></li>
+</ul>
 <p style="text-align: center;"><span style="font-size: 36px;">⛓&nbsp;Relations&nbsp;⛓</span></p>
 <p><span style="font-size: 18px;"><strong>This fork targets Forge 1.20.1 only and no longer requires Moonlight Lib / Selene.</strong>
 Moonlight-only features (custom pins, entity radar, light map, Xaero waypoint import) were removed;
