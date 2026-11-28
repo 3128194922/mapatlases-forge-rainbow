@@ -34,6 +34,7 @@ public class MapAtlasesClientEvents {
     public static void onClientTick(Minecraft client, ClientLevel level) {
         long gameTime = level.getGameTime();
         if (client.player != null) {
+            MapAtlasesClient.cachePlayerState(client.player);
             EntityDotTracker.tick(level, client.player);
             ClientMapMarkers.tick(level, client.player);
         }

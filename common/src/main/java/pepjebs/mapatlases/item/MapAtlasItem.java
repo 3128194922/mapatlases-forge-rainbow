@@ -10,6 +10,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +24,7 @@ import org.jetbrains.annotations.Nullable;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.config.MapAtlasesConfig;
 import pepjebs.mapatlases.integration.SupplementariesCompat;
+import pepjebs.mapatlases.lifecycle.MapAtlasesServerEvents;
 import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.map_collection.MapKey;
 import pepjebs.mapatlases.networking.C2S2COpenAtlasScreenPacket;
@@ -41,6 +43,18 @@ public class MapAtlasItem extends Item {
 
     public MapAtlasItem(Properties settings) {
         super(settings);
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (level.isClientSide || !(entity instanceof ServerPlayer player)) {
+            return;
+        }
+        ItemStack active = MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player);
+        if (active != stack && !ItemStack.isSameItemSameTags(active, stack)) {
+            return;
+        }
+        MapAtlasesServerEvents.onAtlasTick(player, stack);
     }
 
     public static void removeMap(ItemStack atlas, int mapId, ServerPlayer player) {

@@ -5,20 +5,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import pepjebs.mapatlases.MapAtlasesMod;
-import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.client.forge.MapAtlasesClientImpl;
-import pepjebs.mapatlases.integration.CuriosCompat;
 import pepjebs.mapatlases.lifecycle.MapAtlasesClientEvents;
 import pepjebs.mapatlases.lifecycle.MapAtlasesServerEvents;
 import pepjebs.mapatlases.map_collection.forge.CapStuff;
@@ -40,19 +36,6 @@ public class MapAtlasesForge {
         if (Platform.isClient()) {
             ClientHelperImpl.init(bus);
             MapAtlasesClientImpl.init();
-        }
-    }
-
-    @SubscribeEvent
-    public void mapAtlasesPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        if (event.side == LogicalSide.CLIENT) {
-            MapAtlasesClient.cachePlayerState(event.player);
-        } else {
-            if (MapAtlasesMod.CURIOS && CuriosCompat.isAtlasInCurioCached(event.player)) {
-                return;
-            }
-            MapAtlasesServerEvents.onPlayerTick(event.player);
         }
     }
 

@@ -16,3 +16,5 @@
   多个玩家/多本地图册共享同一份地图数据；已有重复地图在加入地图册时自动归一。
 - 地图册改为 `ICurioItem.curioTick` 驱动服务端更新；装备在 Curios 时跳过
   `PlayerTickEvent`，非 Curios 场景仍保留玩家 tick 兜底。新增 `shared_map_data` 配置。
+- 完全移除 `PlayerTickEvent`：快捷栏/副手/背包地图册改由 `Item.inventoryTick` 驱动，
+  Curios 槽位由 `ICurioItem.curioTick` 驱动；客户端 HUD 改由 `ClientTickEvent` 刷新。

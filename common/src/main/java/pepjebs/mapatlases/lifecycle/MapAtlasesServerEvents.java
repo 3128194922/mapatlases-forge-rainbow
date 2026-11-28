@@ -40,6 +40,7 @@ public class MapAtlasesServerEvents {
     private static final WeakHashMap<Player, Tuple<Float, HashMap<String, MapUpdateTicket>>> updateQueue = new WeakHashMap<>();
     private static final WeakHashMap<Player, MapDataHolder> lastMapData = new WeakHashMap<>();
     private static final WeakHashMap<Player, Map<String, Long>> failedCreations = new WeakHashMap<>();
+    private static final WeakHashMap<Player, Long> lastAtlasTick = new WeakHashMap<>();
 
     public static void onPlayerDeath(ServerPlayer player) {
         DeathPoint point = new DeathPoint(player.level().dimension(),
@@ -148,14 +149,6 @@ public class MapAtlasesServerEvents {
         }
     }
 
-    public static void onPlayerTick(Player p) {
-        if (!(p instanceof ServerPlayer player)) {
-            return;
-        }
-        ItemStack atlas = MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player);
-        onAtlasTick(player, atlas);
-    }
-
     /**
      * The actual atlas tick. Curios calls this directly from the equipped atlas item,
      * avoiding a per-player tick handler scan when the atlas lives in a Curios slot.
@@ -164,6 +157,12 @@ public class MapAtlasesServerEvents {
         if (atlas.isEmpty() || !(atlas.getItem() instanceof MapAtlasItem)) {
             return;
         }
+        long now = player.level().getGameTime();
+        Long last = lastAtlasTick.get(player);
+        if (last != null && last == now) {
+            return;
+        }
+        lastAtlasTick.put(player, now);
         var server = player.server;
 
         Level level = player.level();
