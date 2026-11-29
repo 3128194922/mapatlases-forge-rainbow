@@ -78,7 +78,6 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
 
         this.followingPlayer = MapAtlasesClientConfig.miniMapFollowPlayer.get();
         this.rotatesWithPlayer = MapAtlasesClientConfig.miniMapRotate.get();
-        this.globalScale = 1;
         this.currentMaps = MapAtlasItem.getMaps(currentAtlas, mc.level);
         this.displaysY = !MapAtlasesClientConfig.yOnlyWithSlice.get() || currentMaps.hasOneSlice();
         // The player arrow is drawn manually below, always at the player's position.
@@ -99,9 +98,6 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
             return;
         }
 
-        // Minimap is a square whose height is 25% of the screen height; config acts as a multiplier.
-        this.globalScale = (screenHeight * 0.25f / BG_SIZE)
-                * (float) (double) MapAtlasesClientConfig.miniMapScale.get();
         if (!MapAtlasesClientConfig.drawMiniMapHUD.get()) return;
 
         if (MapAtlasesClientConfig.hideWhenInventoryOpen.get() && mc.screen != null) {
@@ -136,6 +132,11 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
             needsInit = false;
             initialize(activeMap);
         }
+        // Minimap is a square whose height is 25% of the screen height; config acts as a multiplier.
+        // 必须在 initialize 之后计算：窗口/地图册刷新会触发 re-init，若先算好再初始化，
+        // 该帧会退回 scale 1 绘制，表现为小地图瞬间缩小又恢复。
+        this.globalScale = (screenHeight * 0.25f / BG_SIZE)
+                * (float) (double) MapAtlasesClientConfig.miniMapScale.get();
         mapWherePlayerIs = activeMap;
 
         PoseStack poseStack = graphics.pose();
