@@ -96,7 +96,6 @@
   "message.map_atlases.waystone.success_creative": "已传送到石碑（创造模式，未消耗传送卷轴）",
   "message.map_atlases.waystone.failed": "无法传送到该传送石碑",
   "tooltip.map_atlases.click_to_teleport": "点此传送",
-  "key.map_atlases.toggle_entity_dots": "切换生物雷达",
-  "message.map_atlases.entity_dots_on": "生物雷达已开启",
-  "message.map_atlases.entity_dots_off": "生物雷达已关闭"
+  "screen.map_atlases.entity_dots_on": "生物雷达：开",
+  "screen.map_atlases.entity_dots_off": "生物雷达：关"
 }

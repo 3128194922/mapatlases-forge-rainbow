@@ -134,7 +134,7 @@ public class MapWidget extends AbstractAtlasWidget implements Renderable, GuiEve
             double worldPerPixel = zoomLevel * mapBlocksSize / (double) width;
             EntityDotsRenderer.render(graphics, currentXCenter, currentZCenter, worldPerPixel,
                     x + width / 2f, y + height / 2f, width / 2f, height / 2f, 4,
-                    0.85F / mapScreen.globalScale);
+                    0.85F / mapScreen.globalScale, 0.0F, false);
             poseStack.popPose();
         }
 

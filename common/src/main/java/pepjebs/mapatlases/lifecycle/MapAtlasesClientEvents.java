@@ -9,7 +9,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.client.MapAtlasesClient;
@@ -61,14 +60,6 @@ public class MapAtlasesClientEvents {
 
         Minecraft client = Minecraft.getInstance();
         if (client.screen != null ) return;
-        if (MapAtlasesClient.TOGGLE_ENTITY_DOTS.matches(key, code)) {
-            boolean visible = MapAtlasesClient.toggleEntityDots();
-            if (client.player != null) {
-                client.player.displayClientMessage(Component.translatable(
-                        visible ? "message.map_atlases.entity_dots_on" : "message.map_atlases.entity_dots_off"), true);
-            }
-            return;
-        }
         if (MapAtlasesClient.OPEN_ATLAS_KEYBIND.matches(key, code)) {
             if (client.level == null || client.player == null) return;
             ItemStack atlas = MapAtlasesAccessUtils.getAtlasFromCurioOrHands(client.player);

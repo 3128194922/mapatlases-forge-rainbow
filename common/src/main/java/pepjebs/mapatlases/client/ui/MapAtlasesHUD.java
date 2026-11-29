@@ -192,8 +192,9 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
 
         //rounds up if following player
         if (!followingPlayer) {
-            currentXCenter = Math.floor((player.getX() + 64) / mapBlocksSize) * mapBlocksSize + (mapBlocksSize / 2f - 64);
-            currentZCenter = Math.floor((player.getZ() + 64) / mapBlocksSize) * mapBlocksSize + (mapBlocksSize / 2f - 64);
+            // 用插值坐标取整，避免“箭头已插值、地图还按 tick 坐标吸附”造成的一像素级错位。
+            currentXCenter = Math.floor((playerX + 64) / mapBlocksSize) * mapBlocksSize + (mapBlocksSize / 2f - 64);
+            currentZCenter = Math.floor((playerZ + 64) / mapBlocksSize) * mapBlocksSize + (mapBlocksSize / 2f - 64);
         } else {
             currentXCenter = playerX;
             currentZCenter = playerZ;
@@ -209,6 +210,9 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
         int light = !MapAtlasesClientConfig.minimapSkyLight.get() ? LightTexture.FULL_BRIGHT :
                 LightTexture.pack(0, level.getBrightness(LightLayer.SKY, player.getOnPos().above()));
         int borderSize = (BG_SIZE - mapWidgetSize) / 2;
+
+        // 地图本体与标记共用同一帧的插值朝向，避免旋转时两者错开。
+        this.renderYaw = playerYaw;
 
         // Draw the whole HUD background before the map. The texture contains transparent
         // pixels around its decorative border and must be blended, not covered by a solid fill.
@@ -238,7 +242,7 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
             poseStack.translate(0, 0, 3);
             EntityDotsRenderer.render(graphics, currentXCenter, currentZCenter, worldPerPixel,
                     x + BG_SIZE / 2f, y + BG_SIZE / 2f, mapWidgetSize / 2f, mapWidgetSize / 2f, 4,
-                    0.8F / globalScale);
+                    0.8F / globalScale, 180 - yRot, rotatesWithPlayer);
             poseStack.popPose();
         }
 

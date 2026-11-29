@@ -114,14 +114,6 @@ public class MapAtlasesClient {
             "category.map_atlases.minimap"
     );
 
-    public static final KeyMapping TOGGLE_ENTITY_DOTS = new KeyMapping(
-            "key.map_atlases.toggle_entity_dots",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_J,
-            "category.map_atlases.minimap"
-    );
-
-
     private static final ThreadLocal<Float> globalDecorationScale = ThreadLocal.withInitial(() -> 1f);
     private static final ThreadLocal<Float> globalDecorationTextScale = ThreadLocal.withInitial(() -> 1f);
     private static final ThreadLocal<Float> globalDecorationRotation = ThreadLocal.withInitial(() -> 0f);
@@ -220,7 +212,6 @@ public class MapAtlasesClient {
 
     public static void registerKeyBinding(ClientHelper.KeyBindEvent event) {
         event.register(OPEN_ATLAS_KEYBIND);
-        event.register(TOGGLE_ENTITY_DOTS);
         event.register(DECREASE_MINIMAP_ZOOM);
         event.register(INCREASE_MINIMAP_ZOOM);
         if (MapAtlasesMod.TWILIGHTFOREST || MapAtlasesMod.SUPPLEMENTARIES) {

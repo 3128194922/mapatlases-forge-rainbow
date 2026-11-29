@@ -47,6 +47,11 @@ public abstract class AbstractAtlasWidget {
     protected float zoomLevel = 3;
 
     protected boolean rotatesWithPlayer = false;
+    /**
+     * 本帧用于地图旋转的朝向（度）。{@code NaN} 表示回退到 {@code player.getYRot()}。
+     * HUD 会写入 partialTick 插值后的朝向，避免地图比玩家箭头/标记慢一 tick。
+     */
+    protected float renderYaw = Float.NaN;
     protected boolean drawBigPlayerMarker = true;
     protected float markerLabelFactor = 1.0F;
 
@@ -115,7 +120,8 @@ public abstract class AbstractAtlasWidget {
         //dont ask me why all this stuff is like that
 
         if (rotatesWithPlayer) {
-            poseStack.mulPose(Axis.ZP.rotationDegrees(180 - player.getYRot()));
+            float yaw = Float.isNaN(renderYaw) ? player.getYRot() : renderYaw;
+            poseStack.mulPose(Axis.ZP.rotationDegrees(180 - yaw));
         }
         poseStack.translate(-mapCenterOffsetX / scaleIndex, -mapCenterOffsetZ / scaleIndex, 0);
 

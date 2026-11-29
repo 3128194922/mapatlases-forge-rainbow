@@ -68,7 +68,6 @@
   "message.map_atlases.waystone.success_creative": "Teleported to the waystone (creative, no warp scroll consumed)",
   "message.map_atlases.waystone.failed": "Could not teleport to that waystone",
   "tooltip.map_atlases.click_to_teleport": "Click to teleport",
-  "key.map_atlases.toggle_entity_dots": "Toggle mob radar",
-  "message.map_atlases.entity_dots_on": "Mob radar enabled",
-  "message.map_atlases.entity_dots_off": "Mob radar disabled"
+  "screen.map_atlases.entity_dots_on": "Mob radar: ON",
+  "screen.map_atlases.entity_dots_off": "Mob radar: OFF"
 }

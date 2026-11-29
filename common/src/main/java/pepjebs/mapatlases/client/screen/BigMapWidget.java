@@ -149,7 +149,7 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
             poseStack.translate(0, 0, 3);
             double worldPerPixel = zoomLevel * mapBlocksSize / (double) width;
             EntityDotsRenderer.render(graphics, currentXCenter, currentZCenter, worldPerPixel,
-                    x + width / 2f, y + height / 2f, width / 2f, height / 2f, 8, 0.85F);
+                    x + width / 2f, y + height / 2f, width / 2f, height / 2f, 8, 0.85F, 0.0F, false);
             poseStack.popPose();
         }
 
