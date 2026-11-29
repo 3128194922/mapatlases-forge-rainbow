@@ -249,8 +249,20 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
         //always render as its better
         float zoomDim = zoomLevel * (float) (double) MapAtlasesClientConfig.miniMapZoomMultiplier.get();
         double worldPerPixel = zoomDim * mapBlocksSize / (double) mapWidgetSize;
-        float playerScreenX = (float) (x + BG_SIZE / 2.0 + (playerX - currentXCenter) / worldPerPixel);
-        float playerScreenY = (float) (y + BG_SIZE / 2.0 + (playerZ - currentZCenter) / worldPerPixel);
+        double arrowDx = (playerX - currentXCenter) / worldPerPixel;
+        double arrowDz = (playerZ - currentZCenter) / worldPerPixel;
+        if (rotatesWithPlayer) {
+            // 地图平面已旋转；箭头也必须用同一角度，否则关闭“跟随玩家”后会指到错误位置。
+            double radians = Math.toRadians(180 - yRot);
+            double cos = Math.cos(radians);
+            double sin = Math.sin(radians);
+            double rx = arrowDx * cos - arrowDz * sin;
+            double rz = arrowDx * sin + arrowDz * cos;
+            arrowDx = rx;
+            arrowDz = rz;
+        }
+        float playerScreenX = (float) (x + BG_SIZE / 2.0 + arrowDx);
+        float playerScreenY = (float) (y + BG_SIZE / 2.0 + arrowDz);
         float arrowHalf = mapWidgetSize / 2f - 2f;
         float centerX = x + BG_SIZE / 2f;
         float centerY = y + BG_SIZE / 2f;
