@@ -1,10 +1,10 @@
 package pepjebs.mapatlases.client.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import pepjebs.mapatlases.client.MapAtlasesClient;
 
 /**
@@ -13,9 +13,8 @@ import pepjebs.mapatlases.client.MapAtlasesClient;
  */
 public class EntityDotsButton extends BookmarkButton {
 
-    private static final ResourceLocation COMPASS =
-            new ResourceLocation("minecraft", "textures/item/compass.png");
     private static final int SIZE = 16;
+    private static final ItemStack COMPASS = new ItemStack(Items.COMPASS);
 
     protected EntityDotsButton(int pX, int pY, AtlasOverviewScreen screen) {
         super(pX, pY, SIZE, SIZE, 47, 152, screen);
@@ -40,12 +39,16 @@ public class EntityDotsButton extends BookmarkButton {
         if (!visible || !active) return;
 
         boolean on = MapAtlasesClient.isEntityDotsVisible();
-        RenderSystem.enableBlend();
+        // 1.20.1 没有 compass.png（只有 compass_XX 动画帧），直接渲染指南针物品最稳。
+        graphics.renderItem(COMPASS, this.getX(), this.getY());
+
+        // 物品渲染带 z 偏移，覆盖层要再往前推，否则会被指南针挡住。
+        var pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(0, 0, 200);
         if (!on) {
-            RenderSystem.setShaderColor(0.35F, 0.35F, 0.35F, 1.0F);
+            graphics.fill(this.getX(), this.getY(), this.getX() + SIZE, this.getY() + SIZE, 0x99000000);
         }
-        graphics.blit(COMPASS, this.getX(), this.getY(), 0, 0, SIZE, SIZE, SIZE, SIZE);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
         if (this.isHovered) {
             graphics.fill(this.getX() - 1, this.getY() - 1, this.getX() + SIZE + 1, this.getY(), 0xFFFFFFFF);
@@ -53,7 +56,7 @@ public class EntityDotsButton extends BookmarkButton {
             graphics.fill(this.getX() - 1, this.getY(), this.getX(), this.getY() + SIZE, 0xFFFFFFFF);
             graphics.fill(this.getX() + SIZE, this.getY(), this.getX() + SIZE + 1, this.getY() + SIZE, 0xFFFFFFFF);
         }
-        RenderSystem.disableBlend();
+        pose.popPose();
 
         if (parentScreen.isEditingText()) isHovered = false;
     }
