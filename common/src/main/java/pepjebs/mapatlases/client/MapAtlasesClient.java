@@ -35,12 +35,15 @@ import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.map_collection.MapKey;
 import pepjebs.mapatlases.mixin.MapItemSavedDataAccessor;
 import pepjebs.mapatlases.networking.S2CMapPacketWrapper;
+import pepjebs.mapatlases.networking.C2SRequestAtlasWindowPacket;
+import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.platform.ClientHelper;
 import pepjebs.mapatlases.utils.MapAtlasesAccessUtils;
 import pepjebs.mapatlases.utils.MapDataHolder;
 import pepjebs.mapatlases.utils.Slice;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 public class MapAtlasesClient {
@@ -111,6 +114,13 @@ public class MapAtlasesClient {
             "category.map_atlases.minimap"
     );
 
+    public static final KeyMapping TOGGLE_ENTITY_DOTS = new KeyMapping(
+            "key.map_atlases.toggle_entity_dots",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_J,
+            "category.map_atlases.minimap"
+    );
+
 
     private static final ThreadLocal<Float> globalDecorationScale = ThreadLocal.withInitial(() -> 1f);
     private static final ThreadLocal<Float> globalDecorationTextScale = ThreadLocal.withInitial(() -> 1f);
@@ -121,6 +131,8 @@ public class MapAtlasesClient {
     private static MapDataHolder currentActiveMap = null;
     private static ItemStack currentActiveAtlas = ItemStack.EMPTY;
     private static boolean isDrawingAtlas = false;
+    private static boolean entityDotsVisible = true;
+    private static long lastFarWindowRequest;
 
 
     public static void cachePlayerState(Player player) {
@@ -137,6 +149,7 @@ public class MapAtlasesClient {
             currentActiveMapKey = MapKey.at(maps.getScale(), player, slice);
             MapDataHolder select = maps.select(currentActiveMapKey);
             if (select == null) {
+                requestWindowIfFar(player, atlas, slice);
                 select = maps.getClosest(player, slice);
             }
             if (select != null) {
@@ -166,6 +179,34 @@ public class MapAtlasesClient {
         return isDrawingAtlas;
     }
 
+    public static boolean isEntityDotsVisible() {
+        return entityDotsVisible;
+    }
+
+    /** 返回切换后的状态。 */
+    public static boolean toggleEntityDots() {
+        entityDotsVisible = !entityDotsVisible;
+        return entityDotsVisible;
+    }
+
+    /**
+     * 玩家离开当前窗口后，客户端主动请求以玩家为中心的新窗口。
+     * 原先只有服务端每 20 tick 刷新，快速移动/传送时会出现一段空白地图。
+     */
+    private static void requestWindowIfFar(Player player, ItemStack atlas, Slice slice) {
+        UUID atlasId = MapAtlasItem.getAtlasId(atlas);
+        if (atlasId == null) {
+            return;
+        }
+        long now = player.level().getGameTime();
+        if (now - lastFarWindowRequest < 20L) {
+            return;
+        }
+        lastFarWindowRequest = now;
+        MapAtlasesNetworking.CHANNEL.sendToServer(new C2SRequestAtlasWindowPacket(
+                atlasId, slice, Mth.floor(player.getX()), Mth.floor(player.getZ()), 6));
+    }
+
     public static void init() {
         ClientHelper.addKeyBindRegistration(MapAtlasesClient::registerKeyBinding);
         ClientHelper.addClientSetup(MapAtlasesClient::clientSetup);
@@ -179,6 +220,7 @@ public class MapAtlasesClient {
 
     public static void registerKeyBinding(ClientHelper.KeyBindEvent event) {
         event.register(OPEN_ATLAS_KEYBIND);
+        event.register(TOGGLE_ENTITY_DOTS);
         event.register(DECREASE_MINIMAP_ZOOM);
         event.register(INCREASE_MINIMAP_ZOOM);
         if (MapAtlasesMod.TWILIGHTFOREST || MapAtlasesMod.SUPPLEMENTARIES) {
@@ -241,7 +283,7 @@ public class MapAtlasesClient {
         IMapCollection maps = MapAtlasItem.getMaps(atlas, level);
         //we arent ticking these so we have to fix duplicates
         maps.addNotSynced(level);
-        if (!maps.isEmpty()) {
+        if (!maps.isEmpty() && !maps.getAll().isEmpty()) {
             if (bigMap) {
                 Minecraft.getInstance().setScreen(new BigMapScreen(atlas, lectern));
             } else {
@@ -280,11 +322,6 @@ public class MapAtlasesClient {
         if (scale != null) {
             poseStack.scale(scale, scale, 1);
         }
-    }
-
-    @Deprecated(forRemoval = true)
-    public static float getWorldMapZoomLevel() {
-        return globalDecorationScale.get();
     }
 
     public static float getDecorationScale() {

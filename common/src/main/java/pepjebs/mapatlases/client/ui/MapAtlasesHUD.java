@@ -118,13 +118,19 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
         if (MapAtlasesClientConfig.hideWhenInHand.get() && (mc.player.getMainHandItem().is(MapAtlasesMod.MAP_ATLAS.get()) ||
                 mc.player.getOffhandItem().is(MapAtlasesMod.MAP_ATLAS.get()))) return;
 
-        if (currentAtlas != atlas) {
+        IMapCollection latestMaps = MapAtlasItem.getMaps(atlas, mc.level);
+        if (currentAtlas != atlas
+                || (MapAtlasItem.getAtlasId(atlas) != null && currentMaps != latestMaps)) {
             needsInit = true;
         }
         currentAtlas = atlas;
 
         ClientLevel level = mc.level;
         LocalPlayer player = mc.player;
+        // 摄像机使用 tick 间插值；小地图若直接用 tick 坐标会在高速移动时相对镜头抖动。
+        double playerX = Mth.lerp(partialTick, player.xo, player.getX());
+        double playerZ = Mth.lerp(partialTick, player.zo, player.getZ());
+        float playerYaw = Mth.lerp(partialTick, player.yRotO, player.getYRot());
 
         if (needsInit) {
             needsInit = false;
@@ -188,14 +194,14 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
             currentXCenter = Math.floor((player.getX() + 64) / mapBlocksSize) * mapBlocksSize + (mapBlocksSize / 2f - 64);
             currentZCenter = Math.floor((player.getZ() + 64) / mapBlocksSize) * mapBlocksSize + (mapBlocksSize / 2f - 64);
         } else {
-            currentXCenter = player.getX();
-            currentZCenter = player.getZ();
+            currentXCenter = playerX;
+            currentZCenter = playerZ;
         }
 
         // Set zoom-height for map icons
         MapAtlasesClient.setDecorationsScale((float) (2 * zoomLevel * MapAtlasesClientConfig.miniMapDecorationScale.get()));
         MapAtlasesClient.setDecorationsTextScale((float) (2 * zoomLevel * MapAtlasesClientConfig.miniMapDecorationTextScale.get()));
-        float yRot = player.getYRot();
+        float yRot = playerYaw;
         if (rotatesWithPlayer) {
             MapAtlasesClient.setDecorationRotation(yRot - 180);
         }
@@ -238,8 +244,8 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
         //always render as its better
         float zoomDim = zoomLevel * (float) (double) MapAtlasesClientConfig.miniMapZoomMultiplier.get();
         double worldPerPixel = zoomDim * mapBlocksSize / (double) mapWidgetSize;
-        float playerScreenX = (float) (x + BG_SIZE / 2.0 + (player.getX() - currentXCenter) / worldPerPixel);
-        float playerScreenY = (float) (y + BG_SIZE / 2.0 + (player.getZ() - currentZCenter) / worldPerPixel);
+        float playerScreenX = (float) (x + BG_SIZE / 2.0 + (playerX - currentXCenter) / worldPerPixel);
+        float playerScreenY = (float) (y + BG_SIZE / 2.0 + (playerZ - currentZCenter) / worldPerPixel);
         float arrowHalf = mapWidgetSize / 2f - 2f;
         float centerX = x + BG_SIZE / 2f;
         float centerY = y + BG_SIZE / 2f;
@@ -359,7 +365,8 @@ public class MapAtlasesHUD extends AbstractAtlasWidget {
         String coordsToDisplay;
         if (chunk) {
             coordsToDisplay = Component.translatable("message.map_atlases.chunk_coordinates",
-                    pos.getX() / 16, pos.getZ() / 16, pos.getX() % 16, pos.getZ() % 16).getString();
+                    Math.floorDiv(pos.getX(), 16), Math.floorDiv(pos.getZ(), 16),
+                    Math.floorMod(pos.getX(), 16), Math.floorMod(pos.getZ(), 16)).getString();
         } else {
             coordsToDisplay = displaysY ?
                     Component.translatable("message.map_atlases.coordinates_full",

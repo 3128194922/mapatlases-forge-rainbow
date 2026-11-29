@@ -1,3 +1,7 @@
+- 地图标记文字统一为原版命名牌风格：半透明黑底、白色无阴影文字（路径点/传送石碑/死亡点/实体名）。
+- 修复大地图路径点颜色不生效：颜色写入装饰名称样式，客户端按键位丢失后仍能恢复 8 色 pin。
+- 未命名传送石碑在地图上显示默认“传送石碑”标签，与路径点使用同一套标签绘制和缩放。
+- 创造模式点击传送石碑或死亡点传送不再要求/消耗传送卷轴或末影珍珠。
 - 小地图背景改用 map_background.png，保留透明像素，移除额外黑边框。
 - 实体标记按 boss/hostile/neutral/passive 使用 map_marker 像素素材。
 - 左键路径点改用 8 色 pin 素材，支持色板与 1-8 快捷键选色。
@@ -25,3 +29,9 @@
 - 默认 `unlimited_maps=true`，地图册不再有默认数量上限。
 - 联动 MineTeam：同一非 white 队伍的玩家共享一个地图索引（探索进度）；
   加入/离开队伍时自动把旧索引元数据合并到新索引。新增 `team_share_maps` 配置。
+# 1.20-7.15.3
+
+- Minimap now interpolates player position/rotation with partial ticks, removing high-speed jitter.
+- Added `J` keybind to toggle the mob radar (entity dots) without editing config.
+- Client requests a new atlas window when the player leaves the current window, so far-away travel shows the new area immediately.
+

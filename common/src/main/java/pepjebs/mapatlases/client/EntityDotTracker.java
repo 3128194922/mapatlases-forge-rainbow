@@ -23,7 +23,7 @@ public final class EntityDotTracker {
     }
 
     public static void tick(ClientLevel level, Player player) {
-        if (!MapAtlasesClientConfig.entityDots.get()) {
+        if (!MapAtlasesClient.isEntityDotsVisible() || !MapAtlasesClientConfig.entityDots.get()) {
             if (!dots.isEmpty()) {
                 dots = List.of();
             }

@@ -82,15 +82,21 @@
   "message.map_atlases.death.no_point": "没有已标记的死亡点",
   "message.map_atlases.death.no_pearl": "需要消耗一个末影珍珠",
   "message.map_atlases.death.success": "已消耗末影珍珠，返回死亡点",
+  "message.map_atlases.death.success_creative": "已返回死亡点（创造模式，未消耗末影珍珠）",
   "message.map_atlases.death.failed": "无法返回死亡点",
   "message.map_atlases.death.marker": "最近死亡点",
   "message.map_atlases.layer.surface": "地表层",
   "message.map_atlases.layer.cave": "地下 Y=%s",
   "message.map_atlases.layer.auto": "自动分层（可用层级箭头切换）",
   "message.map_atlases.waystone.invalid": "该传送石碑已不存在",
+  "message.map_atlases.waystone.marker": "传送石碑",
   "message.map_atlases.waystone.not_activated": "该传送石碑尚未激活",
   "message.map_atlases.waystone.no_scroll": "需要消耗一个传送卷轴",
   "message.map_atlases.waystone.success": "已消耗传送卷轴，传送到石碑",
+  "message.map_atlases.waystone.success_creative": "已传送到石碑（创造模式，未消耗传送卷轴）",
   "message.map_atlases.waystone.failed": "无法传送到该传送石碑",
-  "tooltip.map_atlases.click_to_teleport": "点此传送"
+  "tooltip.map_atlases.click_to_teleport": "点此传送",
+  "key.map_atlases.toggle_entity_dots": "切换生物雷达",
+  "message.map_atlases.entity_dots_on": "生物雷达已开启",
+  "message.map_atlases.entity_dots_off": "生物雷达已关闭"
 }

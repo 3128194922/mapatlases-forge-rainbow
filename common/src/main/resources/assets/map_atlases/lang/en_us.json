@@ -54,15 +54,21 @@
   "message.map_atlases.death.no_point": "No death point is marked",
   "message.map_atlases.death.no_pearl": "An ender pearl is required",
   "message.map_atlases.death.success": "Ender pearl consumed; returned to your death point",
+  "message.map_atlases.death.success_creative": "Returned to your death point (creative, no ender pearl consumed)",
   "message.map_atlases.death.failed": "Could not return to your death point",
   "message.map_atlases.death.marker": "Last death",
   "message.map_atlases.layer.surface": "Surface",
   "message.map_atlases.layer.cave": "Underground Y=%s",
   "message.map_atlases.layer.auto": "Auto layer (use the slice arrows to change)",
   "message.map_atlases.waystone.invalid": "That waystone no longer exists",
+  "message.map_atlases.waystone.marker": "Waystone",
   "message.map_atlases.waystone.not_activated": "That waystone has not been activated",
   "message.map_atlases.waystone.no_scroll": "A warp scroll is required",
   "message.map_atlases.waystone.success": "Warp scroll consumed; teleported to the waystone",
+  "message.map_atlases.waystone.success_creative": "Teleported to the waystone (creative, no warp scroll consumed)",
   "message.map_atlases.waystone.failed": "Could not teleport to that waystone",
-  "tooltip.map_atlases.click_to_teleport": "Click to teleport"
+  "tooltip.map_atlases.click_to_teleport": "Click to teleport",
+  "key.map_atlases.toggle_entity_dots": "Toggle mob radar",
+  "message.map_atlases.entity_dots_on": "Mob radar enabled",
+  "message.map_atlases.entity_dots_off": "Mob radar disabled"
 }
