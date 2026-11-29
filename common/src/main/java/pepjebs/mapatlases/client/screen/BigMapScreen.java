@@ -67,13 +67,6 @@ public class BigMapScreen extends Screen {
         this.addRenderableWidget(mapWidget);
         this.setFocused(mapWidget);
 
-        this.addRenderableWidget(Button.builder(entityDotsLabel(), button -> {
-            MapAtlasesClient.toggleEntityDots();
-            button.setMessage(entityDotsLabel());
-            Minecraft.getInstance().getSoundManager().play(
-                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-        }).bounds(PALETTE_X, PALETTE_Y + PinPalette.SIZE + 6, PinPalette.width(), 20).build());
-
         if (lectern != null) {
             int buttonY = this.height - 30;
             this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
@@ -85,12 +78,6 @@ public class BigMapScreen extends Screen {
                 }).bounds(this.width / 2 + 4, buttonY, 98, 20).build());
             }
         }
-    }
-
-    private static Component entityDotsLabel() {
-        return Component.translatable(MapAtlasesClient.isEntityDotsVisible()
-                ? "screen.map_atlases.entity_dots_on"
-                : "screen.map_atlases.entity_dots_off");
     }
 
     @Override

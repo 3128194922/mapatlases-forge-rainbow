@@ -206,6 +206,10 @@ public class AtlasOverviewScreen extends Screen {
             this.addRenderableWidget(shearButton);
         }
 
+        // 生物雷达开关：指南针贴图，固定在剪刀按钮正下方。
+        this.addRenderableWidget(new EntityDotsButton((width + BOOK_WIDTH) / 2 + 20,
+                (height - BOOK_HEIGHT) / 2 + 36, this));
+
         this.selectDimension(level.dimension());
 
         if (lectern != null) {
