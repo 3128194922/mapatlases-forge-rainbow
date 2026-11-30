@@ -24,7 +24,7 @@ public final class ChannelHandlerImpl extends ChannelHandler {
     private final Map<Class<?>, Integer> messageIds = new HashMap<>();
     private int nextId = 0;
     private boolean finished = false;
-    private int protocolVersion = 8;
+    private int protocolVersion = 9;
 
     private ChannelHandlerImpl(String name) {
         this.channel = NetworkRegistry.ChannelBuilder

@@ -63,6 +63,14 @@ public interface IMapCollection {
         return null;
     }
 
+    /**
+     * Bounds of all known map cells for a slice: {@code {minX, minZ, maxX, maxZ}}.
+     * Collections that only know a viewport can return null.
+     */
+    default int[] getContentBounds(Slice slice) {
+        return null;
+    }
+
 
     @Nullable
     MapDataHolder getClosest(double x, double z, Slice slice);

@@ -37,6 +37,7 @@ import pepjebs.mapatlases.utils.WaypointPins;
 public class BigMapWidget extends AbstractAtlasWidget implements Renderable, GuiEventListener, NarratableEntry {
 
     private static final int ZOOM_BUCKET = 2;
+    private static final float MAX_ZOOM = 48.0F;
 
     private IMapCollection maps;
     private final Slice slice;
@@ -61,6 +62,7 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
     private double pressY;
 
     private boolean isHovered;
+    private boolean userMoved;
     @Nullable
     private PinNameBox pinNameBox;
     @Nullable
@@ -99,6 +101,23 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
         this.maps = maps;
     }
 
+    /**
+     * Recompute the fit zoom after the full slice index arrives. Does not override
+     * a view the player has already panned or zoomed manually.
+     */
+    public void fitToContent() {
+        if (userMoved) {
+            return;
+        }
+        float fit = computeFitZoom();
+        if (fit > 0) {
+            this.zoomLevel = fit;
+            this.targetZoomLevel = fit;
+        }
+        this.targetXCenter = this.currentXCenter;
+        this.targetZCenter = this.currentZCenter;
+    }
+
     public double getCurrentXCenter() {
         return currentXCenter;
     }
@@ -107,31 +126,51 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
         return currentZCenter;
     }
 
+    public float getZoomLevel() {
+        return zoomLevel;
+    }
+
+    public int getMapBlocksSize() {
+        return mapBlocksSize;
+    }
+
     /**
      * Fit all maps of the current slice into the screen and center on their bounding box.
      * Returns -1 when the slice has no maps (caller falls back to the player position).
      */
     private float computeFitZoom() {
-        java.util.List<MapDataHolder> all = maps.selectSection(slice);
-        if (all.isEmpty()) {
-            return -1;
-        }
-        int minX = Integer.MAX_VALUE;
-        int maxX = Integer.MIN_VALUE;
-        int minZ = Integer.MAX_VALUE;
-        int maxZ = Integer.MIN_VALUE;
-        for (MapDataHolder holder : all) {
-            minX = Math.min(minX, holder.data.centerX);
-            maxX = Math.max(maxX, holder.data.centerX);
-            minZ = Math.min(minZ, holder.data.centerZ);
-            maxZ = Math.max(maxZ, holder.data.centerZ);
+        int minX;
+        int maxX;
+        int minZ;
+        int maxZ;
+        int[] bounds = maps.getContentBounds(slice);
+        if (bounds != null) {
+            minX = bounds[0];
+            minZ = bounds[1];
+            maxX = bounds[2];
+            maxZ = bounds[3];
+        } else {
+            java.util.List<MapDataHolder> all = maps.selectSection(slice);
+            if (all.isEmpty()) {
+                return -1;
+            }
+            minX = Integer.MAX_VALUE;
+            maxX = Integer.MIN_VALUE;
+            minZ = Integer.MAX_VALUE;
+            maxZ = Integer.MIN_VALUE;
+            for (MapDataHolder holder : all) {
+                minX = Math.min(minX, holder.data.centerX);
+                maxX = Math.max(maxX, holder.data.centerX);
+                minZ = Math.min(minZ, holder.data.centerZ);
+                maxZ = Math.max(maxZ, holder.data.centerZ);
+            }
         }
         double spanX = (maxX - minX) / (double) mapBlocksSize + 1.0;
         double spanZ = (maxZ - minZ) / (double) mapBlocksSize + 1.0;
         double fit = Math.max(spanX, spanZ * width / (double) height);
         this.currentXCenter = (minX + maxX) / 2.0;
         this.currentZCenter = (minZ + maxZ) / 2.0;
-        return (float) Mth.clamp(fit, 1.0, 20.0);
+        return (float) Mth.clamp(fit, 1.0, MAX_ZOOM);
     }
 
     @Override
@@ -202,8 +241,8 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         float minZoom = 0.5f;
-        float maxZoom = 20;
-        if ((delta < 0 && targetZoomLevel >= maxZoom) || (delta > 0 && targetZoomLevel <= minZoom)) {
+        userMoved = true;
+        if ((delta < 0 && targetZoomLevel >= MAX_ZOOM) || (delta > 0 && targetZoomLevel <= minZoom)) {
             cumulativeZoomValue = 0;
             return false;
         }
@@ -214,14 +253,14 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
                     || net.minecraft.client.gui.screens.Screen.hasControlDown()) {
                 value *= 3;
             }
-            targetZoomLevel = Mth.clamp(targetZoomLevel + targetZoomLevel * (float) value, minZoom, maxZoom);
+            targetZoomLevel = Mth.clamp(targetZoomLevel + targetZoomLevel * (float) value, minZoom, MAX_ZOOM);
             zoomLevel = targetZoomLevel - 0.001f;
         } else {
             cumulativeZoomValue -= (float) delta;
             cumulativeZoomValue = Math.max(cumulativeZoomValue, 0);
             float zl = round((int) cumulativeZoomValue, ZOOM_BUCKET) / ZOOM_BUCKET;
             zl = Math.max(zl, 0);
-            targetZoomLevel = Mth.clamp(1 + (2 * zl) + 1f, minZoom, maxZoom);
+            targetZoomLevel = Mth.clamp(1 + (2 * zl) + 1f, minZoom, MAX_ZOOM);
         }
         return true;
     }
@@ -258,6 +297,7 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
             return true;
         }
         this.dragged = true;
+        this.userMoved = true;
         double scale = worldPerPixel();
         this.currentXCenter -= dragX * scale;
         this.currentZCenter -= dragY * scale;

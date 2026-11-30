@@ -36,6 +36,7 @@ import pepjebs.mapatlases.map_collection.MapKey;
 import pepjebs.mapatlases.map_collection.WindowMapCollection;
 import pepjebs.mapatlases.mixin.MapItemSavedDataAccessor;
 import pepjebs.mapatlases.networking.S2CMapPacketWrapper;
+import pepjebs.mapatlases.networking.S2CBigMapIndexPacket;
 import pepjebs.mapatlases.networking.C2SRequestAtlasWindowPacket;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.platform.ClientHelper;
@@ -252,6 +253,12 @@ public class MapAtlasesClient {
         }
         if (packet.full && level instanceof ClientLevel clientLevel) {
             WindowMapCollection.markComplete(clientLevel, packet.packet.getMapId());
+        }
+    }
+
+    public static void handleBigMapIndex(S2CBigMapIndexPacket packet) {
+        if (Minecraft.getInstance().screen instanceof BigMapScreen screen) {
+            screen.acceptIndex(packet);
         }
     }
 

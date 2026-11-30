@@ -16,10 +16,12 @@ import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.item.MapAtlasItem;
+import pepjebs.mapatlases.map_collection.FullSliceMapCollection;
 import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.networking.C2STakeAtlasPacket;
-import pepjebs.mapatlases.networking.C2SRequestAtlasWindowPacket;
+import pepjebs.mapatlases.networking.C2SRequestBigMapPacket;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
+import pepjebs.mapatlases.networking.S2CBigMapIndexPacket;
 import pepjebs.mapatlases.utils.MapDataHolder;
 import pepjebs.mapatlases.utils.Slice;
 import pepjebs.mapatlases.utils.WaypointPins;
@@ -29,18 +31,18 @@ public class BigMapScreen extends Screen {
     private static final int PALETTE_X = 8;
     private static final int PALETTE_Y = 20;
 
-    private final ItemStack atlas;
     private final Level level;
     private final Player player;
-    private IMapCollection maps;
     private final Slice slice;
+    private final String indexKey;
+    private final IMapCollection windowMaps;
+    private final FullSliceMapCollection fullMaps;
     @Nullable
     private final LecternBlockEntity lectern;
 
     @Nullable
     private BigMapWidget mapWidget;
-    private double lastWindowRequestX = Double.NaN;
-    private double lastWindowRequestZ = Double.NaN;
+    private boolean indexRequested;
 
     public BigMapScreen(ItemStack atlas) {
         this(atlas, null);
@@ -48,27 +50,35 @@ public class BigMapScreen extends Screen {
 
     public BigMapScreen(ItemStack atlas, @Nullable LecternBlockEntity lectern) {
         super(Component.translatable("screen.map_atlases.big_map"));
-        this.atlas = atlas;
         this.lectern = lectern;
         this.level = Minecraft.getInstance().level;
         this.player = Minecraft.getInstance().player;
-        this.maps = MapAtlasItem.getMaps(atlas, level);
-        this.maps.addNotSynced(level);
         this.slice = MapAtlasItem.getSelectedSlice(atlas, level.dimension());
+        this.windowMaps = MapAtlasItem.getMaps(atlas, level);
+        this.windowMaps.addNotSynced(level);
+        this.indexKey = MapAtlasItem.getIndexKey(atlas);
+        this.fullMaps = new FullSliceMapCollection(indexKey, slice, windowMaps.getScale());
     }
 
     @Override
     protected void init() {
         super.init();
-        MapDataHolder center = maps.getClosest(player, slice);
+        MapDataHolder center = windowMaps.getClosest(player, slice);
+        if (center == null) {
+            center = fullMaps.getClosest(player.getX(), player.getZ(), slice);
+        }
         if (center == null) {
             this.onClose();
             return;
         }
         int mapHeight = lectern != null ? height - 36 : height;
-        this.mapWidget = new BigMapWidget(0, 0, width, mapHeight, maps, slice, center);
+        this.mapWidget = new BigMapWidget(0, 0, width, mapHeight, fullMaps, slice, center);
         this.addRenderableWidget(mapWidget);
         this.setFocused(mapWidget);
+        if (!indexRequested) {
+            indexRequested = true;
+            MapAtlasesNetworking.CHANNEL.sendToServer(new C2SRequestBigMapPacket(indexKey, slice));
+        }
 
         if (lectern != null) {
             int buttonY = this.height - 30;
@@ -108,26 +118,9 @@ public class BigMapScreen extends Screen {
     public void tick() {
         super.tick();
         if (mapWidget != null) {
-            double centerX = mapWidget.getCurrentXCenter();
-            double centerZ = mapWidget.getCurrentZCenter();
-            if (Double.isNaN(lastWindowRequestX)
-                    || Math.abs(centerX - lastWindowRequestX) > 256
-                    || Math.abs(centerZ - lastWindowRequestZ) > 256) {
-                java.util.UUID atlasId = MapAtlasItem.getAtlasId(atlas);
-                if (atlasId != null) {
-                    lastWindowRequestX = centerX;
-                    lastWindowRequestZ = centerZ;
-                    MapAtlasesNetworking.CHANNEL.sendToServer(new C2SRequestAtlasWindowPacket(
-                            atlasId, slice, (int) centerX, (int) centerZ, 6,
-                            lectern == null ? null : lectern.getBlockPos()));
-                }
-            }
-            IMapCollection latest = MapAtlasItem.getMaps(atlas, level);
-            if (latest != maps) {
-                maps = latest;
-                mapWidget.setMaps(latest);
-            }
-            latest.addNotSynced(level);
+            fullMaps.setView(mapWidget.getCurrentXCenter(), mapWidget.getCurrentZCenter(),
+                    (mapWidget.getZoomLevel() * 0.75 + 2.0) * mapWidget.getMapBlocksSize());
+            fullMaps.addNotSynced(level);
             mapWidget.tick();
         }
         if (lectern != null) {
@@ -178,5 +171,22 @@ public class BigMapScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    public void acceptIndex(S2CBigMapIndexPacket packet) {
+        if (!packet.indexKey().equals(indexKey) || !packet.slice().equals(slice)) {
+            return;
+        }
+        fullMaps.applyIndex(packet.scale(), packet.entries());
+        if (mapWidget != null) {
+            mapWidget.setMaps(fullMaps);
+            mapWidget.fitToContent();
+        }
+    }
+
+    @Override
+    public void onClose() {
+        fullMaps.close(level);
+        super.onClose();
     }
 }

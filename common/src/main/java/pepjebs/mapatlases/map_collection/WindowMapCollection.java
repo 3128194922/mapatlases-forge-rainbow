@@ -37,6 +37,7 @@ public final class WindowMapCollection extends MapCollection {
 
     private static final Map<UUID, Set<Integer>> ACTIVE_WINDOWS = new HashMap<>();
     private static final Map<ClientLevel, Set<Integer>> COMPLETE_MAP_DATA = new WeakHashMap<>();
+    private static final Map<ClientLevel, Set<Integer>> PROTECTED_MAP_DATA = new WeakHashMap<>();
     private static final int FULL_SYNC_BATCH = 64;
     private static final long FULL_SYNC_INTERVAL = 10;
 
@@ -111,7 +112,7 @@ public final class WindowMapCollection extends MapCollection {
                 continue;
             }
             boolean usedElsewhere = ACTIVE_WINDOWS.values().stream().anyMatch(set -> set.contains(id));
-            if (!usedElsewhere) {
+            if (!usedElsewhere && !isProtected(clientLevel, id)) {
                 ((ClientLevelMapDataAccessor) clientLevel).mapatlases$getMapData().remove("map_" + id);
                 Set<Integer> complete = COMPLETE_MAP_DATA.get(clientLevel);
                 if (complete != null) {
@@ -128,6 +129,48 @@ public final class WindowMapCollection extends MapCollection {
 
     public static void markComplete(ClientLevel level, int mapId) {
         COMPLETE_MAP_DATA.computeIfAbsent(level, l -> new HashSet<>()).add(mapId);
+    }
+
+    public static void markIncomplete(ClientLevel level, int mapId) {
+        Set<Integer> complete = COMPLETE_MAP_DATA.get(level);
+        if (complete != null) {
+            complete.remove(mapId);
+        }
+    }
+
+    public static void protect(ClientLevel level, Collection<Integer> ids) {
+        PROTECTED_MAP_DATA.computeIfAbsent(level, l -> new HashSet<>()).addAll(ids);
+    }
+
+    public static void unprotect(ClientLevel level, Collection<Integer> ids) {
+        Set<Integer> protectedIds = PROTECTED_MAP_DATA.get(level);
+        if (protectedIds != null) {
+            protectedIds.removeAll(ids);
+            if (protectedIds.isEmpty()) {
+                PROTECTED_MAP_DATA.remove(level);
+            }
+        }
+    }
+
+    public static boolean isProtected(ClientLevel level, int mapId) {
+        Set<Integer> protectedIds = PROTECTED_MAP_DATA.get(level);
+        return protectedIds != null && protectedIds.contains(mapId);
+    }
+
+    public static boolean isUsedByWindow(int mapId) {
+        return ACTIVE_WINDOWS.values().stream().anyMatch(set -> set.contains(mapId));
+    }
+
+    public static void releaseUnused(ClientLevel level, Collection<Integer> ids) {
+        var mapData = ((ClientLevelMapDataAccessor) level).mapatlases$getMapData();
+        for (int id : ids) {
+            if (isUsedByWindow(id) || isProtected(level, id)) {
+                continue;
+            }
+            if (mapData.remove("map_" + id) != null) {
+                markIncomplete(level, id);
+            }
+        }
     }
 
     @Override

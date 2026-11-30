@@ -26,7 +26,7 @@ public abstract class ChannelHandler {
 
     public static final class Builder {
         private final ChannelHandler channel;
-        private int version = 8;
+        private int version = 9;
 
         private Builder(ChannelHandler channel) {
             this.channel = channel;
