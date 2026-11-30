@@ -21,16 +21,6 @@ public final class InventoryUtils {
         return ItemStack.EMPTY;
     }
 
-    public static boolean consume(Player player, Predicate<ItemStack> predicate) {
-        ItemStack stack = find(player, predicate);
-        if (stack.isEmpty()) {
-            return false;
-        }
-        stack.shrink(1);
-        player.getInventory().setChanged();
-        return true;
-    }
-
     public static void refund(Player player, ItemStack original) {
         ItemStack refund = original.copy();
         refund.setCount(1);

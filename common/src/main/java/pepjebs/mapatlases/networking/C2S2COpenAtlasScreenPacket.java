@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import org.jetbrains.annotations.Nullable;
 import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.item.MapAtlasItem;
@@ -57,8 +56,9 @@ public class C2S2COpenAtlasScreenPacket implements Message {
 
             ItemStack atlas = ItemStack.EMPTY;
             if (lecternPos != null) {
-                if (player.level().getBlockEntity(lecternPos) instanceof LecternBlockEntity le) {
-                    atlas = le.getBook();
+                atlas = MapAtlasesAccessUtils.getAtlasFromLectern(player, lecternPos);
+                if (atlas.isEmpty()) {
+                    return;
                 }
             } else {
                 atlas = MapAtlasesAccessUtils.getAtlasFromCurioOrHands(player);

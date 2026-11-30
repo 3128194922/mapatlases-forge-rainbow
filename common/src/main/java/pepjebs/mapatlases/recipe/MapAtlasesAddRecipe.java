@@ -48,12 +48,13 @@ public class MapAtlasesAddRecipe extends CustomRecipe {
         }
         if (!atlas.isEmpty() && (emptyMaps != 0 || !filledMaps.isEmpty())) {
 
-            int extraMaps = emptyMaps + filledMaps.size();
+            int multiplier = Math.max(1, MapAtlasesConfig.mapEntryValueMultiplier.get());
+            int extraMaps = emptyMaps * multiplier + filledMaps.size();
 
             // Ensure we're not trying to add too many Maps
             IMapCollection maps = MapAtlasItem.getMaps(atlas, level);
             int mapCount = maps.getCount() + MapAtlasItem.getEmptyMaps(atlas);
-            if (MapAtlasItem.getMaxMapCount() != -1 && mapCount + extraMaps - 1 > MapAtlasItem.getMaxMapCount()) {
+            if (MapAtlasItem.getMaxMapCount() != -1 && mapCount + extraMaps > MapAtlasItem.getMaxMapCount()) {
                 return false;
             }
             //ensure no duplicates
@@ -62,6 +63,7 @@ public class MapAtlasesAddRecipe extends CustomRecipe {
 
             // Ensure Filled Maps are all same Scale & Dimension
             for (var d : filledMaps) {
+                if (d == null) return false;
                 if (d.data.scale != atlasScale) return false;
                 if (maps.select(d.makeKey()) != null) return false;
             }
@@ -86,6 +88,9 @@ public class MapAtlasesAddRecipe extends CustomRecipe {
     public ItemStack assemble(CraftingContainer inv, RegistryAccess registryManager) {
 
         Level level = levelRef.get();
+        if (level == null) {
+            return ItemStack.EMPTY;
+        }
         ItemStack atlas = ItemStack.EMPTY;
         int emptyMapCount = 0;
         List<Integer> mapIds = new ArrayList<>();
@@ -106,7 +111,9 @@ public class MapAtlasesAddRecipe extends CustomRecipe {
         emptyMapCount *= MapAtlasesConfig.mapEntryValueMultiplier.get();
         IMapCollection maps = MapAtlasItem.getMaps(atlas, level);
         for (var i : mapIds) {
-            maps.add(i, level);
+            if (i == null || !maps.add(i, level)) {
+                return ItemStack.EMPTY;
+            }
         }
 
         MapAtlasItem.increaseEmptyMaps(atlas, emptyMapCount);

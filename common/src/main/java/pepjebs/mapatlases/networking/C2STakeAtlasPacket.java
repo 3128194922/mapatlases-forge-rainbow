@@ -32,6 +32,9 @@ public class C2STakeAtlasPacket implements Message {
             if (!player.mayBuild()) {
                 return;
             }
+            if (!pepjebs.mapatlases.utils.MapAtlasesAccessUtils.isWithinLecternReach(player, pos)) {
+                return;
+            }
             ItemStack itemstack = lectern.mapatlases$removeAtlas();
             if (!player.getInventory().add(itemstack)) {
                 player.drop(itemstack, false);

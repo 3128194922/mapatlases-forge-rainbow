@@ -19,7 +19,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2i;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.config.MapAtlasesConfig;
-import pepjebs.mapatlases.integration.SupplementariesCompat;
 import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.map_collection.MapKey;
@@ -70,23 +69,31 @@ public class MapAtlasesServerEvents {
             player.sendSystemMessage(Component.translatable("message.map_atlases.death.failed"));
             return;
         }
-        ItemStack pearl = InventoryUtils.find(player, stack -> stack.is(Items.ENDER_PEARL));
-        if (pearl.isEmpty()) {
+        boolean free = player.isCreative();
+        ItemStack pearl = free ? ItemStack.EMPTY
+                : InventoryUtils.find(player, stack -> stack.is(Items.ENDER_PEARL));
+        if (!free && pearl.isEmpty()) {
             player.sendSystemMessage(Component.translatable("message.map_atlases.death.no_pearl"));
             return;
         }
-        ItemStack original = pearl.copy();
-        pearl.shrink(1);
-        player.getInventory().setChanged();
+        ItemStack original = free ? ItemStack.EMPTY : pearl.copy();
+        if (!free) {
+            pearl.shrink(1);
+            player.getInventory().setChanged();
+        }
         boolean success = player.teleportTo(level, point.x(), point.y(), point.z(),
                 EnumSet.noneOf(RelativeMovement.class), player.getYRot(), player.getXRot());
         if (success) {
             DeathPoint.remove(player, index);
             MapAtlasesNetworking.CHANNEL.sendToClientPlayer(player,
                     new S2CDeathPointPacket(DeathPoint.loadAll(player)));
-            player.sendSystemMessage(Component.translatable("message.map_atlases.death.success"));
+            player.sendSystemMessage(Component.translatable(free
+                    ? "message.map_atlases.death.success_creative"
+                    : "message.map_atlases.death.success"));
         } else {
-            InventoryUtils.refund(player, original);
+            if (!free) {
+                InventoryUtils.refund(player, original);
+            }
             player.sendSystemMessage(Component.translatable("message.map_atlases.death.failed"));
         }
     }
@@ -159,7 +166,7 @@ public class MapAtlasesServerEvents {
         }
         long now = player.level().getGameTime();
         Long last = lastAtlasTick.get(player);
-        if (last != null && last == now) {
+        if (last != null && last.longValue() == now) {
             return;
         }
         lastAtlasTick.put(player, now);
@@ -275,28 +282,6 @@ public class MapAtlasesServerEvents {
         }
     }
 
-    //checks if pixel of this map has been filled at this position with random offset
-    private static boolean isTimeToUpdate(MapItemSavedData data, Player player,
-                                          Slice slice, int min, int max) {
-        int i = 1 << data.scale;
-        int range;
-        if (slice != null && MapAtlasesMod.SUPPLEMENTARIES) {
-            range = (SupplementariesCompat.getSliceReach() / i);
-        } else {
-            range = 128 / i;
-        }
-        Level level = player.level();
-        int rx = level.random.nextIntBetweenInclusive(-range, range);
-        int rz = level.random.nextIntBetweenInclusive(-range, range);
-        int x = (int) Mth.clamp((player.getX() + rx - data.centerX) / i + 64, 0, 127);
-        int z = (int) Mth.clamp((player.getZ() + rz - data.centerZ) / i + 64, 0, 127);
-        boolean filled = data.colors[x + z * 128] != 0;
-
-        int interval = filled ? max : min;
-
-        return level.getGameTime() % interval == 0;
-    }
-
     @Nullable
     private static MapDataHolder getMapToUpdate(List<MapDataHolder> nearbyExistentMaps, ServerPlayer player) {
         var tup = updateQueue.computeIfAbsent(player, a -> new Tuple<>(0f, new HashMap<>()));
@@ -399,43 +384,43 @@ public class MapAtlasesServerEvents {
         boolean bypassEmptyMaps = !MapAtlasesConfig.requireEmptyMapsToExpand.get();
         boolean addedMap = false;
         boolean attempted = false;
+        boolean consumedEmpty = false;
+        boolean locked = false;
         if (!mutex.isLocked() && (emptyCount > 0 || player.isCreative() || bypassEmptyMaps)) {
             attempted = true;
             mutex.lock();
-
-            // Make the new map
-            if (!player.isCreative() && !bypassEmptyMaps) {
-                //remove 1 map
-                MapAtlasItem.increaseEmptyMaps(atlas, -1);
-            }
-            //validate height
-            Integer height = slice.height();
-            if (height != null && !maps.getHeightTree(player.level().dimension(), slice.type()).contains(height)) {
-                int error = 1;
-            }
-
-            //TODO: create custom ones
-
-            Integer mapId;
-            ItemStack syncedStack = atlas;
-            if (CaveSliceMaps.isCaveSlice(slice)) {
-                MapDataHolder created = CaveSliceMaps.create(player, maps, slice, destX, destZ);
-                mapId = created != null ? created.id : null;
-            } else {
-                ItemStack newMap = slice.createNewMap(destX, destZ, scale, player.level(), atlas);
-                syncedStack = newMap;
-                mapId = MapItem.getMapId(newMap);
-            }
-
-            if (mapId != null) {
-                MapDataHolder newData = MapDataHolder.findFromId(level, mapId, slice.height());
-                // for custom map data to be sent immediately... crappy and hacky. TODO: change custom map data impl
-                if (newData != null) {
-                    MapAtlasesAccessUtils.updateMapDataAndSync(newData, player, syncedStack, TriState.SET_TRUE);
+            locked = true;
+            try {
+                if (!player.isCreative() && !bypassEmptyMaps) {
+                    MapAtlasItem.increaseEmptyMaps(atlas, -1);
+                    consumedEmpty = true;
                 }
-                addedMap = maps.add(mapId, level, slice.height());
+
+                Integer mapId;
+                ItemStack syncedStack = atlas;
+                if (CaveSliceMaps.isCaveSlice(slice)) {
+                    MapDataHolder created = CaveSliceMaps.create(player, maps, slice, destX, destZ);
+                    mapId = created != null ? created.id : null;
+                } else {
+                    ItemStack newMap = slice.createNewMap(destX, destZ, scale, player.level(), atlas);
+                    syncedStack = newMap;
+                    mapId = MapItem.getMapId(newMap);
+                }
+
+                if (mapId != null) {
+                    MapDataHolder newData = MapDataHolder.findFromId(level, mapId, slice.height());
+                    if (newData != null) {
+                        MapAtlasesAccessUtils.updateMapDataAndSync(newData, player, syncedStack, TriState.SET_TRUE);
+                    }
+                    addedMap = maps.add(mapId, level, slice.height());
+                }
+            } catch (RuntimeException exception) {
+                MapAtlasesMod.LOGGER.error("Failed to create atlas map at {},{}", destX, destZ, exception);
+            } finally {
+                if (locked) {
+                    mutex.unlock();
+                }
             }
-            mutex.unlock();
         }
 
         if (addedMap) {
@@ -445,6 +430,9 @@ public class MapAtlasesServerEvents {
                     MapAtlasesMod.ATLAS_CREATE_MAP_SOUND_EVENT.get(),
                     SoundSource.PLAYERS, 1, 1.0F);
         } else if (attempted) {
+            if (consumedEmpty) {
+                MapAtlasItem.increaseEmptyMaps(atlas, 1);
+            }
             failures.put(attemptKey, now);
         }
     }

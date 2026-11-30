@@ -39,25 +39,35 @@ public final class WaystoneTeleportHandler {
             player.sendSystemMessage(Component.translatable("message.map_atlases.waystone.not_activated"));
             return;
         }
-        ItemStack scroll = InventoryUtils.find(player, WaystoneTeleportHandler::isWarpScroll);
-        if (scroll.isEmpty()) {
+        boolean free = player.isCreative();
+        ItemStack scroll = free ? ItemStack.EMPTY
+                : InventoryUtils.find(player, WaystoneTeleportHandler::isWarpScroll);
+        if (!free && scroll.isEmpty()) {
             player.sendSystemMessage(Component.translatable("message.map_atlases.waystone.no_scroll"));
             return;
         }
 
-        ItemStack original = scroll.copy();
-        scroll.shrink(1);
-        player.getInventory().setChanged();
+        ItemStack original = free ? ItemStack.EMPTY : scroll.copy();
+        if (!free) {
+            scroll.shrink(1);
+            player.getInventory().setChanged();
+        }
         try {
             var result = WaystonesAPI.forceTeleportToWaystone(player, waystone);
             if (result.left().isEmpty()) {
-                InventoryUtils.refund(player, original);
+                if (!free) {
+                    InventoryUtils.refund(player, original);
+                }
                 player.sendSystemMessage(Component.translatable("message.map_atlases.waystone.failed"));
             } else {
-                player.sendSystemMessage(Component.translatable("message.map_atlases.waystone.success"));
+                player.sendSystemMessage(Component.translatable(free
+                        ? "message.map_atlases.waystone.success_creative"
+                        : "message.map_atlases.waystone.success"));
             }
         } catch (RuntimeException exception) {
-            InventoryUtils.refund(player, original);
+            if (!free) {
+                InventoryUtils.refund(player, original);
+            }
             player.sendSystemMessage(Component.translatable("message.map_atlases.waystone.failed"));
         }
     }

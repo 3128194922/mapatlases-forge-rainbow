@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.TreeMap;
 import java.util.UUID;
 
 /**
@@ -92,9 +93,10 @@ public final class AtlasIndexSavedData extends SavedData {
 
     public static final class AtlasIndex {
         private byte scale;
-        private final Map<SliceKey, Map<Long, Integer>> cells = new HashMap<>();
+        private final Map<SliceKey, TreeMap<Long, Integer>> cells = new HashMap<>();
         private final Map<Integer, SliceKey> idSlices = new HashMap<>();
         private final Map<Integer, Long> idCells = new HashMap<>();
+        private final Map<ResourceKey<Level>, Map<MapType, TreeSet<Integer>>> sliceIndex = new HashMap<>();
 
         public byte scale() {
             return scale;
@@ -119,12 +121,20 @@ public final class AtlasIndexSavedData extends SavedData {
             if (mapScale != scale) {
                 return false;
             }
-            remove(mapId);
             SliceKey sliceKey = SliceKey.of(slice);
             long cell = pack(centerX, centerZ);
-            cells.computeIfAbsent(sliceKey, k -> new HashMap<>()).put(cell, mapId);
+            TreeMap<Long, Integer> existingCells = cells.get(sliceKey);
+            Integer occupied = existingCells == null ? null : existingCells.get(cell);
+            if (occupied != null && occupied != mapId) {
+                return false;
+            }
+            remove(mapId);
+            TreeMap<Long, Integer> sliceCells = cells.computeIfAbsent(
+                    sliceKey, k -> new TreeMap<>(Long::compareUnsigned));
+            sliceCells.put(cell, mapId);
             idSlices.put(mapId, sliceKey);
             idCells.put(mapId, cell);
+            addSliceMeta(sliceKey);
             return true;
         }
 
@@ -134,14 +144,40 @@ public final class AtlasIndexSavedData extends SavedData {
             if (slice == null || cell == null) {
                 return false;
             }
-            Map<Long, Integer> sliceCells = cells.get(slice);
+            TreeMap<Long, Integer> sliceCells = cells.get(slice);
             if (sliceCells != null) {
                 sliceCells.remove(cell);
                 if (sliceCells.isEmpty()) {
                     cells.remove(slice);
+                    removeSliceMeta(slice);
                 }
+            } else {
+                removeSliceMeta(slice);
             }
             return true;
+        }
+
+        private void addSliceMeta(SliceKey slice) {
+            sliceIndex.computeIfAbsent(slice.dimension(), k -> new HashMap<>())
+                    .computeIfAbsent(slice.type(), k -> new TreeSet<>())
+                    .add(slice.height() == null ? Integer.MAX_VALUE : slice.height());
+        }
+
+        private void removeSliceMeta(SliceKey slice) {
+            Map<MapType, TreeSet<Integer>> byType = sliceIndex.get(slice.dimension());
+            if (byType == null) {
+                return;
+            }
+            TreeSet<Integer> heights = byType.get(slice.type());
+            if (heights != null) {
+                heights.remove(slice.height() == null ? Integer.MAX_VALUE : slice.height());
+                if (heights.isEmpty()) {
+                    byType.remove(slice.type());
+                }
+            }
+            if (byType.isEmpty()) {
+                sliceIndex.remove(slice.dimension());
+            }
         }
 
         @Nullable
@@ -212,18 +248,20 @@ public final class AtlasIndexSavedData extends SavedData {
         }
 
         public List<Entry> entriesInRange(Slice slice, int minX, int maxX, int minZ, int maxZ) {
-            Map<Long, Integer> sliceCells = cells.get(SliceKey.of(slice));
-            if (sliceCells == null) {
+            TreeMap<Long, Integer> sliceCells = cells.get(SliceKey.of(slice));
+            if (sliceCells == null || minX > maxX || minZ > maxZ) {
                 return List.of();
             }
             List<Entry> result = new ArrayList<>();
-            sliceCells.forEach((cell, id) -> {
-                int cx = x(cell);
-                int cz = z(cell);
-                if (cx >= minX && cx <= maxX && cz >= minZ && cz <= maxZ) {
-                    result.add(new Entry(id, cx, cz, scale));
+            long lower = pack(minX, Integer.MIN_VALUE);
+            long upper = pack(maxX, Integer.MAX_VALUE);
+            for (Map.Entry<Long, Integer> entry : sliceCells.subMap(lower, true, upper, true).entrySet()) {
+                int cx = x(entry.getKey());
+                int cz = z(entry.getKey());
+                if (cz >= minZ && cz <= maxZ) {
+                    result.add(new Entry(entry.getValue(), cx, cz, scale));
                 }
-            });
+            }
             return result;
         }
 
@@ -242,31 +280,18 @@ public final class AtlasIndexSavedData extends SavedData {
         }
 
         public Collection<ResourceKey<Level>> dimensions() {
-            Set<ResourceKey<Level>> result = new HashSet<>();
-            for (SliceKey key : idSlices.values()) {
-                result.add(key.dimension());
-            }
-            return result;
+            return new HashSet<>(sliceIndex.keySet());
         }
 
         public Collection<MapType> types(ResourceKey<Level> dimension) {
-            Set<MapType> result = new HashSet<>();
-            for (SliceKey key : idSlices.values()) {
-                if (key.dimension().equals(dimension)) {
-                    result.add(key.type());
-                }
-            }
-            return result;
+            Map<MapType, TreeSet<Integer>> byType = sliceIndex.get(dimension);
+            return byType == null ? Set.of() : new HashSet<>(byType.keySet());
         }
 
         public TreeSet<Integer> heights(ResourceKey<Level> dimension, MapType type) {
-            TreeSet<Integer> result = new TreeSet<>();
-            for (SliceKey key : idSlices.values()) {
-                if (key.dimension().equals(dimension) && key.type() == type) {
-                    result.add(key.height() == null ? Integer.MAX_VALUE : key.height());
-                }
-            }
-            return result;
+            Map<MapType, TreeSet<Integer>> byType = sliceIndex.get(dimension);
+            TreeSet<Integer> heights = byType == null ? null : byType.get(type);
+            return heights == null ? new TreeSet<>() : new TreeSet<>(heights);
         }
 
         public CompoundTag meta() {
@@ -274,16 +299,13 @@ public final class AtlasIndexSavedData extends SavedData {
             tag.putByte("scale", scale);
             tag.putInt("count", count());
             ListTag slices = new ListTag();
-            Set<SliceKey> seen = new HashSet<>();
-            for (SliceKey key : idSlices.values()) {
-                if (!seen.add(key)) {
-                    continue;
-                }
+            for (var entry : cells.entrySet()) {
+                SliceKey key = entry.getKey();
                 CompoundTag slice = new CompoundTag();
                 slice.putString("dim", key.dimension().location().toString());
                 slice.putInt("type", key.type().ordinal());
                 slice.putInt("height", key.height() == null ? Integer.MAX_VALUE : key.height());
-                slice.putInt("count", cells.getOrDefault(key, Map.of()).size());
+                slice.putInt("count", entry.getValue().size());
                 slices.add(slice);
             }
             tag.put("slices", slices);
@@ -337,15 +359,15 @@ public final class AtlasIndexSavedData extends SavedData {
         }
 
         public static long pack(int x, int z) {
-            return ((long) x << 32) ^ (z & 0xffffffffL);
+            return MapKey.pack(x, z);
         }
 
         private static int x(long packed) {
-            return (int) (packed >> 32);
+            return (int) ((packed >>> 32) - 0x80000000L);
         }
 
         private static int z(long packed) {
-            return (int) packed;
+            return (int) ((packed & 0xffffffffL) - 0x80000000L);
         }
     }
 

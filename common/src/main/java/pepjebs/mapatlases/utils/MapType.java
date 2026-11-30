@@ -67,12 +67,6 @@ public enum MapType {
         return keyPrefix + id;
     }
 
-    @Nullable
-    public Integer findKey(String s) {
-        if (s.startsWith(keyPrefix)) return Integer.parseInt(s.substring(keyPrefix.length()));
-        return null;
-    }
-
     public static boolean isEmptyMap(Item i) {
         return EMPTY.contains(i);
     }

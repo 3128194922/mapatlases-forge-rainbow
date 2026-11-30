@@ -31,9 +31,10 @@ public final class Slice {
     }
 
     public static Slice parse(CompoundTag t, ResourceKey<Level> dimension) {
-        int anInt = t.getInt(TYPE_NBT);
-        if (anInt >= MapType.values().length) anInt = 0;
-        return of(MapType.values()[anInt], t.getInt(HEIGHT_NBT), dimension);
+        int ordinal = Math.floorMod(t.getInt(TYPE_NBT), MapType.values().length);
+        MapType type = MapType.values()[ordinal];
+        Integer height = t.contains(HEIGHT_NBT) ? t.getInt(HEIGHT_NBT) : null;
+        return of(type, height, dimension);
     }
 
     public CompoundTag save() {
@@ -48,6 +49,7 @@ public final class Slice {
         return "Slice{" +
                 "type=" + type +
                 ", height=" + height +
+                ", dimension=" + dimension.location() +
                 '}';
     }
 

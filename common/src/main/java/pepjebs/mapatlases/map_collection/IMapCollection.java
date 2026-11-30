@@ -13,7 +13,6 @@ import pepjebs.mapatlases.utils.MapType;
 import pepjebs.mapatlases.utils.Slice;
 
 import java.util.Collection;
-import java.util.Collection;
 import java.util.List;
 import java.util.TreeSet;
 import java.util.function.Predicate;
@@ -58,6 +57,11 @@ public interface IMapCollection {
 
     @Nullable
     MapDataHolder select(MapKey key);
+
+    @Nullable
+    default Slice sliceOf(int mapId) {
+        return null;
+    }
 
 
     @Nullable

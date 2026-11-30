@@ -20,8 +20,16 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pepjebs.mapatlases.MapAtlasesMod;
 
+import java.lang.ref.WeakReference;
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
+
 @Mixin(value = MapItem.class, priority = 1200)
 public class MapItemMixin {
+
+    private static final Map<Level, WeakReference<EmptyLevelChunk>> EMPTY_CHUNKS =
+            Collections.synchronizedMap(new WeakHashMap<>());
 
     @WrapOperation(method = "update", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/Level;getChunk(II)Lnet/minecraft/world/level/chunk/LevelChunk;"))
@@ -44,8 +52,18 @@ public class MapItemMixin {
             }*/
         }
         //return empty
-        return new EmptyLevelChunk(level, new ChunkPos(chunkX, chunkZ),
-                level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.FOREST));
+        return emptyChunk(level, chunkX, chunkZ);
+    }
+
+    private static EmptyLevelChunk emptyChunk(Level level, int chunkX, int chunkZ) {
+        WeakReference<EmptyLevelChunk> reference = EMPTY_CHUNKS.get(level);
+        EmptyLevelChunk chunk = reference == null ? null : reference.get();
+        if (chunk == null) {
+            chunk = new EmptyLevelChunk(level, new ChunkPos(chunkX, chunkZ),
+                    level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.FOREST));
+            EMPTY_CHUNKS.put(level, new WeakReference<>(chunk));
+        }
+        return chunk;
     }
 
 

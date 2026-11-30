@@ -110,7 +110,9 @@ public class AtlasOverviewScreen extends Screen {
         this.currentMaps = MapAtlasItem.getMaps(atlas, level);
         MapDataHolder closest = getMapClosestToPlayer();
         //improve for wrong dimension atlas
-        this.selectedSlice = closest.slice;
+        if (closest != null) {
+            this.selectedSlice = closest.slice;
+        }
 
         this.cursorAction = CursorAction.NONE;
         // Play open sound
@@ -124,7 +126,7 @@ public class AtlasOverviewScreen extends Screen {
         MapDataHolder closest = currentMaps.getClosest(player, selectedSlice);
         if (closest == null) {
             //if it has no maps here, grab a random one
-            closest = currentMaps.getAll().stream().findFirst().get();
+            closest = currentMaps.getAll().stream().findFirst().orElse(null);
         }
         return closest;
     }
@@ -175,7 +177,7 @@ public class AtlasOverviewScreen extends Screen {
 
         int i = 0;
         Collection<ResourceKey<Level>> dimensions = currentMaps.getAvailableDimensions();
-        int separation = (int) Math.min(22, (BOOK_HEIGHT - 50f) / dimensions.size());
+        int separation = (int) Math.min(22, (BOOK_HEIGHT - 50f) / Math.max(1, dimensions.size()));
         for (var d : dimensions.stream().sorted(Comparator.comparingInt(e -> {
                     var s = e.location().toString();
                     if (MapAtlasesClient.DIMENSION_TEXTURE_ORDER.contains(s)) {
@@ -192,11 +194,16 @@ public class AtlasOverviewScreen extends Screen {
             i++;
         }
 
+        MapDataHolder center = getMapClosestToPlayer();
+        if (center == null) {
+            this.onClose();
+            return;
+        }
         this.mapWidget = this.addRenderableWidget(new MapWidget(
                 (width - MAP_WIDGET_WIDTH) / 2,
                 (height - MAP_WIDGET_HEIGHT) / 2 + (bigTexture ? 2 : 5),
                 MAP_WIDGET_WIDTH, MAP_WIDGET_HEIGHT, 3,
-                this, getMapClosestToPlayer()));
+                this, center));
 
         this.setFocused(mapWidget);
 
@@ -278,7 +285,8 @@ public class AtlasOverviewScreen extends Screen {
                     lastWindowRequestX = centerX;
                     lastWindowRequestZ = centerZ;
                     MapAtlasesNetworking.CHANNEL.sendToServer(new C2SRequestAtlasWindowPacket(
-                            atlasId, selectedSlice, (int) centerX, (int) centerZ, 6));
+                            atlasId, selectedSlice, (int) centerX, (int) centerZ, 6,
+                            lectern == null ? null : lectern.getBlockPos()));
                 }
             }
         }
@@ -455,7 +463,8 @@ public class AtlasOverviewScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        return super.mouseScrolled(mouseX, mouseY, amount);
+        var v = transformMousePos(mouseX, mouseY);
+        return super.mouseScrolled(v.x, v.y, amount);
     }
 
     @Override
@@ -507,7 +516,8 @@ public class AtlasOverviewScreen extends Screen {
 
     public MapItemSavedData getCenterMapForSelectedDim() {
         if (selectedSlice.dimension().equals(level.dimension())) {
-            return getMapClosestToPlayer().data;
+            MapDataHolder closest = getMapClosestToPlayer();
+            return closest == null ? null : closest.data;
         } else {
             MapItemSavedData best = null;
             float averageX = 0;
@@ -520,7 +530,8 @@ public class AtlasOverviewScreen extends Screen {
                 count++;
                 if (d.decorations.values().stream().anyMatch(e -> e.getType().isRenderedOnFrame())) {
                     if (best != null) {
-                        if (Mth.lengthSquared(best.centerX, best.centerZ) > Mth.lengthSquared(d.centerX, d.centerZ)) {
+                        if (Mth.lengthSquared(best.centerX - player.getX(), best.centerZ - player.getZ())
+                                > Mth.lengthSquared(d.centerX - player.getX(), d.centerZ - player.getZ())) {
                             best = d;
                         }
                     } else best = d;
@@ -533,9 +544,6 @@ public class AtlasOverviewScreen extends Screen {
             averageX /= count;
             averageZ /= count;
             MapDataHolder closest = currentMaps.getClosest(averageX, averageZ, selectedSlice);
-            if (closest == null) {
-                int error = 1;
-            }
             return closest == null ? null : closest.data;
             //centers to any map that has decoration
         }
@@ -569,8 +577,10 @@ public class AtlasOverviewScreen extends Screen {
     }
 
     public void selectDimension(ResourceKey<Level> dimension) {
-        boolean changedDim = selectedSlice.dimension().equals(dimension);
-        if (changedDim) this.selectedSlice = Slice.of(selectedSlice.type(), selectedSlice.height(), dimension);
+        boolean sameDimension = selectedSlice.dimension().equals(dimension);
+        if (!sameDimension) {
+            this.selectedSlice = Slice.of(selectedSlice.type(), selectedSlice.height(), dimension);
+        }
         //we dont change slice when calling this from init as we want to use the atlas initial slice
         updateSlice(!initialized ? selectedSlice : MapAtlasItem.getSelectedSlice(atlas, dimension));
         boolean isWherePlayerIs = level.dimension().equals(dimension);
@@ -581,16 +591,19 @@ public class AtlasOverviewScreen extends Screen {
                 pendingWindowSlice = selectedSlice;
                 MapAtlasesNetworking.CHANNEL.sendToServer(new C2SRequestAtlasWindowPacket(
                         atlasId, selectedSlice, (int) player.getX(), (int) player.getZ(),
-                        pepjebs.mapatlases.config.MapAtlasesConfig.atlasWindowCells.get() + 2));
+                        pepjebs.mapatlases.config.MapAtlasesConfig.atlasWindowCells.get() + 2,
+                        lectern == null ? null : lectern.getBlockPos()));
             }
         }
 
-        MapItemSavedData center = isWherePlayerIs ? getMapClosestToPlayer().data : this.getCenterMapForSelectedDim();
+        MapDataHolder playerMap = isWherePlayerIs ? getMapClosestToPlayer() : null;
+        MapItemSavedData center = isWherePlayerIs
+                ? (playerMap == null ? null : playerMap.data)
+                : this.getCenterMapForSelectedDim();
         if (center == null) {
-            int error = 0;
             return;
         }
-        this.mapWidget.resetAndCenter(center.centerX, center.centerZ, isWherePlayerIs, changedDim);
+        this.mapWidget.resetAndCenter(center.centerX, center.centerZ, isWherePlayerIs, !sameDimension);
         for (var v : dimensionBookmarks) {
             v.setSelected(v.getDimension().equals(dimension));
         }
@@ -832,12 +845,4 @@ public class AtlasOverviewScreen extends Screen {
         return minecraft;
     }
 
-    public void removeMapAt(double mouseX, double mouseY) {
-        //find map at pos
-        var v = transformMousePos(mouseX, mouseY);
-        MapDataHolder map = currentMaps.select((int) v.x, (int) v.y, selectedSlice);
-        if (map != null) {
-            MapAtlasesNetworking.CHANNEL.sendToServer(new C2SRemoveMapPacket(map.id));
-        }
-    }
 }

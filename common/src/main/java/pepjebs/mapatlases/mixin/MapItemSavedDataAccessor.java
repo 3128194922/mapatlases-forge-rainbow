@@ -14,6 +14,8 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
 import java.util.Map;
+import java.util.List;
+import net.minecraft.world.entity.player.Player;
 
 @Mixin(MapItemSavedData.class)
 public interface MapItemSavedDataAccessor {
@@ -40,5 +42,13 @@ public interface MapItemSavedDataAccessor {
     @Invoker("removeDecoration")
     void invokeRemoveDecoration(String pIdentifier);
 
+    @Accessor("carriedBy")
+    List<MapItemSavedData.HoldingPlayer> getCarriedBy();
+
+    @Accessor("carriedByPlayers")
+    Map<Player, MapItemSavedData.HoldingPlayer> getCarriedByPlayers();
+
+    @Accessor("decorations")
+    Map<String, MapDecoration> mapatlases$getDecorations();
 
 }

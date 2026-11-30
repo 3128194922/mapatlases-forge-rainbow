@@ -93,15 +93,6 @@ public final class MapRegionRegistry extends SavedData {
         return holder.id;
     }
 
-    public void register(ServerLevel level, Slice slice, byte scale, int centerX, int centerZ, int mapId) {
-        String key = key(slice, scale, centerX, centerZ);
-        Integer existing = regions.get(key);
-        if (existing == null || !isValid(level, existing, slice, scale, centerX, centerZ)) {
-            regions.put(key, mapId);
-            setDirty();
-        }
-    }
-
     private static boolean isValid(ServerLevel level, int id, Slice slice, byte scale,
                                    int centerX, int centerZ) {
         MapDataHolder holder = MapDataHolder.findFromId(level, id, slice.height());

@@ -26,7 +26,7 @@ public final class MineTeamMapShare {
      * A shared atlas index key for non-white teams; otherwise the atlas UUID
      * keeps a private index.
      */
-    public static String indexKey(Player player, UUID atlasId) {
+    public static String indexKey(Player player, UUID atlasId, @Nullable Integer scale) {
         if (!MapAtlasesConfig.teamShareMaps.get() || !Platform.isModLoaded("mine_team")) {
             return atlasId.toString();
         }
@@ -34,7 +34,8 @@ public final class MineTeamMapShare {
         if (isWhite(team)) {
             return atlasId.toString();
         }
-        return "team:" + team.toLowerCase(Locale.ROOT);
+        String teamKey = "team:" + team.toLowerCase(Locale.ROOT);
+        return scale == null ? teamKey + ":pending" : teamKey + ":" + scale;
     }
 
     @Nullable

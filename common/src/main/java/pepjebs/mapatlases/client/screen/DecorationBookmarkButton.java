@@ -184,7 +184,7 @@ public abstract class DecorationBookmarkButton extends BookmarkButton {
             PoseStack matrices = pGuiGraphics.pose();
             if (WaypointPins.isWaypoint(decorationId, decoration)) {
                 matrices.translate(getX() + width / 2f, getY() + height / 2f, 0.001);
-                pGuiGraphics.blit(WaypointPins.colorForKey(decorationId).texture(),
+                pGuiGraphics.blit(WaypointPins.colorForDecoration(decorationId, decoration).texture(),
                         -4, -4, 8, 8, 0, 0, 8, 8, 8, 8);
                 return;
             }

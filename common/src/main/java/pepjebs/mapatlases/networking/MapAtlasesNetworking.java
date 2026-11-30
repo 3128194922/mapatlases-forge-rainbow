@@ -5,7 +5,7 @@ import pepjebs.mapatlases.MapAtlasesMod;
 public class MapAtlasesNetworking {
 
     public static final ChannelHandler CHANNEL = ChannelHandler.builder(MapAtlasesMod.MOD_ID)
-            .version(6)
+            .version(8)
             .register(NetworkDir.PLAY_TO_CLIENT, S2CMapPacketWrapper.class, S2CMapPacketWrapper::new)
             .register(NetworkDir.PLAY_TO_CLIENT, S2CDebugUpdateMapPacket.class, S2CDebugUpdateMapPacket::new)
             .register(NetworkDir.PLAY_TO_CLIENT, S2CDeathPointPacket.class, S2CDeathPointPacket::new)
@@ -21,6 +21,7 @@ public class MapAtlasesNetworking {
             .register(NetworkDir.PLAY_TO_SERVER, C2SDeathTeleportPacket.class, C2SDeathTeleportPacket::new)
             .register(NetworkDir.PLAY_TO_SERVER, C2SWaystoneTeleportPacket.class, C2SWaystoneTeleportPacket::new)
             .register(NetworkDir.PLAY_TO_SERVER, C2SRequestAtlasWindowPacket.class, C2SRequestAtlasWindowPacket::new)
+            .register(NetworkDir.PLAY_TO_SERVER, C2SRequestMapsPacket.class, C2SRequestMapsPacket::new)
 
 
             .build();

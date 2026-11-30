@@ -323,7 +323,7 @@ public abstract class AbstractAtlasWidget {
 
     private static void drawWaypointPin(PoseStack poseStack, MultiBufferSource.BufferSource buffers,
                                         String key, MapDecoration decoration, float labelFactor) {
-        WaypointPins.Color color = WaypointPins.colorForKey(key);
+        WaypointPins.Color color = WaypointPins.colorForDecoration(key, decoration);
         float size = 8.0F * MapAtlasesClient.getDecorationScale();
         float half = size / 2.0F;
         float x = 64.0F + decoration.getX() / 2.0F - half;

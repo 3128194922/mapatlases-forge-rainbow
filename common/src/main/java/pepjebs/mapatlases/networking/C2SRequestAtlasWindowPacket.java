@@ -1,10 +1,12 @@
 package pepjebs.mapatlases.networking;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 import pepjebs.mapatlases.config.MapAtlasesConfig;
 import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.map_collection.IMapCollection;
@@ -21,13 +23,21 @@ public class C2SRequestAtlasWindowPacket implements Message {
     private final int centerX;
     private final int centerZ;
     private final int radius;
+    @Nullable
+    private final BlockPos lecternPos;
 
     public C2SRequestAtlasWindowPacket(UUID atlasId, Slice slice, int centerX, int centerZ, int radius) {
+        this(atlasId, slice, centerX, centerZ, radius, null);
+    }
+
+    public C2SRequestAtlasWindowPacket(UUID atlasId, Slice slice, int centerX, int centerZ, int radius,
+                                       @Nullable BlockPos lecternPos) {
         this.atlasId = atlasId;
         this.slice = slice;
         this.centerX = centerX;
         this.centerZ = centerZ;
         this.radius = radius;
+        this.lecternPos = lecternPos;
     }
 
     public C2SRequestAtlasWindowPacket(FriendlyByteBuf buf) {
@@ -39,6 +49,7 @@ public class C2SRequestAtlasWindowPacket implements Message {
         this.centerX = buf.readVarInt();
         this.centerZ = buf.readVarInt();
         this.radius = buf.readVarInt();
+        this.lecternPos = buf.readOptional(FriendlyByteBuf::readBlockPos).orElse(null);
     }
 
     @Override
@@ -55,6 +66,7 @@ public class C2SRequestAtlasWindowPacket implements Message {
         buf.writeVarInt(centerX);
         buf.writeVarInt(centerZ);
         buf.writeVarInt(radius);
+        buf.writeOptional(java.util.Optional.ofNullable(lecternPos), FriendlyByteBuf::writeBlockPos);
     }
 
     @Override
@@ -62,7 +74,9 @@ public class C2SRequestAtlasWindowPacket implements Message {
         if (!(context.getSender() instanceof ServerPlayer player)) {
             return;
         }
-        ItemStack atlas = MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player);
+        ItemStack atlas = lecternPos == null
+                ? MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player)
+                : MapAtlasesAccessUtils.getAtlasFromLectern(player, lecternPos);
         if (atlas.isEmpty() || !atlasId.equals(MapAtlasItem.getAtlasId(atlas))) {
             return;
         }
@@ -70,6 +84,6 @@ public class C2SRequestAtlasWindowPacket implements Message {
             MapAtlasItem.updateIndexKey(atlas, serverLevel, player);
         }
         IMapCollection maps = MapAtlasItem.getMaps(atlas, player.level());
-        maps.refreshWindowAt(player, slice, centerX, centerZ, radius, true);
+        maps.refreshWindowAt(player, slice, centerX, centerZ, Math.max(1, Math.min(radius, 16)), true);
     }
 }

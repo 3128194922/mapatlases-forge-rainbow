@@ -26,12 +26,14 @@ public abstract class ChannelHandler {
 
     public static final class Builder {
         private final ChannelHandler channel;
+        private int version = 8;
 
         private Builder(ChannelHandler channel) {
             this.channel = channel;
         }
 
         public Builder version(int version) {
+            this.version = version;
             return this;
         }
 
@@ -42,6 +44,7 @@ public abstract class ChannelHandler {
         }
 
         public ChannelHandler build() {
+            channel.setProtocolVersion(version);
             channel.finish();
             return channel;
         }
@@ -51,6 +54,8 @@ public abstract class ChannelHandler {
                                                                 Function<FriendlyByteBuf, T> decoder);
 
     protected abstract void finish();
+
+    protected abstract void setProtocolVersion(int version);
 
     public abstract void sendToServer(Message message);
 

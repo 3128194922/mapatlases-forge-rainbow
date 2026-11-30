@@ -27,15 +27,19 @@ public class CartographyTableAtlasButton extends AbstractWidget {
 
     protected final boolean left;
     protected final AbstractContainerMenu menu;
+    private final AbstractContainerScreen<?> screen;
 
     public CartographyTableAtlasButton(AbstractContainerScreen<?> screen, boolean left, AbstractContainerMenu menu) {
-        super(screen.leftPos + (left ? 71 : 122), screen.topPos + 65, 7, 11, Component.empty());
+        super(0, 0, 7, 11, Component.empty());
+        this.screen = screen;
         this.menu = menu;
         this.left = left;
     }
 
     @Override
     protected void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+        this.setX(screen.leftPos + (left ? 71 : 122));
+        this.setY(screen.topPos + 65);
         if (!PlatStuff.isShear(menu.getSlot(CartographyTableMenu.ADDITIONAL_SLOT).getItem()) ||
                 !menu.getSlot(CartographyTableMenu.MAP_SLOT).getItem().is(MapAtlasesMod.MAP_ATLAS.get())) return;
         RenderSystem.enableDepthTest();
@@ -79,6 +83,13 @@ public class CartographyTableAtlasButton extends AbstractWidget {
             }
         }
         pose.popPose();
+    }
+
+    @Override
+    public boolean isMouseOver(double mouseX, double mouseY) {
+        this.setX(screen.leftPos + (left ? 71 : 122));
+        this.setY(screen.topPos + 65);
+        return super.isMouseOver(mouseX, mouseY);
     }
 
     @Nullable

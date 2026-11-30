@@ -114,7 +114,13 @@ public final class IndexMapCollection implements IMapCollection {
 
     @Override
     public boolean hasId(int id) {
-        return index.ids().contains(id);
+        return index.contains(id);
+    }
+
+    @Nullable
+    @Override
+    public Slice sliceOf(int mapId) {
+        return index.sliceOf(mapId);
     }
 
     @Override
@@ -241,8 +247,8 @@ public final class IndexMapCollection implements IMapCollection {
         int radius = Math.max(1, radiusCells);
         int blocks = 128 << Math.max(0, index.scale());
         int half = (radius + 1) * blocks;
-        List<AtlasIndexSavedData.Entry> entries = index.entriesInRange(slice,
-                centerX - half, centerX + half, centerZ - half, centerZ + half);
+        List<AtlasIndexSavedData.Entry> entries = new ArrayList<>(index.entriesInRange(slice,
+                centerX - half, centerX + half, centerZ - half, centerZ + half));
         entries.sort(java.util.Comparator.comparingDouble(e ->
                 (e.centerX() - centerX) * (e.centerX() - centerX)
                         + (e.centerZ() - centerZ) * (e.centerZ() - centerZ)));

@@ -26,7 +26,7 @@ public class C2SSelectSlicePacket implements Message {
     public C2SSelectSlicePacket(FriendlyByteBuf buf) {
         var dimension = buf.readResourceKey(Registries.DIMENSION);
 
-        MapType type = MapType.values()[buf.readVarInt()];
+        MapType type = MapType.values()[Math.floorMod(buf.readVarInt(), MapType.values().length)];
 
         Integer h;
         if (buf.readBoolean()) {
@@ -63,7 +63,12 @@ public class C2SSelectSlicePacket implements Message {
     public void handle(ChannelHandler.Context context) {
         if (!(context.getSender() instanceof ServerPlayer player)) return;
 
-        ItemStack atlas = MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player);
+        ItemStack atlas;
+        if (lecternPos != null) {
+            atlas = MapAtlasesAccessUtils.getAtlasFromLectern(player, lecternPos);
+        } else {
+            atlas = MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player);
+        }
         if (!atlas.isEmpty()) {
             MapAtlasItem.setSelectedSlice(atlas, slice);
         }

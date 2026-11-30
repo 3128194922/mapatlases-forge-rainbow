@@ -73,11 +73,22 @@ public abstract class CartographyTableMenuMixin extends AbstractContainerMenu im
         if (PlatStuff.isShear(bottomItem)) {
             this.access.execute((world, blockPos) -> {
                 var maps = MapAtlasItem.getMaps(topItem, world);
-                if (maps.isEmpty()) return;
-                if (mapatlases$selectedMapIndex > maps.getCount()) {
+                if (maps.isEmpty() || maps.getCount() <= 0) {
+                    this.resultContainer.setItem(CartographyTableMenu.RESULT_SLOT, ItemStack.EMPTY);
+                    this.broadcastChanges();
+                    info.cancel();
+                    return;
+                }
+                if (mapatlases$selectedMapIndex >= maps.getCount()) {
                     mapatlases$selectedMapIndex = 0;
                 }
                 MapDataHolder map = maps.getByIndex(mapatlases$selectedMapIndex);
+                if (map == null) {
+                    this.resultContainer.setItem(CartographyTableMenu.RESULT_SLOT, ItemStack.EMPTY);
+                    this.broadcastChanges();
+                    info.cancel();
+                    return;
+                }
                 ItemStack result = map.createExistingMapItem();
                 this.mapatlases$selectedSlice = map.slice;
                 this.resultContainer.setItem(CartographyTableMenu.RESULT_SLOT, result);
@@ -113,8 +124,12 @@ public abstract class CartographyTableMenuMixin extends AbstractContainerMenu im
             this.access.execute((world, blockPos) -> {
                 ItemStack result = topItem.copy();
                 int amountToAdd = MapAtlasesAccessUtils.getMapCountToAdd(topItem, bottomItem, world);
-                MapAtlasItem.increaseEmptyMaps(result, amountToAdd);
-                this.resultContainer.setItem(CartographyTableMenu.RESULT_SLOT, result);
+                if (amountToAdd > 0) {
+                    MapAtlasItem.increaseEmptyMaps(result, amountToAdd);
+                    this.resultContainer.setItem(CartographyTableMenu.RESULT_SLOT, result);
+                } else {
+                    this.resultContainer.setItem(CartographyTableMenu.RESULT_SLOT, ItemStack.EMPTY);
+                }
                 this.broadcastChanges();
                 info.cancel();
             });
@@ -182,7 +197,9 @@ public abstract class CartographyTableMenuMixin extends AbstractContainerMenu im
         access.execute((level, pos) -> {
             var maps = MapAtlasItem.getMaps(atlas, level);
             MapDataHolder m = maps.getByIndex(mapatlases$selectedMapIndex);
-            maps.remove(m);
+            if (m != null) {
+                maps.remove(m);
+            }
         });
     }
 
@@ -203,8 +220,14 @@ public abstract class CartographyTableMenuMixin extends AbstractContainerMenu im
             if (l.get() != null) {
                 if (atlas.getItem() == MapAtlasesMod.MAP_ATLAS.get()) {
                     var maps = MapAtlasItem.getMaps(atlas, l.get());
+                    int count = maps.getCount();
+                    if (count <= 0) {
+                        mapatlases$selectedMapIndex = 0;
+                        this.slotsChanged(this.container);
+                        return true;
+                    }
                     mapatlases$selectedMapIndex = (mapatlases$selectedMapIndex
-                            + (pId == 4 ? maps.getCount() - 1 : 1)) % maps.getCount();
+                            + (pId == 4 ? count - 1 : 1)) % count;
                     try {
                         MapDataHolder map = maps.getByIndex(mapatlases$selectedMapIndex);
                         if (map != null) {
@@ -212,9 +235,7 @@ public abstract class CartographyTableMenuMixin extends AbstractContainerMenu im
                         } else {
                             this.mapatlases$selectedSlice = null;
                         }
-                    } catch (Exception e) {
-                        //aa ERROR
-                        int a = 1;
+                    } catch (Exception ignored) {
                     }
                 }
             }

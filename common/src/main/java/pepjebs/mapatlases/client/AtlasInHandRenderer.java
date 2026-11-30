@@ -119,7 +119,7 @@ public class AtlasInHandRenderer {
             float x = 64.0F + decoration.getX() / 2.0F - 4.0F;
             float y = 64.0F + decoration.getY() / 2.0F - 4.0F;
             VertexConsumer consumer = buffer.getBuffer(RenderType.text(
-                    WaypointPins.colorForKey(entry.getKey()).texture()));
+                    WaypointPins.colorForDecoration(entry.getKey(), decoration).texture()));
             consumer.vertex(matrix, x, y + 8.0F, -1.0F).color(255, 255, 255, 255)
                     .uv(0.0F, 1.0F).uv2(LightTexture.FULL_BRIGHT).endVertex();
             consumer.vertex(matrix, x + 8.0F, y + 8.0F, -1.0F).color(255, 255, 255, 255)

@@ -39,7 +39,7 @@ public class MapAtlasesCutExistingRecipe extends CustomRecipe {
         for (ItemStack i : inv.getItems()) {
             if (!i.isEmpty()) {
                 if (i.is(MapAtlasesMod.MAP_ATLAS.get()) &&
-                        (MapAtlasItem.getEmptyMaps(i) > 0 || MapAtlasItem.getMaps(i, level).getCount() > 0)) {
+                        (MapAtlasItem.getEmptyMaps(i) > 0 || MapAtlasItem.getMaps(i, level).getCount() > 1)) {
                     if (!atlas.isEmpty()) return false;
                     atlas = i;
                 } else if (i.is(Items.SHEARS) && i.getDamageValue() < i.getMaxDamage() - 1) {
@@ -64,12 +64,19 @@ public class MapAtlasesCutExistingRecipe extends CustomRecipe {
                 break;
             }
         }
-        IMapCollection maps = MapAtlasItem.getMaps(atlas, levelRef.get());
+        Level level = levelRef.get();
+        if (level == null || atlas.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        IMapCollection maps = MapAtlasItem.getMaps(atlas, level);
         //not using count. we want actual maps
         if (maps.getCount() > 1) {
-            var slice = MapAtlasItem.getSelectedSlice(atlas, levelRef.get().dimension());
+            var slice = MapAtlasItem.getSelectedSlice(atlas, level.dimension());
             //TODO: very ugly and wont work in many cases
             MapDataHolder toRemove = getMapToRemove(inv, maps, slice);
+            if (toRemove == null) {
+                return ItemStack.EMPTY;
+            }
             return toRemove.createExistingMapItem();
         }
         if (MapAtlasItem.getEmptyMaps(atlas) > 0) {
@@ -104,6 +111,7 @@ public class MapAtlasesCutExistingRecipe extends CustomRecipe {
     @Override
     public NonNullList<ItemStack> getRemainingItems(CraftingContainer inv) {
         NonNullList<ItemStack> list = NonNullList.create();
+        Level level = levelRef.get();
         for (ItemStack i : inv.getItems()) {
             ItemStack stack = i.copy();
 
@@ -111,10 +119,15 @@ public class MapAtlasesCutExistingRecipe extends CustomRecipe {
                 stack.hurt(1, RandomSource.create(), null);
             } else if (stack.is(MapAtlasesMod.MAP_ATLAS.get())) {
                 boolean didRemoveFilled = false;
-                IMapCollection maps = MapAtlasItem.getMaps(stack, levelRef.get());
-                if (!maps.isEmpty()) {
-                    var slice = MapAtlasItem.getSelectedSlice(stack, levelRef.get().dimension());
-                    maps.remove(getMapToRemove(inv, maps, slice));
+                IMapCollection maps = level == null ? null : MapAtlasItem.getMaps(stack, level);
+                if (maps != null && maps.getCount() > 1) {
+                    var slice = MapAtlasItem.getSelectedSlice(stack, level.dimension());
+                    MapDataHolder toRemove = getMapToRemove(inv, maps, slice);
+                    if (toRemove == null) {
+                        list.add(stack);
+                        continue;
+                    }
+                    maps.remove(toRemove);
                     var tree = maps.getHeightTree(slice.dimension(), slice.type());
                     if (!tree.contains(slice.heightOrTop())) {
                         Optional<Integer> first = tree.stream().findFirst();
@@ -128,7 +141,7 @@ public class MapAtlasesCutExistingRecipe extends CustomRecipe {
                 }
                 int emptyMaps = MapAtlasItem.getEmptyMaps(stack);
                 if (emptyMaps > 0 && !didRemoveFilled) {
-                    int multiplier = MapAtlasesConfig.mapEntryValueMultiplier.get();
+                    int multiplier = Math.max(1, MapAtlasesConfig.mapEntryValueMultiplier.get());
                     int amountToSet = Math.max(emptyMaps - multiplier, 0);
                     MapAtlasItem.setEmptyMaps(stack, amountToSet);
                 }

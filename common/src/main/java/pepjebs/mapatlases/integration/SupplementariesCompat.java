@@ -5,7 +5,6 @@ import net.mehvahdjukaar.supplementaries.common.items.SliceMapItem;
 import net.mehvahdjukaar.supplementaries.common.misc.MapLightHandler;
 import net.mehvahdjukaar.supplementaries.common.misc.map_markers.WeatheredMap;
 import net.mehvahdjukaar.supplementaries.reg.ModRegistry;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
@@ -39,10 +38,6 @@ public class SupplementariesCompat {
 
     public static int getSliceReach() {
         return (int) (SliceMapItem.getRangeMultiplier() * 128);
-    }
-
-    public static boolean canPlayerSeeDeathMarker(Player p) {
-        return false;// TODO  !MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(p).isEmpty();
     }
 
     public static boolean hasAntiqueInk(ItemStack itemstack) {

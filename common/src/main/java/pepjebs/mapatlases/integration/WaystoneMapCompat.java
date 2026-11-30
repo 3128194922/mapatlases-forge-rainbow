@@ -3,6 +3,7 @@ package pepjebs.mapatlases.integration;
 import net.blay09.mods.waystones.api.IWaystone;
 import net.blay09.mods.waystones.core.PlayerWaystoneManager;
 import net.blay09.mods.waystones.core.WaystoneTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import pepjebs.mapatlases.client.ClientMapMarkers;
 
@@ -24,6 +25,10 @@ public final class WaystoneMapCompat {
                     || !WaystoneTypes.WAYSTONE.equals(waystone.getWaystoneType())) {
                 continue;
             }
+            String name = waystone.getName();
+            if (name == null || name.isBlank()) {
+                name = Component.translatable("message.map_atlases.waystone.marker").getString();
+            }
             markers.putIfAbsent(waystone.getWaystoneUid(), new ClientMapMarkers.Marker(
                     waystone.getDimension(),
                     waystone.getPos().getX() + 0.5D,
@@ -32,7 +37,7 @@ public final class WaystoneMapCompat {
                     ClientMapMarkers.Kind.WAYSTONE,
                     waystone.getWaystoneUid(),
                     -1,
-                    waystone.getName()));
+                    name));
         }
         return new ArrayList<>(markers.values());
     }

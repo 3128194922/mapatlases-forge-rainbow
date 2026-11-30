@@ -106,7 +106,7 @@ public class MapDataHolder {
         return switch (updateType) {
             case OFF -> false;
             case ALWAYS_ON -> true;
-            case SINGLE_PLAYER_ONLY -> !level.getServer().isPublished();
+            case SINGLE_PLAYER_ONLY -> false;
         };
     }
 

@@ -2,6 +2,7 @@ package pepjebs.mapatlases.networking;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
@@ -35,6 +36,18 @@ public class C2SRemoveMarkerPacket implements Message {
     public void handle(ChannelHandler.Context context) {
         if (!(context.getSender() instanceof ServerPlayer player)) return;
 
+        ItemStack atlas = pepjebs.mapatlases.utils.MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player);
+        if (atlas.isEmpty()) {
+            return;
+        }
+        try {
+            int numericMapId = pepjebs.mapatlases.utils.MapAtlasesAccessUtils.findMapIntFromString(mapId);
+            if (!pepjebs.mapatlases.item.MapAtlasItem.getMaps(atlas, player.level()).hasId(numericMapId)) {
+                return;
+            }
+        } catch (RuntimeException ignored) {
+            return;
+        }
         Level level = player.level();
         MapItemSavedData data = level.getMapData(mapId);
 

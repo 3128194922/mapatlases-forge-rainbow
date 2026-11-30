@@ -35,6 +35,8 @@ import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.utils.*;
 
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 public class MapAtlasItem extends Item {
@@ -49,6 +51,17 @@ public class MapAtlasItem extends Item {
     public static final String WINDOW_MAPS_NBT = "window_maps";
     public static final String WINDOW_META_NBT = "window_meta";
     public static final String WINDOW_SIG_NBT = "window_sig";
+    public static final String WINDOW_DIMENSION_NBT = "window_dimension";
+    public static final String WINDOW_SLICE_NBT = "window_slice";
+
+    private static final int CLIENT_COLLECTION_CACHE_SIZE = 32;
+    private static final Map<String, IMapCollection> CLIENT_COLLECTIONS =
+            new LinkedHashMap<>(CLIENT_COLLECTION_CACHE_SIZE, 0.75F, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, IMapCollection> eldest) {
+                    return size() > CLIENT_COLLECTION_CACHE_SIZE;
+                }
+            };
 
     public MapAtlasItem(Properties settings) {
         super(settings);
@@ -67,8 +80,10 @@ public class MapAtlasItem extends Item {
     }
 
     public static void removeMap(ItemStack atlas, int mapId, ServerPlayer player) {
-        //TODO: remove map
         var data = IMapCollection.get(atlas, player.level());
+        if (!data.hasId(mapId)) {
+            return;
+        }
         MapDataHolder holder = data.getById(mapId);
         if (holder == null) {
             holder = MapDataHolder.findFromId(player.level(), mapId);
@@ -228,28 +243,35 @@ public class MapAtlasItem extends Item {
             tag.put(dimension.location().toString(), slice.save());
         }
     }
-    //TODO:
-/*
-    public static boolean decreaseSlice(ItemStack atlas, Level level) {
-        IMapCollection maps = MapAtlasItem.getMaps(atlas, level);
-        int current = selectedSlice.heightOrTop();
-        MapType type = selectedSlice.type();
-        ResourceKey<Level> dim = selectedSlice.dimension();
-        Integer newHeight = maps.getHeightTree(dim, type).floor(current - 1);
-        return updateSlice(Slice.of(type, newHeight, dim));
+    public static IMapCollection getMaps(ItemStack stack, Level level) {
+        if (level != null && level.isClientSide && stack.getItem() instanceof MapAtlasItem) {
+            UUID atlasId = getAtlasId(stack);
+            if (atlasId != null) {
+                String key = collectionCacheKey(stack, level, atlasId);
+                IMapCollection cached = CLIENT_COLLECTIONS.get(key);
+                if (cached != null) {
+                    return cached;
+                }
+                IMapCollection created = IMapCollection.get(stack, level);
+                CLIENT_COLLECTIONS.put(key, created);
+                return created;
+            }
+        }
+        return IMapCollection.get(stack, level);
     }
 
-    //TODO: make static
-    public static boolean increaseSlice(ItemStack atlas, Level level) {
-        IMapCollection maps = MapAtlasItem.getMaps(atlas, level);
-        int current = selectedSlice.heightOrTop();
-        MapType type = selectedSlice.type();
-        ResourceKey<Level> dim = selectedSlice.dimension();
-        Integer newHeight = maps.getHeightTree(dim, type).ceiling(current + 1);
-        return updateSlice(Slice.of(type, newHeight, dim));
-    }*/
-    public static IMapCollection getMaps(ItemStack stack, Level level) {
-       return IMapCollection.get(stack, level);
+    private static String collectionCacheKey(ItemStack stack, Level level, UUID atlasId) {
+        CompoundTag tag = stack.getTag();
+        long signature = tag == null ? 0L : tag.getLong(WINDOW_SIG_NBT);
+        int meta = tag == null ? 0 : tag.getCompound(WINDOW_META_NBT).hashCode();
+        int selected = tag == null ? 0 : tag.getCompound(SELECTED_NBT).hashCode();
+        int windowSlice = tag == null ? 0 : tag.getCompound(WINDOW_SLICE_NBT).hashCode();
+        return atlasId + "|" + getIndexKey(stack) + "|" + level.dimension().location() + "|" + signature
+                + "|" + meta + "|" + selected + "|" + windowSlice;
+    }
+
+    public static void clearCollectionCache() {
+        CLIENT_COLLECTIONS.clear();
     }
 
     public static int getMaxMapCount() {
@@ -301,7 +323,9 @@ public class MapAtlasItem extends Item {
      */
     public static void updateIndexKey(ItemStack stack, ServerLevel level, Player player) {
         UUID id = getOrCreateAtlasId(stack);
-        String newKey = MineTeamMapShare.indexKey(player, id);
+        IMapCollection currentMaps = getMaps(stack, level);
+        Integer scale = currentMaps.getCount() > 0 ? (int) currentMaps.getScale() : null;
+        String newKey = MineTeamMapShare.indexKey(player, id, scale);
         String oldKey = getIndexKey(stack);
         if (oldKey.isEmpty()) {
             oldKey = id.toString();
@@ -312,16 +336,30 @@ public class MapAtlasItem extends Item {
         AtlasIndexSavedData data = AtlasIndexSavedData.get(level);
         AtlasIndexSavedData.AtlasIndex oldIndex = data.get(oldKey);
         AtlasIndexSavedData.AtlasIndex newIndex = data.getOrCreate(newKey);
-        if (oldIndex != null) {
+        String oldTeam = teamBase(oldKey);
+        String newTeam = teamBase(newKey);
+        boolean switchingTeams = oldTeam != null && newTeam != null && !oldTeam.equals(newTeam);
+        if (oldIndex != null && !switchingTeams) {
             for (AtlasIndexSavedData.Entry entry : oldIndex.allEntries()) {
                 pepjebs.mapatlases.utils.Slice slice = oldIndex.sliceOf(entry.mapId());
                 if (slice != null) {
-                    newIndex.add(slice, entry.scale(), entry.centerX(), entry.centerZ(), entry.mapId());
+                    if (!newIndex.add(slice, entry.scale(), entry.centerX(), entry.centerZ(), entry.mapId())) {
+                        MapAtlasesMod.LOGGER.warn("Failed to merge atlas map {} into index {}", entry.mapId(), newKey);
+                    }
                 }
             }
         }
         data.setDirty();
         stack.getOrCreateTag().putString(INDEX_KEY_NBT, newKey);
+    }
+
+    @Nullable
+    private static String teamBase(String key) {
+        if (!key.startsWith("team:")) {
+            return null;
+        }
+        int split = key.lastIndexOf(':');
+        return split <= "team:".length() ? key : key.substring(0, split);
     }
 
     public static int[] getWindowIds(ItemStack stack) {
@@ -336,8 +374,8 @@ public class MapAtlasItem extends Item {
         tag.putIntArray(WINDOW_MAPS_NBT, ids);
         tag.putLong(WINDOW_SIG_NBT, signature);
         tag.put(WINDOW_META_NBT, meta);
-        tag.putString("window_dimension", dimension.location().toString());
-        tag.put("window_slice", slice.save());
+        tag.putString(WINDOW_DIMENSION_NBT, dimension.location().toString());
+        tag.put(WINDOW_SLICE_NBT, slice.save());
     }
 
     public static int getEmptyMaps(ItemStack atlas) {
@@ -380,15 +418,20 @@ public class MapAtlasItem extends Item {
     }
 
     private static void validateSelectedSlices(ItemStack pStack, Level level) {
-        // Populate default slices
         var maps = getMaps(pStack, level);
-        var dim = maps.getAvailableDimensions();
-        for (var d : dim) {
-            for (var k : maps.getAvailableTypes(d)) {
-                var av = maps.getHeightTree(d, k);
-                if (!av.contains(getSelectedSlice(pStack, d).heightOrTop())) {
-                    setSelectedSlice(pStack, Slice.of(k, av.first(), d));
-                }
+        for (var dimension : maps.getAvailableDimensions()) {
+            Slice selected = getSelectedSlice(pStack, dimension);
+            var types = maps.getAvailableTypes(dimension);
+            if (types.isEmpty()) {
+                continue;
+            }
+            MapType type = types.contains(selected.type()) ? selected.type() : types.iterator().next();
+            var heights = maps.getHeightTree(dimension, type);
+            if (heights.isEmpty()) {
+                continue;
+            }
+            if (!types.contains(selected.type()) || !heights.contains(selected.heightOrTop())) {
+                setSelectedSlice(pStack, Slice.of(type, heights.first(), dimension));
             }
         }
     }

@@ -18,6 +18,7 @@ import pepjebs.mapatlases.client.MapAtlasesClient;
 import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.networking.C2STakeAtlasPacket;
+import pepjebs.mapatlases.networking.C2SRequestAtlasWindowPacket;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.utils.MapDataHolder;
 import pepjebs.mapatlases.utils.Slice;
@@ -31,13 +32,15 @@ public class BigMapScreen extends Screen {
     private final ItemStack atlas;
     private final Level level;
     private final Player player;
-    private final IMapCollection maps;
+    private IMapCollection maps;
     private final Slice slice;
     @Nullable
     private final LecternBlockEntity lectern;
 
     @Nullable
     private BigMapWidget mapWidget;
+    private double lastWindowRequestX = Double.NaN;
+    private double lastWindowRequestZ = Double.NaN;
 
     public BigMapScreen(ItemStack atlas) {
         this(atlas, null);
@@ -105,6 +108,26 @@ public class BigMapScreen extends Screen {
     public void tick() {
         super.tick();
         if (mapWidget != null) {
+            double centerX = mapWidget.getCurrentXCenter();
+            double centerZ = mapWidget.getCurrentZCenter();
+            if (Double.isNaN(lastWindowRequestX)
+                    || Math.abs(centerX - lastWindowRequestX) > 256
+                    || Math.abs(centerZ - lastWindowRequestZ) > 256) {
+                java.util.UUID atlasId = MapAtlasItem.getAtlasId(atlas);
+                if (atlasId != null) {
+                    lastWindowRequestX = centerX;
+                    lastWindowRequestZ = centerZ;
+                    MapAtlasesNetworking.CHANNEL.sendToServer(new C2SRequestAtlasWindowPacket(
+                            atlasId, slice, (int) centerX, (int) centerZ, 6,
+                            lectern == null ? null : lectern.getBlockPos()));
+                }
+            }
+            IMapCollection latest = MapAtlasItem.getMaps(atlas, level);
+            if (latest != maps) {
+                maps = latest;
+                mapWidget.setMaps(latest);
+            }
+            latest.addNotSynced(level);
             mapWidget.tick();
         }
         if (lectern != null) {

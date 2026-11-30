@@ -36,9 +36,11 @@ public class MapItemSavedDataMixin {
     private boolean mapAtlases$containsProxy(Inventory instance, ItemStack stack, Operation<Boolean> contains, @Local(argsOnly = true) Player player) {
         TriState state = MapAtlasesMod.containsHack();
         if (state == TriState.SET_FALSE) return false;
+        if (state == TriState.SET_TRUE) return true;
         //needs to call these for some reason... before the rest
-        return (state == TriState.SET_TRUE) || contains.call(instance, stack)
-                || (MapAtlasesAccessUtils.getAtlasFromCurioOrTrinket(player) == stack);
+        ItemStack curio = MapAtlasesAccessUtils.getAtlasFromCurioOrTrinket(player);
+        return contains.call(instance, stack)
+                || (!curio.isEmpty() && ItemStack.isSameItemSameTags(curio, stack));
 
     }
 

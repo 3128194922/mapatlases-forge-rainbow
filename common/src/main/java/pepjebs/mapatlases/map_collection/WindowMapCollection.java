@@ -12,16 +12,21 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.mixin.ClientLevelMapDataAccessor;
+import pepjebs.mapatlases.networking.C2SRequestMapsPacket;
+import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.utils.MapType;
 import pepjebs.mapatlases.utils.Slice;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 /**
  * Client-side view of an atlas window. The full atlas lives in the server index;
@@ -31,11 +36,18 @@ import java.util.UUID;
 public final class WindowMapCollection extends MapCollection {
 
     private static final Map<UUID, Set<Integer>> ACTIVE_WINDOWS = new HashMap<>();
+    private static final Map<ClientLevel, Set<Integer>> COMPLETE_MAP_DATA = new WeakHashMap<>();
+    private static final int FULL_SYNC_BATCH = 64;
+    private static final long FULL_SYNC_INTERVAL = 10;
 
     private final int totalCount;
     private final byte atlasScale;
     private final Map<ResourceKey<Level>, Map<MapType, TreeSet<Integer>>> metaSlices = new HashMap<>();
     private final Set<ResourceKey<Level>> metaDimensions = new HashSet<>();
+    private final String indexKey;
+    private final Slice windowSlice;
+    private final Set<Integer> missingFullSync = new HashSet<>();
+    private long lastFullSyncRequest = -1000L;
 
     public WindowMapCollection(ItemStack stack, Level level) {
         CompoundTag meta = stack.getTagElement(MapAtlasItem.WINDOW_META_NBT);
@@ -58,10 +70,15 @@ public final class WindowMapCollection extends MapCollection {
         }
 
         Slice slice = readSlice(stack, level);
+        this.windowSlice = slice;
+        this.indexKey = MapAtlasItem.getIndexKey(stack);
         Integer height = slice == null ? null : slice.height();
         int[] windowIds = MapAtlasItem.getWindowIds(stack);
         for (int id : windowIds) {
             add(id, level, height);
+            if (level instanceof ClientLevel clientLevel && !isComplete(clientLevel, id)) {
+                missingFullSync.add(id);
+            }
         }
         UUID atlasId = MapAtlasItem.getAtlasId(stack);
         if (atlasId != null) {
@@ -72,12 +89,12 @@ public final class WindowMapCollection extends MapCollection {
     @Nullable
     private static Slice readSlice(ItemStack stack, Level level) {
         CompoundTag tag = stack.getTag();
-        if (tag == null || !tag.contains("window_slice")) {
+        if (tag == null || !tag.contains(MapAtlasItem.WINDOW_SLICE_NBT)) {
             return null;
         }
-        ResourceLocation dim = new ResourceLocation(tag.getString("window_dimension"));
+        ResourceLocation dim = new ResourceLocation(tag.getString(MapAtlasItem.WINDOW_DIMENSION_NBT));
         ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, dim);
-        return Slice.parse(tag.getCompound("window_slice"), dimension);
+        return Slice.parse(tag.getCompound(MapAtlasItem.WINDOW_SLICE_NBT), dimension);
     }
 
     private static void rememberWindow(Level level, UUID atlasId, int[] windowIds) {
@@ -96,8 +113,52 @@ public final class WindowMapCollection extends MapCollection {
             boolean usedElsewhere = ACTIVE_WINDOWS.values().stream().anyMatch(set -> set.contains(id));
             if (!usedElsewhere) {
                 ((ClientLevelMapDataAccessor) clientLevel).mapatlases$getMapData().remove("map_" + id);
+                Set<Integer> complete = COMPLETE_MAP_DATA.get(clientLevel);
+                if (complete != null) {
+                    complete.remove(id);
+                }
             }
         }
+    }
+
+    public static boolean isComplete(ClientLevel level, int mapId) {
+        Set<Integer> complete = COMPLETE_MAP_DATA.get(level);
+        return complete != null && complete.contains(mapId);
+    }
+
+    public static void markComplete(ClientLevel level, int mapId) {
+        COMPLETE_MAP_DATA.computeIfAbsent(level, l -> new HashSet<>()).add(mapId);
+    }
+
+    @Override
+    public void addNotSynced(Level level) {
+        super.addNotSynced(level);
+        if (level instanceof ClientLevel clientLevel) {
+            requestMissingFullSync(clientLevel);
+        }
+    }
+
+    private void requestMissingFullSync(ClientLevel level) {
+        if (missingFullSync.isEmpty() || windowSlice == null || indexKey.isEmpty()) {
+            return;
+        }
+        missingFullSync.removeIf(id -> isComplete(level, id));
+        if (missingFullSync.isEmpty()) {
+            return;
+        }
+        long now = level.getGameTime();
+        if (now - lastFullSyncRequest < FULL_SYNC_INTERVAL) {
+            return;
+        }
+        lastFullSyncRequest = now;
+        List<Integer> batch = new ArrayList<>(Math.min(FULL_SYNC_BATCH, missingFullSync.size()));
+        for (int id : missingFullSync) {
+            batch.add(id);
+            if (batch.size() >= FULL_SYNC_BATCH) {
+                break;
+            }
+        }
+        MapAtlasesNetworking.CHANNEL.sendToServer(new C2SRequestMapsPacket(indexKey, windowSlice, batch));
     }
 
     @Override

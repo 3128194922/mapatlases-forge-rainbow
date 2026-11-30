@@ -2,6 +2,7 @@ package pepjebs.mapatlases.networking;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import pepjebs.mapatlases.mixin.MapItemSavedDataAccessor;
@@ -35,6 +36,10 @@ public class C2SRemoveWaypointPacket implements Message {
     public void handle(ChannelHandler.Context context) {
         if (!(context.getSender() instanceof ServerPlayer player)) return;
 
+        ItemStack atlas = pepjebs.mapatlases.utils.MapAtlasesAccessUtils.getAtlasFromPlayerByConfig(player);
+        if (atlas.isEmpty() || !pepjebs.mapatlases.item.MapAtlasItem.getMaps(atlas, player.level()).hasId(mapId)) {
+            return;
+        }
         MapItemSavedData data = player.level().getMapData("map_" + mapId);
         if (data == null) return;
 

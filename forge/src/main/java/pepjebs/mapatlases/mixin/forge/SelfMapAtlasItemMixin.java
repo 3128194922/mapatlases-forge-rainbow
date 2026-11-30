@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.map_collection.forge.CapStuff;
+import pepjebs.mapatlases.map_collection.MapCollection;
 
 @Mixin(MapAtlasItem.class)
 public abstract class SelfMapAtlasItemMixin extends Item {
@@ -35,7 +36,11 @@ public abstract class SelfMapAtlasItemMixin extends Item {
         var cap = stack.getCapability(CapStuff.ATLAS_CAP_TOKEN, null).resolve().get();
         if (baseTag == null) baseTag = new CompoundTag();
         baseTag = baseTag.copy();
-        baseTag.put(SHARE_TAG, cap.serializeNBT());
+        CompoundTag capTag = cap.serializeNBT();
+        if (capTag.getIntArray(MapCollection.MAP_LIST_NBT).length > 0
+                || !capTag.getCompound(MapCollection.MAP_HEIGHTS_NBT).getAllKeys().isEmpty()) {
+            baseTag.put(SHARE_TAG, capTag);
+        }
         return baseTag;
     }
 

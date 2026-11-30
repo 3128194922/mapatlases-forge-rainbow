@@ -33,6 +33,7 @@ import pepjebs.mapatlases.client.screen.BigMapScreen;
 import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.map_collection.IMapCollection;
 import pepjebs.mapatlases.map_collection.MapKey;
+import pepjebs.mapatlases.map_collection.WindowMapCollection;
 import pepjebs.mapatlases.mixin.MapItemSavedDataAccessor;
 import pepjebs.mapatlases.networking.S2CMapPacketWrapper;
 import pepjebs.mapatlases.networking.C2SRequestAtlasWindowPacket;
@@ -248,6 +249,9 @@ public class MapAtlasesClient {
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
+        }
+        if (packet.full && level instanceof ClientLevel clientLevel) {
+            WindowMapCollection.markComplete(clientLevel, packet.packet.getMapId());
         }
     }
 

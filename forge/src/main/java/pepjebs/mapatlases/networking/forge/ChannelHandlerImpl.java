@@ -19,25 +19,29 @@ import java.util.function.Function;
 
 public final class ChannelHandlerImpl extends ChannelHandler {
 
-    private static final String PROTOCOL_VERSION = "6";
-
     private final SimpleChannel channel;
     private final Map<Integer, Function<FriendlyByteBuf, Message>> decoders = new HashMap<>();
     private final Map<Class<?>, Integer> messageIds = new HashMap<>();
     private int nextId = 0;
     private boolean finished = false;
+    private int protocolVersion = 8;
 
     private ChannelHandlerImpl(String name) {
         this.channel = NetworkRegistry.ChannelBuilder
                 .named(new ResourceLocation(MapAtlasesMod.MOD_ID, name))
-                .networkProtocolVersion(() -> PROTOCOL_VERSION)
-                .clientAcceptedVersions(version -> true)
-                .serverAcceptedVersions(version -> true)
+                .networkProtocolVersion(() -> Integer.toString(protocolVersion))
+                .clientAcceptedVersions(version -> version.equals(Integer.toString(protocolVersion)))
+                .serverAcceptedVersions(version -> version.equals(Integer.toString(protocolVersion)))
                 .simpleChannel();
     }
 
     public static ChannelHandler createChannel(String name) {
         return new ChannelHandlerImpl(name);
+    }
+
+    @Override
+    protected void setProtocolVersion(int version) {
+        this.protocolVersion = version;
     }
 
     @Override

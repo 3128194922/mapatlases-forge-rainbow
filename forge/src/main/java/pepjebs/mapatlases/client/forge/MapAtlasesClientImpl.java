@@ -14,6 +14,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import pepjebs.mapatlases.client.ui.MapAtlasesHUD;
 import pepjebs.mapatlases.client.ClientMapMarkers;
+import pepjebs.mapatlases.client.MapTextureCache;
+import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.lifecycle.MapAtlasesClientEvents;
 
 public class MapAtlasesClientImpl {
@@ -48,6 +50,8 @@ public class MapAtlasesClientImpl {
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientMapMarkers.clear();
+        MapTextureCache.clear();
+        MapAtlasItem.clearCollectionCache();
     }
 
     public static void decreaseHoodZoom() {

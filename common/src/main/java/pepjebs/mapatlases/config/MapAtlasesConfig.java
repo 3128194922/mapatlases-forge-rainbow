@@ -47,10 +47,6 @@ public class MapAtlasesConfig {
                 .comment("Locations of where an atlas will be scanned for. By default only hotbar will be scanned")
                 .define("activation_locations", ActivationLocation.HOTBAR_AND_HANDS);
 
-        creativeTeleport = builder
-                .comment("Allows players in creative to teleport using the atlas. Hold shift and press anywhere")
-                .define("creative_teleport", true);
-
         shearButton = builder.comment("Adds a shear button to the atlas screen which allows you to cut maps")
                 .define("shear_button", true);
 
@@ -88,7 +84,7 @@ public class MapAtlasesConfig {
                 .define("map_updates_per_tick", 1, 0, 9);
 
         mapUpdateMultithreaded = builder.comment("Makes map update on different threads, speeding up the process. Disable if it causes issues. Especially on servers. Try turning on for a big performance improvement regarding map atlas update")
-                .define("multithreaded_update", UpdateType.SINGLE_PLAYER_ONLY);
+                .define("multithreaded_update", UpdateType.OFF);
         debugUpdate = builder.comment("Visually shows map updates")
                 .define("debug_map_updates", false);
         markersUpdatePeriod = builder.comment("Every how many ticks should markers be updated")
@@ -109,7 +105,6 @@ public class MapAtlasesConfig {
     public static final Supplier<Boolean> requireEmptyMapsToExpand;
     public static final Supplier<Boolean> acceptPaperForEmptyMaps;
     public static final Supplier<Boolean> enableEmptyMapEntryAndFill;
-    public static final Supplier<Boolean> creativeTeleport;
     public static final Supplier<Boolean> undergroundLayerMaps;
     public static final Supplier<Boolean> sharedMapData;
     public static final Supplier<Integer> atlasWindowCells;

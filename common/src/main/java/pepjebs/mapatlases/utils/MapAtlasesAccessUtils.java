@@ -2,19 +2,27 @@ package pepjebs.mapatlases.utils;
 
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
+import net.minecraft.world.level.saveddata.maps.MapDecoration;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.jetbrains.annotations.NotNull;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.config.MapAtlasesConfig;
 import pepjebs.mapatlases.integration.CuriosCompat;
 import pepjebs.mapatlases.item.MapAtlasItem;
+import pepjebs.mapatlases.mixin.MapItemSavedDataAccessor;
 import pepjebs.mapatlases.networking.MapAtlasesNetworking;
 import pepjebs.mapatlases.networking.S2CMapPacketWrapper;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class MapAtlasesAccessUtils {
 
@@ -34,6 +42,19 @@ public class MapAtlasesAccessUtils {
 
     public static int findMapIntFromString(String id) {
         return Integer.parseInt(id.split("_")[1]);
+    }
+
+    public static boolean isWithinLecternReach(ServerPlayer player, BlockPos pos) {
+        return player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) <= 64.0D;
+    }
+
+    @NotNull
+    public static ItemStack getAtlasFromLectern(ServerPlayer player, BlockPos pos) {
+        if (!isWithinLecternReach(player, pos)
+                || !(player.level().getBlockEntity(pos) instanceof LecternBlockEntity lectern)) {
+            return ItemStack.EMPTY;
+        }
+        return lectern.getBook();
     }
 
 
@@ -119,14 +140,14 @@ public class MapAtlasesAccessUtils {
     }
 
     public static int getMapCountToAdd(ItemStack atlas, ItemStack bottomItem, Level level) {
-        int amountToAdd = bottomItem.getCount();
         int existingMapCount = MapAtlasItem.getMaps(atlas, level).getCount() + MapAtlasItem.getEmptyMaps(atlas);
-        amountToAdd *= MapAtlasesConfig.mapEntryValueMultiplier.get();
-        if (MapAtlasItem.getMaxMapCount() != -1
-                && existingMapCount + bottomItem.getCount() > MapAtlasItem.getMaxMapCount()) {
-            amountToAdd = MapAtlasItem.getMaxMapCount() - existingMapCount;
+        int amountToAdd = bottomItem.getCount() * MapAtlasesConfig.mapEntryValueMultiplier.get();
+        int max = MapAtlasItem.getMaxMapCount();
+        if (max != -1) {
+            int room = Math.max(0, max - existingMapCount);
+            amountToAdd = Math.min(amountToAdd, room);
         }
-        return amountToAdd;
+        return Math.max(0, amountToAdd);
     }
 
     public static void updateMapDataAndSync(
@@ -135,11 +156,27 @@ public class MapAtlasesAccessUtils {
             ItemStack atlas,
             TriState forceBeingCarried
     ) {
+        MapItemSavedDataAccessor accessor = (MapItemSavedDataAccessor) holder.data;
+        boolean wasCarried = accessor.getCarriedByPlayers().containsKey(player);
         MapAtlasesMod.setMapInInventoryHack(forceBeingCarried);
-        //hack. just to be sure so contains will fail
-        holder.data.tickCarriedBy(player, atlas);
-        MapAtlasesAccessUtils.syncMapDataToClient(holder, player);
-        MapAtlasesMod.setMapInInventoryHack(TriState.PASS);
+        try {
+            holder.data.tickCarriedBy(player, atlas);
+            syncMapDataToClient(holder, player);
+        } finally {
+            MapAtlasesMod.setMapInInventoryHack(TriState.PASS);
+            if (forceBeingCarried == TriState.SET_TRUE && !wasCarried) {
+                removeCarriedBy(holder.data, player);
+            }
+        }
+    }
+
+    private static void removeCarriedBy(MapItemSavedData data, Player player) {
+        MapItemSavedDataAccessor accessor = (MapItemSavedDataAccessor) data;
+        MapItemSavedData.HoldingPlayer holding = accessor.getCarriedByPlayers().remove(player);
+        if (holding != null) {
+            accessor.getCarriedBy().remove(holding);
+            accessor.invokeRemoveDecoration(player.getName().getString());
+        }
     }
 
 
@@ -153,6 +190,33 @@ public class MapAtlasesAccessUtils {
                 MapAtlasesNetworking.CHANNEL.sendToClientPlayer(player, new S2CMapPacketWrapper(holder.data, pp));
             } else {
                 player.connection.send(p);
+            }
+        }
+    }
+
+    /**
+     * Sends the complete color array even when the map has no dirty region. Windowed
+     * atlases drop client map data when it leaves the viewport, and vanilla only sends
+     * changed patches, so re-entering players would otherwise see a blank map.
+     */
+    public static void sendFullMapData(MapDataHolder holder, ServerPlayer player, ItemStack atlas) {
+        MapItemSavedDataAccessor accessor = (MapItemSavedDataAccessor) holder.data;
+        boolean wasCarried = accessor.getCarriedByPlayers().containsKey(player);
+        MapAtlasesMod.setMapInInventoryHack(TriState.SET_TRUE);
+        try {
+            holder.data.tickCarriedBy(player, atlas);
+            List<MapDecoration> decorations = new ArrayList<>(
+                    ((MapItemSavedDataAccessor) holder.data).mapatlases$getDecorations().values());
+            byte[] colors = holder.data.colors.clone();
+            ClientboundMapItemDataPacket packet = new ClientboundMapItemDataPacket(
+                    holder.id, holder.data.scale, holder.data.locked, decorations,
+                    new MapItemSavedData.MapPatch(0, 0, 128, 128, colors));
+            MapAtlasesNetworking.CHANNEL.sendToClientPlayer(player,
+                    new S2CMapPacketWrapper(holder.data, packet, true));
+        } finally {
+            MapAtlasesMod.setMapInInventoryHack(TriState.PASS);
+            if (!wasCarried) {
+                removeCarriedBy(holder.data, player);
             }
         }
     }

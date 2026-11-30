@@ -38,7 +38,7 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
 
     private static final int ZOOM_BUCKET = 2;
 
-    private final IMapCollection maps;
+    private IMapCollection maps;
     private final Slice slice;
     private final int x;
     private final int y;
@@ -93,6 +93,18 @@ public class BigMapWidget extends AbstractAtlasWidget implements Renderable, Gui
         this.targetZoomLevel = zoomLevel;
         this.followingPlayer = false;
         this.drawBigPlayerMarker = false;
+    }
+
+    public void setMaps(IMapCollection maps) {
+        this.maps = maps;
+    }
+
+    public double getCurrentXCenter() {
+        return currentXCenter;
+    }
+
+    public double getCurrentZCenter() {
+        return currentZCenter;
     }
 
     /**

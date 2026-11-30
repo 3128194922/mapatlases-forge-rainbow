@@ -17,10 +17,6 @@ public class MapAtlasesClientConfig {
         hideWhenInventoryOpen = builder
                 .comment("Hides minimap when inventory is open")
                 .define("hide_when_inventory_is_open", false);
-        showsMapBackground = builder
-                .comment("Shows a background texture for each map, useful to see where each map ends")
-                .define("shows_map_background", false);
-
         hideWhenInHand = builder.comment("Hide minimap when holding the atlas in hand")
                 .define("hide_when_in_hand", true);
         yOnlyWithSlice = builder.comment("Only display y coordinates if atlas holds some slice maps")
@@ -237,7 +233,6 @@ public class MapAtlasesClientConfig {
     public static final Supplier<Double> worldMapScale;
     public static final Supplier<Double> lecternWorldMapScale;
     public static final Supplier<Boolean> nightLightMap;
-    public static final Supplier<Boolean> showsMapBackground;
     public static final Supplier<Boolean> hideWhenInventoryOpen;
 
     public static final ConfigSpec SPEC;

@@ -21,16 +21,6 @@ public final class CaveSliceMapUpdater {
     private CaveSliceMapUpdater() {
     }
 
-    public static void fill(Level level, MapItemSavedData data, int bandBase) {
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int px = 0; px < 128; px++) {
-            for (int pz = 0; pz < 128; pz++) {
-                Floor floor = sample(level, data, px, pz, bandBase, pos);
-                writePixel(data, px, pz, floor, MapColor.Brightness.NORMAL);
-            }
-        }
-    }
-
     /**
      * Fills only the pixels around a world position. Creating a full map up front forces
      * generation of every chunk the map covers, which can stall the server for seconds.

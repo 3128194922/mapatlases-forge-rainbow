@@ -42,8 +42,8 @@ public final class EntityDotsRenderer {
                 pose.pushPose();
                 pose.translate(px, py - iconSize / 2.0, 6);
                 pose.scale(labelScale, labelScale, 1);
-                graphics.drawString(font, name, -font.width(name) / 2, -font.lineHeight,
-                        0xFFFFFFFF, true);
+                MapMarkerRenderer.drawNameTag(pose, graphics.bufferSource(), name,
+                        -font.width(name) / 2.0F, -font.lineHeight);
                 pose.popPose();
             }
         }

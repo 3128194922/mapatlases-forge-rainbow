@@ -5,13 +5,13 @@ import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.jetbrains.annotations.Nullable;
 import pepjebs.mapatlases.MapAtlasesMod;
 import pepjebs.mapatlases.config.MapAtlasesConfig;
+import pepjebs.mapatlases.item.MapAtlasItem;
 import pepjebs.mapatlases.utils.MapDataHolder;
 import pepjebs.mapatlases.utils.MapType;
 import pepjebs.mapatlases.utils.Slice;
@@ -136,7 +136,7 @@ public class MapCollection implements IMapCollection {
     public boolean add(int intId, Level level, @Nullable Integer height) {
         assertInitialized();
 
-        int max = MapAtlasesConfig.maxMapCount.get();
+        int max = MapAtlasItem.getMaxMapCount();
         if (!level.isClientSide && !initializing && max != -1
                 && !ids.contains(intId) && ids.size() >= max) {
             return false;

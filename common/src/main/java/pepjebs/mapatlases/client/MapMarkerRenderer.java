@@ -73,9 +73,20 @@ public final class MapMarkerRenderer {
         poseStack.pushPose();
         poseStack.translate(x, y, z);
         poseStack.scale(inverse, inverse, 1.0F);
-        font.drawInBatch(text, -font.width(text) / 2.0F, 0.0F, 0xFFFFFFFF, true,
-                poseStack.last().pose(), buffers, Font.DisplayMode.NORMAL, 0,
-                LightTexture.FULL_BRIGHT);
+        drawNameTag(poseStack, buffers, text, -font.width(text) / 2.0F, 0.0F);
         poseStack.popPose();
+    }
+
+    /**
+     * Vanilla name-tag styling: white text with the same translucent black background
+     * used by entity name tags. Coordinates are the top-left corner of the text.
+     */
+    public static void drawNameTag(PoseStack poseStack, MultiBufferSource buffers, String text,
+                                   float x, float y) {
+        Minecraft mc = Minecraft.getInstance();
+        Font font = mc.font;
+        int background = (int) (mc.options.getBackgroundOpacity(0.25F) * 255.0F) << 24;
+        font.drawInBatch(text, x, y, 0xFFFFFFFF, false, poseStack.last().pose(), buffers,
+                Font.DisplayMode.NORMAL, background, LightTexture.FULL_BRIGHT);
     }
 }
