@@ -1,0 +1,29 @@
+{
+  "minVersion": "0.8",
+  "required": true,
+  "compatibilityLevel": "JAVA_17",
+  "package": "pepjebs.mapatlases.mixin",
+  "refmap": "map_atlases.refmap.json",
+  "mixins": [
+    "CartographyTableMenuMixin",
+    "LecternBlockEntityMixin",
+    "LecternBlockMixin",
+    "MapItemMixin",
+    "MapItemSavedDataAccessor",
+    "MapItemSavedDataMixin",
+    "MixinCartographyTableAbstractContainerMenuSecondSlot",
+    "MixinCartographyTableAbstractContainerMenuSecondSlotMaps",
+    "MixinCartographyTableHandlerFirstSlot"
+  ],
+  "client": [
+    "CartographyTableScreenMixin",
+    "ClientLevelMapDataAccessor",
+    "CompatTFMapRendererMixin",
+    "ItemInHandRendererMixin",
+    "LecternRendererMixin",
+    "MapRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "minVersion": "0.8",
+  "required": true,
+  "compatibilityLevel": "JAVA_17",
+  "package": "pepjebs.mapatlases.mixin.forge",
+  "refmap": "map_atlases.refmap.json",
+  "client": [
+  ],
+  "mixins": [
+    "FriendlyByteBufMixin",
+    "SelfMapAtlasItemMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
